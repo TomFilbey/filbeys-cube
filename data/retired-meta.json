@@ -1,0 +1,2059 @@
+{
+ "Absol CEC 133": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/absol-cosmic-eclipse-cec-133/",
+  "confidence": "high"
+ },
+ "Absol TM 91": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/absol-triumphant-tm-91/",
+  "confidence": "high"
+ },
+ "Aegislash TEU 109": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/aegislash-team-up-teu-109/",
+  "confidence": "high"
+ },
+ "Aerodactyl FO 1/FO 16": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/aerodactyl-fossil-fo-1/",
+  "confidence": "high"
+ },
+ "Aerodactyl N3 15": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/aerodactyl-neo-revelation-n3-15/",
+  "confidence": "medium"
+ },
+ "Aggron TWM 122": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/aggron-twilight-masquerade-twm-122/",
+  "confidence": "high"
+ },
+ "Alakazam TWM 82": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/alakazam-twilight-masquerade-twm-082/",
+  "confidence": "high"
+ },
+ "Alolan Exeggutor TEU 114": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/alolan-exeggutor-team-up-teu-114/",
+  "confidence": "high"
+ },
+ "Altaria BCR 152": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/altaria-boundaries-crossed-bcr-152/",
+  "confidence": "high"
+ },
+ "Altaria DRM 40": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/altaria-dragon-majesty-drm-40/",
+  "confidence": "medium"
+ },
+ "Altaria EVS 106": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/altaria-evolving-skies-evs-106/",
+  "confidence": "high"
+ },
+ "Ampharos CRE 49": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/ampharos-chilling-reign-cre-049/",
+  "confidence": "high"
+ },
+ "Archeops NVI 67/DEX 110": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/archeops-noble-victories-nvi-67/",
+  "confidence": "high"
+ },
+ "Arctovish DAA 54/SHF SV037": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/arctovish-darkness-ablaze-daa-054/",
+  "confidence": "high"
+ },
+ "Ariados DAA 103/BRS TG09": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/ariados-darkness-ablaze-daa-103/",
+  "confidence": "high"
+ },
+ "Armarouge SSP 34": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/armarouge-surging-sparks-ssp-034/",
+  "confidence": "high"
+ },
+ "Aromatisse XY 93": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/aromatisse-xy-xy-93/",
+  "confidence": "high"
+ },
+ "Aurorus FFI 26": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/aurorus-furious-fists-ffi-26/",
+  "confidence": "high"
+ },
+ "Banette 68": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/banette-vivid-voltage-viv-068/",
+  "confidence": "medium"
+ },
+ "Barbarcle": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "confidence": "medium",
+  "sameAs": "Barbaracle LOR 107"
+ },
+ "Battle Compressor": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Bea": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Beast Ring": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Beautifly": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "confidence": "medium",
+  "sameAs": "Beautifly LOR 8"
+ },
+ "Beedrill CRE 3": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/beedrill-chilling-reign-cre-003/",
+  "confidence": "high"
+ },
+ "Bisharp STS 64": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/bisharp-steam-siege-sts-64/",
+  "confidence": "medium"
+ },
+ "Bisharp TEU 105": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/bisharp-team-up-teu-105/",
+  "confidence": "medium"
+ },
+ "Blastoise BCR 31/PLS 137 SR/PLB 16": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/blastoise-boundaries-crossed-bcr-31/",
+  "confidence": "high"
+ },
+ "Blend Energy GRPD": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Blend Energy WLFM": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Blissey HS 108": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/blissey-heartgold-soulsilver-hs-106/",
+  "confidence": "medium"
+ },
+ "Breloom TEF 7": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/breloom-temporal-forces-tef-007/",
+  "confidence": "high"
+ },
+ "Bronzong SF 13": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/bronzong-stormfront-sf-13/",
+  "confidence": "high"
+ },
+ "Brooklet Hill": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Bug Catcher": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Buzzwole 77": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/buzzwole-forbidden-light-fli-77/",
+  "confidence": "medium",
+  "sameAs": "Buzzwole FLI 77"
+ },
+ "Buzzwole CEC 21/SM218": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/buzzwole-cosmic-eclipse-cec-21/",
+  "confidence": "high"
+ },
+ "Carmine": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Chandelure 33": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/chandelure-rebel-clash-rcl-033/",
+  "confidence": "medium"
+ },
+ "Chaos Gym": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Chaotic Swell": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Charizard 010": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/charizard-pokemon-go-pgo-010/",
+  "confidence": "medium",
+  "sameAs": "Charizard PGO 10"
+ },
+ "Chatot RCL 142": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/chatot-rebel-clash-rcl-142/",
+  "confidence": "high"
+ },
+ "Chatot TEF 132": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/chatot-temporal-forces-tef-132/",
+  "confidence": "high"
+ },
+ "Chi-Yu PAR 29": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/chi-yu-paradox-rift-par-029/",
+  "confidence": "high"
+ },
+ "Chimecho CIN 43": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/chimecho-crimson-invasion-cin-43/",
+  "confidence": "high"
+ },
+ "Clefable TWM 79": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/clefable-twilight-masquerade-twm-079/",
+  "confidence": "high"
+ },
+ "Clefairy EVO 63": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/clefairy-evolutions-evo-63/",
+  "confidence": "high"
+ },
+ "Cleffa SVP 37": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "confidence": "high"
+ },
+ "Corsola SUM 36": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/corsola-sun-moon-sum-36/",
+  "confidence": "high"
+ },
+ "Cradily PLB 4": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/cradily-plasma-blast-plb-4/",
+  "confidence": "high"
+ },
+ "Cram-o-matic": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Cresselia CRE 64/SWSH 114/EVS 228": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/cresselia-chilling-reign-cre-064/",
+  "confidence": "high"
+ },
+ "Crobat BST 91": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/crobat-battle-styles-bst-091/",
+  "confidence": "high"
+ },
+ "Crobat BST 92": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "confidence": "low"
+ },
+ "Cyllene": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Dan": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Dark Electrode TR 4": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/dark-electrode-team-rocket-returns-tr-4/",
+  "confidence": "high"
+ },
+ "Dark Magneton TR 39": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/dark-magneton-team-rocket-returns-tr-39/",
+  "confidence": "medium"
+ },
+ "Darkrai Lv. X": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "confidence": "medium"
+ },
+ "Decidueye SFA 5": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/decidueye-shrouded-fable-sfa-5/",
+  "confidence": "high"
+ },
+ "Dialga CEL 20": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dialga-celebrations-cel-020/",
+  "confidence": "high"
+ },
+ "Dialga Lv. X": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "confidence": "medium"
+ },
+ "Dialga PL 5": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dialga-platinum-pl-5/",
+  "confidence": "high"
+ },
+ "Dialga PL 6": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dialga-platinum-pl-6/",
+  "confidence": "high"
+ },
+ "Dialga PL 7": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dialga-g-platinum-pl-7/",
+  "confidence": "high"
+ },
+ "Dialga VIV 121": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dialga-vivid-voltage-viv-121/",
+  "confidence": "high"
+ },
+ "Diancie BUS 94": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/diancie-burning-shadows-bus-94/",
+  "confidence": "high"
+ },
+ "Double Dragon Energy": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Double Gust": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Dracovish DAA 53": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/dracovish-darkness-ablaze-daa-053/",
+  "confidence": "high"
+ },
+ "Dracozolt DAA 65/SHF SV045": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/dracozolt-darkness-ablaze-daa-065/",
+  "confidence": "high"
+ },
+ "Dragonair SUM 95": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/dragonair-sun-moon-sum-95/",
+  "confidence": "high"
+ },
+ "Dragonite ROS 52": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/dragonite-roaring-skies-ros-52/",
+  "confidence": "high"
+ },
+ "Dragonite SIT 131": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/dragonite-silver-tempest-sit-131/",
+  "confidence": "high"
+ },
+ "Dragonite TEU 119": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/dragonite-team-up-teu-119/",
+  "confidence": "medium"
+ },
+ "Dragonite UNM 151": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/dragonite-unified-minds-unm-151/",
+  "confidence": "medium"
+ },
+ "Drampa EVS 119": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/drampa-evolving-skies-evs-119/",
+  "confidence": "high"
+ },
+ "Dratini SUM 94": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dratini-sun-moon-sum-94/",
+  "confidence": "high"
+ },
+ "Dratini UNM 148": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dratini-unified-minds-unm-148/",
+  "confidence": "high"
+ },
+ "Drayton": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Druddigon BRS 113": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/druddigon-brilliant-stars-brs-113/",
+  "confidence": "high"
+ },
+ "Dunsparce CRZ GG23": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/dunsparce-crown-zenith-crz-gg23/",
+  "confidence": "high"
+ },
+ "Duskull CEC 83": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/duskull-cosmic-eclipse-cec-83/",
+  "confidence": "high"
+ },
+ "Eelektross UNM 66": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/eelektross-unified-minds-unm-66/",
+  "confidence": "high"
+ },
+ "Electivire SW 25": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/electivire-secret-wonders-sw-25/",
+  "confidence": "high"
+ },
+ "Electrike PRC 60": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/electrike-primal-clash-prc-60/",
+  "confidence": "high"
+ },
+ "Empoleon FLI 81": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/empoleon-forbidden-light-fli-81/",
+  "confidence": "high"
+ },
+ "Empoleon SF 2": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/empoleon-stormfront-sf-2/",
+  "confidence": "high"
+ },
+ "Empoleon UPR 34": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/empoleon-ultra-prism-upr-34/",
+  "confidence": "high"
+ },
+ "Energy Spinner": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Entei LOT 47": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/entei-lost-thunder-lot-47/",
+  "confidence": "medium"
+ },
+ "Espeon AQ 11": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/espeon-aquapolis-aq-11/",
+  "confidence": "high"
+ },
+ "Evelyn": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Excadrill CEC 115/CEC 246": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/excadrill-cosmic-eclipse-cec-115/",
+  "confidence": "high"
+ },
+ "Excadrill UNM 119": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/excadrill-unified-minds-unm-119/",
+  "confidence": "high"
+ },
+ "Exeggcute": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "confidence": "medium",
+  "sameAs": "Exeggcute PLF 4/PLB 102"
+ },
+ "Falinks SCR 88": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/falinks-stellar-crown-scr-088/",
+  "confidence": "high"
+ },
+ "Flapple EVS 120": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/flapple-evolving-skies-evs-120/",
+  "confidence": "high"
+ },
+ "Florges BKT 103": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/florges-breakthrough-bkt-103/",
+  "confidence": "high"
+ },
+ "Florges FLI 86": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/florges-forbidden-light-fli-86/",
+  "confidence": "high"
+ },
+ "Flygon BRS 76": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/flygon-brilliant-stars-brs-076/",
+  "confidence": "high"
+ },
+ "Froslass UNM 38": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/froslass-unified-minds-unm-38/",
+  "confidence": "high"
+ },
+ "Gabite DRX 89": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/gabite-dragons-exalted-drx-89/",
+  "confidence": "high"
+ },
+ "Gabite UPR 98": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/gabite-ultra-prism-upr-98/",
+  "confidence": "high"
+ },
+ "Gabodor GRI 51a": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Galarian Cursola": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Galarian Perrserker VIV 113": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/galarian-perrserker-vivid-voltage-viv-113/",
+  "confidence": "high"
+ },
+ "Gallade 62": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/gallade-astral-radiance-asr-062/",
+  "confidence": "medium",
+  "sameAs": "Gallade ASR 62"
+ },
+ "Gallade CEC 82/CEC 244": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/gallade-cosmic-eclipse-cec-82/",
+  "confidence": "high"
+ },
+ "Garbodor 51a": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Garchomp BRS 109": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/garchomp-brilliant-stars-brs-109/",
+  "confidence": "medium"
+ },
+ "Garchomp UNM 114": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/garchomp-unified-minds-unm-114/",
+  "confidence": "medium"
+ },
+ "Gardenia's Vigour": {
+  "category": "supporter",
+  "confidence": "high",
+  "sameAs": "Gardenia's Vigor"
+ },
+ "Gardevoir 61": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/gardevoir-chilling-reign-cre-061/",
+  "confidence": "medium"
+ },
+ "Gardevoir LOT 141": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/gardevoir-lost-thunder-lot-141/",
+  "confidence": "high"
+ },
+ "Gardevoir SIT TG05": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/gardevoir-silver-tempest-sit-tg05/",
+  "confidence": "high",
+  "note": "a different card from Gardevoir TG05 (Astral Radiance): Ability 'Refinement', different art (seen in Stephen H.'s 2023-01-29 photo)"
+ },
+ "Giratina LV.X DP38": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "url": "https://pkmncards.com/card/giratina-lv-x-diamond-pearl-promos-dp38/",
+  "confidence": "high"
+ },
+ "Golbat BST 90": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/golbat-battle-styles-bst-090/",
+  "confidence": "medium"
+ },
+ "Golem 137": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/golem-fusion-strike-fst-137/",
+  "confidence": "medium"
+ },
+ "Golurk 66": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/golurk-chilling-reign-cre-066/",
+  "confidence": "medium",
+  "sameAs": "Golurk CRE 66"
+ },
+ "Goomy FLI 91": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/goomy-forbidden-light-fli-91/",
+  "confidence": "high"
+ },
+ "Gossifleur": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "confidence": "medium",
+  "sameAs": "Gossifluer SSH 20/SV010"
+ },
+ "Gouging Fire SSP 38": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/gouging-fire-surging-sparks-ssp-038/",
+  "confidence": "high"
+ },
+ "Granbull LOT 138": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/granbull-lost-thunder-lot-138/",
+  "confidence": "high"
+ },
+ "Grant": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Gravity Mountain": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Great Ball (Old)": {
+  "category": "item",
+  "confidence": "high (organiser)",
+  "url": "https://pkmncards.com/card/great-ball-stormfront-sf-85/"
+ },
+ "Grimmsnarl BRS 94": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/grimmsnarl-brilliant-stars-brs-094/",
+  "confidence": "medium"
+ },
+ "Grimmsnarl SCR 96": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/grimmsnarl-stellar-crown-scr-096/",
+  "confidence": "medium"
+ },
+ "Gym Trainer": {
+  "category": "supporter",
+  "url": "https://pkmncards.com/card/gym-trainer-shining-fates-shf-059/",
+  "confidence": "high"
+ },
+ "Hapu": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Hariyama FST 143": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/hariyama-fusion-strike-fst-143/",
+  "confidence": "high"
+ },
+ "Heat Factory <>": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Hisuian Arcanine TWM 100": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/hisuian-arcanine-twilight-masquerade-twm-100/",
+  "confidence": "high"
+ },
+ "Holon Energy FF": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Holon Energy GL": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Holon Energy WP": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Holon's Magnemite DS 70": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/holons-magnemite-delta-species-ds-70/",
+  "confidence": "high"
+ },
+ "Honchkrow SV 29)": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/honchkrow-supreme-victors-sv-29/",
+  "confidence": "medium"
+ },
+ "Hop's Cramorant JTG 138": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/hops-cramorant-journey-together-jtg-138/",
+  "confidence": "high"
+ },
+ "Houndoom LOT 46": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/houndoom-lost-thunder-lot-46/",
+  "confidence": "medium"
+ },
+ "Hydreigon BREAK": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "break",
+  "rulebox": "BREAK",
+  "url": "https://pkmncards.com/card/hydreigon-break-steam-siege-sts-87/",
+  "confidence": "medium"
+ },
+ "Hydreigon DRX 97": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/hydreigon-dragons-exalted-drx-97/",
+  "confidence": "high"
+ },
+ "Igglybuff N2 40": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/igglybuff-neo-discovery-n2-40/",
+  "confidence": "high"
+ },
+ "Incineroar SIT 32": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/incineroar-silver-tempest-sit-032/",
+  "confidence": "high"
+ },
+ "Indeedee 127": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/indeedee-fusion-strike-fst-127/",
+  "confidence": "medium"
+ },
+ "Infernape BRS 26": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/infernape-brilliant-stars-brs-026/",
+  "confidence": "high"
+ },
+ "Iron Boulder PRE 46": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/iron-boulder-prismatic-evolutions-pre-046/",
+  "confidence": "high"
+ },
+ "Iron Leaves TWM 19": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/iron-leaves-twilight-masquerade-twm-019/",
+  "confidence": "high"
+ },
+ "Jirachi UL 1/CL 11": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/jirachi-unleashed-ul-1/",
+  "confidence": "high"
+ },
+ "Jumpluff": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "confidence": "medium"
+ },
+ "Kahili": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Kecleon SS 18": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/kecleon-sandstorm-ss-18/",
+  "confidence": "high"
+ },
+ "Keldeo EX": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "rulebox": "EX",
+  "confidence": "high"
+ },
+ "Keldeo SLG 26": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/keldeo-shining-legends-slg-26/",
+  "confidence": "high"
+ },
+ "Kingdra BRS 37": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/kingdra-brilliant-stars-brs-037/",
+  "confidence": "medium"
+ },
+ "Kingdra BST 033": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/kingdra-battle-styles-bst-033/",
+  "confidence": "high"
+ },
+ "Kingdra LOT 37": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/kingdra-lost-thunder-lot-37/",
+  "confidence": "high"
+ },
+ "Kleavor": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "confidence": "medium",
+  "sameAs": "Kleavor ASR 85"
+ },
+ "Kricketune CRZ GG002": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Krookodile SUM 85": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/krookodile-sun-moon-sum-85/",
+  "confidence": "high"
+ },
+ "Kyogre LA 32": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/kyogre-legends-awakened-la-32/",
+  "confidence": "high"
+ },
+ "Kyogre SHF 21": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/kyogre-shining-fates-shf-021/",
+  "confidence": "high"
+ },
+ "Lacey": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Lance": {
+  "category": "supporter",
+  "confidence": "medium"
+ },
+ "Lance Prism Star": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Landorus FFI 58": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/landorus-furious-fists-ffi-58/",
+  "confidence": "high"
+ },
+ "Lanturn CES 50": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lanturn-celestial-storm-ces-50/",
+  "confidence": "high"
+ },
+ "Latios PAR 73": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/latios-paradox-rift-par-073/",
+  "confidence": "high"
+ },
+ "Leavanny UNM 9": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/leavanny-unified-minds-unm-9/",
+  "confidence": "high"
+ },
+ "Level Up! Expansion": {
+  "category": "item",
+  "confidence": "low"
+ },
+ "Lickilicky UNM 162": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lickilicky-unified-minds-unm-162/",
+  "confidence": "high"
+ },
+ "Lilligant JTG 7": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lilligant-journey-together-jtg-007/",
+  "confidence": "high"
+ },
+ "Looker": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Lucario 79": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lucario-brilliant-stars-brs-079/",
+  "confidence": "medium"
+ },
+ "Lucario PLS 78": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lucario-plasma-storm-pls-78/",
+  "confidence": "high"
+ },
+ "Lucario UNB 126": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Lucario VIV 120": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lucario-vivid-voltage-viv-120/",
+  "confidence": "high"
+ },
+ "Ludicolo CES 38": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/ludicolo-celestial-storm-ces-38/",
+  "confidence": "high"
+ },
+ "Ludicolo JTG 37": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/ludicolo-journey-together-jtg-037/",
+  "confidence": "high"
+ },
+ "Lumineon MT 11": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lumineon-mysterious-treasures-mt-11/",
+  "confidence": "high"
+ },
+ "Lumineon V": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "rulebox": "V",
+  "confidence": "high"
+ },
+ "Luvdisc CES 44": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/luvdisc-celestial-storm-ces-44/",
+  "confidence": "high"
+ },
+ "Luxray BRS 51": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/luxray-brilliant-stars-brs-051/",
+  "confidence": "high"
+ },
+ "Lycanroc FLI 76/SM118": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/lycanroc-forbidden-light-fli-76/",
+  "confidence": "high"
+ },
+ "Machamp 88": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/machamp-lost-origin-lor-088/",
+  "confidence": "medium",
+  "sameAs": "Machamp LOR 88"
+ },
+ "Machamp Prime": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "confidence": "medium"
+ },
+ "Magnezone Lv. X": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "url": "https://pkmncards.com/card/magnezone-lv-x-legends-awakened-la-142/",
+  "confidence": "medium"
+ },
+ "Magnezone UNM 60": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/magnezone-unified-minds-unm-60/",
+  "confidence": "high"
+ },
+ "Manectric G SV 66": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/manectric-g-supreme-victors-sv-66/",
+  "confidence": "high"
+ },
+ "Marshadow SLG 49/SM85": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/marshadow-shining-legends-slg-49/",
+  "confidence": "high"
+ },
+ "Mawile UD 56": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/mawile-undaunted-ud-56/",
+  "confidence": "high"
+ },
+ "Max Elixir": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Max Potion": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Mesprit LA 34": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/mesprit-legends-awakened-la-34/",
+  "confidence": "high"
+ },
+ "Metapod UNB 3": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Mew CEL 11": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/mew-celebrations-cel-011/",
+  "confidence": "high"
+ },
+ "Mewtwo UNB 75/SM214": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "confidence": "medium"
+ },
+ "Miltank CRI 78": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/miltank-crimson-invasion-cin-78/",
+  "confidence": "medium"
+ },
+ "Mimikyu TEU 112": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/mimikyu-team-up-teu-112/",
+  "confidence": "high"
+ },
+ "Mismagius BKT 66": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/mismagius-breakthrough-bkt-66/",
+  "confidence": "high"
+ },
+ "Mr Mime GEN 52": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/mr-mime-generations-gen-52/",
+  "confidence": "high"
+ },
+ "Mr. Fuji": {
+  "category": "item",
+  "confidence": "medium",
+  "sameAs": "Mr. Fugi"
+ },
+ "Muk FO 13": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/muk-fossil-fo-13/",
+  "confidence": "high"
+ },
+ "Munchlax UNM 173": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/munchlax-unified-minds-unm-173/",
+  "confidence": "high"
+ },
+ "Muscle Band": {
+  "category": "tool",
+  "confidence": "high"
+ },
+ "Mysterious Treasure": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Naganadel LOT 108": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/naganadel-lost-thunder-lot-108/",
+  "confidence": "high"
+ },
+ "Necrozma": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "confidence": "low",
+  "sameAs": "Necrozma SM204"
+ },
+ "Nidoqueen DF 7": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/nidoqueen-dragon-frontiers-df-7/",
+  "confidence": "high"
+ },
+ "Nidoqueen TEU 56/SM160": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/nidoqueen-team-up-teu-56/",
+  "confidence": "high"
+ },
+ "Night Strecher": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Nihilego LOT 106": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/nihilego-lost-thunder-lot-106/",
+  "confidence": "high"
+ },
+ "Noivern SIT 133": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/noivern-silver-tempest-sit-133/",
+  "confidence": "high"
+ },
+ "Okdiogi PRE 57": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/okidogi-prismatic-evolutions-pre-057/",
+  "confidence": "high"
+ },
+ "Oricorio JTG 65": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/oricorio-journey-together-jtg-065/",
+  "confidence": "high"
+ },
+ "Palafin OBF 62": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/palafin-obsidian-flames-obf-062/",
+  "confidence": "high"
+ },
+ "Persian DS 50": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/persian-delta-species-ds-50/",
+  "confidence": "high"
+ },
+ "PokeGear 3.0": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Pokemon Fan Club": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Poliwrath": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "confidence": "low"
+ },
+ "Poliwrath LOR 85": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/poliwrath-lost-origin-lor-085/",
+  "confidence": "medium"
+ },
+ "Poppy": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Porygon-Z UNB 157": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage2",
+  "confidence": "medium"
+ },
+ "Professor Sycamore": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Pyroar EVS 23": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/pyroar-evolving-skies-evs-023/",
+  "confidence": "high"
+ },
+ "Radiant Blastoise": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "rulebox": "Radiant",
+  "confidence": "medium",
+  "sameAs": "Radiant Blastoise PoGO 18"
+ },
+ "Radiant Eevee": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "rulebox": "Radiant",
+  "confidence": "high"
+ },
+ "Radiant Greninja": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "rulebox": "Radiant",
+  "confidence": "medium",
+  "sameAs": "Radiant Greninja ASR 46"
+ },
+ "Raichu CEC 67": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/raichu-cosmic-eclipse-cec-67/",
+  "confidence": "high"
+ },
+ "Rampardos UPR 65": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/rampardos-ultra-prism-upr-65/",
+  "confidence": "high"
+ },
+ "Rapidash SIT 22": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/rapidash-silver-tempest-sit-022/",
+  "confidence": "high"
+ },
+ "Rare Candy (New)": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Rare Candy GE 102": {
+  "category": "item",
+  "url": "https://pkmncards.com/card/rare-candy-great-encounters-ge-102/",
+  "confidence": "high",
+  "sameAs": "Rare Candy (Old)"
+ },
+ "Rayquaza LA 14": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/rayquaza-legends-awakened-la-14/",
+  "confidence": "medium"
+ },
+ "Regice LA 36": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/regice-legends-awakened-la-36/",
+  "confidence": "high"
+ },
+ "Regidrago ASR 118": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/regidrago-astral-radiance-asr-118/",
+  "confidence": "high"
+ },
+ "Regidrago EVS 124": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/regidrago-evolving-skies-evs-124/",
+  "confidence": "high"
+ },
+ "Registeel CIN 68": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/registeel-crimson-invasion-cin-68/",
+  "confidence": "high"
+ },
+ "Reshiram ROS 63": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/reshiram-roaring-skies-ros-63/",
+  "confidence": "high"
+ },
+ "Rhyperior SCR 76": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/rhyperior-stellar-crown-scr-076/",
+  "confidence": "high"
+ },
+ "Ribombee LOT 146": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/ribombee-lost-thunder-lot-146/",
+  "confidence": "high"
+ },
+ "Rock Guard": {
+  "category": "tool",
+  "confidence": "high"
+ },
+ "Roller Skater": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Roxanne": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Roxie": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Rugged Helmet": {
+  "category": "tool",
+  "confidence": "high"
+ },
+ "Sableye UNM 133": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/sableye-unified-minds-unm-133/",
+  "confidence": "high"
+ },
+ "Salamence EVS 109": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/salamence-evolving-skies-evs-109/",
+  "confidence": "high"
+ },
+ "Scoop Up": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Seismitoad CEC 117": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/seismitoad-cosmic-eclipse-cec-117/",
+  "confidence": "medium"
+ },
+ "Seismitoad OBF 052": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/seismitoad-obsidian-flames-obf-052/",
+  "confidence": "high"
+ },
+ "Sharpedo EVS 36": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/sharpedo-evolving-skies-evs-036/",
+  "confidence": "high"
+ },
+ "Sharpedo UNB 111": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Shauna": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Shaymin LOT 33": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/shaymin-lost-thunder-lot-33/",
+  "confidence": "high"
+ },
+ "Shaymin LV.X DP39": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "confidence": "medium"
+ },
+ "Shaymin LV.X PL 126": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "confidence": "medium"
+ },
+ "Shiftry FLF 7": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/shiftry-flashfire-flf-7/",
+  "confidence": "high"
+ },
+ "Shiinotic SUM 17/SM10": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/shiinotic-sun-moon-sum-17/",
+  "confidence": "high"
+ },
+ "Shining Celebi": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "confidence": "medium",
+  "sameAs": "Shining Celebi SM79"
+ },
+ "Shining Ho-Oh SM70": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "confidence": "high"
+ },
+ "Skarmory SUM 88": {
+  "category": "pokemon",
+  "type": "metal",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/skarmory-sun-moon-sum-88/",
+  "confidence": "high"
+ },
+ "Skeledirge SVI 83": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "stage2",
+  "confidence": "low"
+ },
+ "Skiploom EVS 3": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/skiploom-evolving-skies-evs-003/",
+  "confidence": "high"
+ },
+ "Sky Pillar": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Slurpuff PHF 69": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/slurpuff-phantom-forces-phf-69/",
+  "confidence": "high"
+ },
+ "Smeargle BKT 123": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/smeargle-breakthrough-bkt-123/",
+  "confidence": "high"
+ },
+ "Smeargle SIT TG10": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/smeargle-silver-tempest-sit-tg10/",
+  "confidence": "high"
+ },
+ "Snorlax 101": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/snorlax-plasma-storm-pls-101/",
+  "confidence": "medium"
+ },
+ "Snorlax 55": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/snorlax-pokemon-go-pgo-055/",
+  "confidence": "medium",
+  "sameAs": "Snorlax PGO 55"
+ },
+ "Snorlax Lv. X": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "url": "https://pkmncards.com/card/snorlax-lv-x-rising-rivals-rr-111/",
+  "confidence": "high"
+ },
+ "Snowpoint Temple": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Sophocles": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Spearow MEW 21": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/spearow-151-mew-021/",
+  "confidence": "high"
+ },
+ "Staraptor DAA 147": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/staraptor-darkness-ablaze-daa-147/",
+  "confidence": "high"
+ },
+ "Starmie DS 15": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/starmie-delta-species-ds-15/",
+  "confidence": "high"
+ },
+ "Sudowoodo UF 15": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/sudowoodo-unseen-forces-uf-15/",
+  "confidence": "medium"
+ },
+ "Sunflora SWSH269": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Super Scoop Up": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Surfer": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Talonflame STS 96": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/talonflame-steam-siege-sts-96/",
+  "confidence": "high"
+ },
+ "Tapu Fini CRE 40": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/tapu-fini-chilling-reign-cre-040/",
+  "confidence": "high"
+ },
+ "Team Yell Grunt": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Thievul EVS 105": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/thievul-evolving-skies-evs-105/",
+  "confidence": "high"
+ },
+ "Throh 118": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/throh-cosmic-eclipse-cec-118/",
+  "confidence": "medium"
+ },
+ "Torchic PRC 26": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/torchic-primal-clash-prc-26/",
+  "confidence": "high"
+ },
+ "Torterra BRS 8": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/torterra-brilliant-stars-brs-008/",
+  "confidence": "high"
+ },
+ "Training Center": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Trash Exchange": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Triple Acceleration Energy": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "TV Reporter": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Tyranitar PAL 135": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage2",
+  "url": "https://pkmncards.com/card/tyranitar-paldea-evolved-pal-135/",
+  "confidence": "medium"
+ },
+ "Ultra Necrozma CEC 164": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/ultra-necrozma-cosmic-eclipse-cec-164/",
+  "confidence": "high"
+ },
+ "Umbreon * P5 17/CEL 17": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "basic",
+  "rulebox": "Star",
+  "url": "https://pkmncards.com/card/umbreon-star-pop-series-5-p5-17/",
+  "confidence": "high"
+ },
+ "Umbreon LOT 120": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/umbreon-lost-thunder-lot-120/",
+  "confidence": "high"
+ },
+ "Umbreon US 10": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/umbreon-undaunted-ud-10/",
+  "confidence": "medium"
+ },
+ "Underground Expedition": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Unit Energy FDY": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Unit Energy GFW": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Unit Energy MPL": {
+  "category": "special-energy",
+  "confidence": "high"
+ },
+ "Uxie ASR 65": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/uxie-astral-radiance-asr-065/",
+  "confidence": "high"
+ },
+ "Uxie Lv. X": {
+  "category": "pokemon",
+  "type": "psychic",
+  "stage": "levelx",
+  "rulebox": "LV.X",
+  "confidence": "high"
+ },
+ "Victini NVI 15": {
+  "category": "pokemon",
+  "type": "fire",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/victini-noble-victories-nvi-15/",
+  "confidence": "high"
+ },
+ "Virizion SLG 8": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/virizion-shining-legends-slg-8/",
+  "confidence": "high"
+ },
+ "Weakness Policy": {
+  "category": "tool",
+  "confidence": "high"
+ },
+ "Whimsicott UNM 144": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/whimsicott-unified-minds-unm-144/",
+  "confidence": "high"
+ },
+ "Whishcash": {
+  "category": "pokemon",
+  "type": "water",
+  "stage": "stage1",
+  "confidence": "medium"
+ },
+ "Will": {
+  "category": "supporter",
+  "confidence": "high"
+ },
+ "Windstorm": {
+  "category": "item",
+  "confidence": "high"
+ },
+ "Wondrous Labryinth <>": {
+  "category": "stadium",
+  "confidence": "high"
+ },
+ "Worker": {
+  "category": "supporter",
+  "url": "https://pkmncards.com/card/worker-silver-tempest-sit-167/",
+  "confidence": "high"
+ },
+ "Wurmple DR 81": {
+  "category": "pokemon",
+  "type": "grass",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/wurmple-dragon-dr-81/",
+  "confidence": "high"
+ },
+ "Wyrdeer": {
+  "category": "pokemon",
+  "type": "colorless",
+  "stage": "stage1",
+  "confidence": "medium",
+  "sameAs": "Wydeer ASR TG06"
+ },
+ "Xerneas <> LOT 144": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "rulebox": "Prism",
+  "confidence": "high"
+ },
+ "Xerneas BKT 107": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/xerneas-breakthrough-bkt-107/",
+  "confidence": "high"
+ },
+ "Xerneas BREAK": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "break",
+  "rulebox": "BREAK",
+  "confidence": "high"
+ },
+ "Xerneas XY 96": {
+  "category": "pokemon",
+  "type": "fairy",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/xerneas-xy-xy-96/",
+  "confidence": "high"
+ },
+ "Zebstrika NCD 48": {
+  "category": "pokemon",
+  "type": "lightning",
+  "stage": "stage1",
+  "url": "https://pkmncards.com/card/zebstrika-next-destinies-nxd-48/",
+  "confidence": "medium"
+ },
+ "Zinnia DRM 64": {
+  "category": "supporter",
+  "url": "https://pkmncards.com/card/zinnia-dragon-majesty-drm-64/",
+  "confidence": "high"
+ },
+ "Zisu": {
+  "category": "supporter",
+  "confidence": "medium"
+ },
+ "Zoroark GX": {
+  "category": "pokemon",
+  "type": "darkness",
+  "stage": "stage1",
+  "rulebox": "GX",
+  "confidence": "high"
+ },
+ "Zygadre EVS 118": {
+  "category": "pokemon",
+  "type": "dragon",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/zygarde-evolving-skies-evs-118/",
+  "confidence": "high"
+ },
+ "Zygarde UNM 124": {
+  "category": "pokemon",
+  "type": "fighting",
+  "stage": "basic",
+  "url": "https://pkmncards.com/card/zygarde-unified-minds-unm-124/",
+  "confidence": "high"
+ }
+}

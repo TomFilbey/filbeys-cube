@@ -1,0 +1,48 @@
+{
+ "note": "Custom cards made for Filbey's Cube. Winners may include their Trophy in later decks; one Trophy Card per deck.",
+ "credit": "Card art © The Pokémon Company / Wizards of the Coast · custom edit by Jade Filbey",
+ "cards": [
+  {
+   "id": "filbeys-cube-trophy-1st",
+   "name": "Filbey's Cube Trophy - 1st Place",
+   "variant": "1st",
+   "category": "trophy",
+   "draw": 3,
+   "text": "If you won this card, you may include it in your Filbey's Cube deck. Draw 3 cards then choose 1 of the following:",
+   "options": [
+    "Shuffle your deck.",
+    "Look at your opponent's hand.",
+    "Look at your facedown prize cards.",
+    "Return any stadium card in play into owner's hand."
+   ]
+  },
+  {
+   "id": "filbeys-cube-trophy-2nd",
+   "name": "Filbey's Cube Trophy - 2nd Place",
+   "variant": "2nd",
+   "category": "trophy",
+   "draw": 2,
+   "text": "If you won this card, you may include it in your Filbey's Cube deck. Draw 2 cards then choose 1 of the following:",
+   "options": [
+    "Shuffle your deck.",
+    "Look at your opponent's hand.",
+    "Look at your facedown prize cards.",
+    "Return any stadium card in play into owner's hand."
+   ]
+  },
+  {
+   "id": "filbeys-cube-trophy-3rd",
+   "name": "Filbey's Cube Trophy - 3rd Place",
+   "variant": "3rd",
+   "category": "trophy",
+   "draw": 1,
+   "text": "If you won this card, you may include it in your Filbey's Cube deck. Draw 1 card then choose 1 of the following:",
+   "options": [
+    "Shuffle your deck.",
+    "Look at your opponent's hand.",
+    "Look at your facedown prize cards.",
+    "Return any stadium card in play into owner's hand."
+   ]
+  }
+ ]
+}

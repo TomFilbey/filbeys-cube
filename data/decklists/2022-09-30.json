@@ -1,0 +1,2572 @@
+{
+ "event": "2022-09-30",
+ "decks": [
+  {
+   "place": 1,
+   "player": "Jordan N.",
+   "photo": "image37.jpg",
+   "cards": [
+    {
+     "name": "Pichu HS 28",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Minun SV 71",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Minun Lv.33, Call for Family / Trash...",
+     "note": "Lv. shown so DP-era; SV 71 vs SW 32 unclear"
+    },
+    {
+     "name": "Plusle SV 76",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Plusle Lv.33"
+    },
+    {
+     "name": "Minun UL 34/HGSS17",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Minun (no level), Call for F... / Tag Team"
+    },
+    {
+     "name": "Xurkitree UNM 70",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Raikou BKT 55",
+     "count": 1,
+     "confidence": "high",
+     "read": "Shining Body / Thunder Lance"
+    },
+    {
+     "name": "Zekrom SLG 35",
+     "count": 1,
+     "confidence": "high",
+     "read": "HP130, Outrage / Storm Blade"
+    },
+    {
+     "name": "Lunatone PLS 73",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Buzzwole FLI 77",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Basic Buzzwole, fighting colours, mostly hidden"
+    },
+    {
+     "name": "Passimian DAA 97",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Donphan HS 107/CEL 107",
+     "count": 1,
+     "confidence": "high",
+     "read": "Exoskeleton / Earthquake / Heavy Impact"
+    },
+    {
+     "name": "Donphan VIV 87/SWSH067",
+     "count": 1,
+     "confidence": "high",
+     "read": "HP150 Earthquake / Heavy Impact"
+    },
+    {
+     "name": "Machamp SF 20",
+     "count": 1,
+     "confidence": "high",
+     "read": "Machamp Lv.82 Take Out / Hurricane Punch"
+    },
+    {
+     "name": "Raichu BUS 41",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Raichu Nuzzle / Powerful...",
+     "note": "BUS 41 vs CEC 67 unclear; Tom F. has the other Raichu"
+    },
+    {
+     "name": "Zebstrika LOT 82",
+     "count": 1,
+     "confidence": "high",
+     "read": "Ability Sprint / Head Bolt"
+    },
+    {
+     "name": "Jolteon AOR 26",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Electrode BS 21/B2 25",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Electrode, Pokemon Power Buzzap / Electric Shock"
+    },
+    {
+     "name": "Eelektrik NVI 40",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Eelektross UNM 66",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Magnezone UPR 83/SV29",
+     "count": 1,
+     "confidence": "high",
+     "read": "Magnetic Circuit / Zap Cannon"
+    },
+    {
+     "name": "Ampharos CRE 49",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Luxray BRS 51",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Thunder Mt <>",
+     "count": 1,
+     "confidence": "high",
+     "read": "Thunder Mountain Prism Star"
+    },
+    {
+     "name": "N",
+     "count": 1,
+     "confidence": "medium",
+     "read": "N (glare)"
+    },
+    {
+     "name": "Roxie",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cynthia",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Gloria",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|1|u1"
+     }
+    },
+    {
+     "name": "Cynthia's Ambition",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|1|u1"
+     }
+    },
+    {
+     "name": "Tate & Liza",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|1|u1"
+     }
+    },
+    {
+     "name": "Engineer's Adjustments",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|1|u1"
+     }
+    },
+    {
+     "name": "Professor Kukui",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|1|u1"
+     }
+    },
+    {
+     "name": "Mr. Briney's Compassion",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Acerola",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Oak",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Trader",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lysandre",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rare Candy (New)",
+     "count": 1,
+     "confidence": "high",
+     "note": "modern SM-era printing; New vs Old label unclear",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "answer": "organiser, 2026-12-16: Rare Candy confirmed as listed (every pre-Black & White print counts as Rare Candy (Old))"
+     }
+    },
+    {
+     "name": "Exp. Share",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Technical Machine: Evolution",
+     "count": 1,
+     "confidence": "high",
+     "read": "Techn... / Evoluter",
+     "note": "not in pool-03; label from catalog"
+    },
+    {
+     "name": "Master Ball ACE SPEC",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Windstorm",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dusk Ball",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Energy Removal",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Capture Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rainbow Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Counter Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Team Galactic's Wager",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "ref": "2022-09-30|1|team-galactic-s-wager",
+     "review": {
+      "decision": "Add",
+      "answer": "organiser, 2026-12-16: the Supporter left of N, washed out by glare in the photo, is Team Galactic's Wager"
+     }
+    },
+    {
+     "name": "Janine",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "ref": "2022-09-30|1|janine",
+     "review": {
+      "decision": "Add",
+      "answer": "organiser, 2026-12-16: the Trainer right of N, washed out by glare in the photo, is Janine"
+     }
+    }
+   ],
+   "basicEnergy": {
+    "lightning": 7,
+    "fighting": 4
+   },
+   "unidentified": [],
+   "notes": "Basic Energy counts are the visible cards only.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|1|u1",
+     "text": "Supporter, middle row left, washed out by glare",
+     "answer": "From left to right: Gloria, Cynthia's Ambition, Tate & Liza, Engineer's Adjustment, and Professor Kukui",
+     "cards": [
+      "Gloria",
+      "Cynthia's Ambition",
+      "Tate & Liza",
+      "Engineer's Adjustments",
+      "Professor Kukui"
+     ],
+     "sig": "||From left to right: Gloria, Cynthia's Ambition, Tate & Liza, Engineer's Adjustment, and Professor Kukui||"
+    },
+    {
+     "ref": "2022-09-30|1|u2",
+     "text": "Trainer, middle row (third glare card, dark-haired character), name unreadable",
+     "answer": "From left to right: Gloria, Cynthia's Ambition, Tate & Liza, Engineer's Adjustment, and Professor Kukui",
+     "cards": [
+      "Gloria",
+      "Cynthia's Ambition",
+      "Tate & Liza",
+      "Engineer's Adjustments",
+      "Professor Kukui"
+     ],
+     "sig": "||From left to right: Gloria, Cynthia's Ambition, Tate & Liza, Engineer's Adjustment, and Professor Kukui||"
+    }
+   ],
+   "basicEnergyCheck": {
+    "was": {
+     "lightning": 7,
+     "fighting": 4
+    },
+    "how": {
+     "lightning": "counted",
+     "fighting": "counted"
+    },
+    "total": 12,
+    "reviewed": true,
+    "review": {
+     "decision": "Recount",
+     "answer": "organiser, 2026-12-16: with Team Galactic's Wager and Janine added, Basic Energy is 60 minus the cards"
+    },
+    "note": "60 - 48 cards = 12 Basic Energy, but the photo shows 11 (7 Lightning, 4 Fighting): 1 card(s) unaccounted for"
+   }
+  },
+  {
+   "place": 2,
+   "player": "Thane C.",
+   "photo": "image8.jpg",
+   "cards": [
+    {
+     "name": "Ditto FO 3/FO 18",
+     "count": 1,
+     "confidence": "low",
+     "read": "Ditto, old-style 'Basic Pokemon' frame",
+     "note": "could be Ditto RG 4 (but RG 4 is in Tom F.'s deck)"
+    },
+    {
+     "name": "Ditto BCR 108",
+     "count": 1,
+     "confidence": "medium",
+     "read": "BASIC Ditto, mostly hidden"
+    },
+    {
+     "name": "Cleffa HS 17/HGSS12/CL 24",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Cleffa BASIC, mostly hidden"
+    },
+    {
+     "name": "Cleffa N1 20/CEL 20",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Cleffa with baby icon, mostly hidden"
+    },
+    {
+     "name": "Rayquaza GRI 106",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Rayqu... basic, mostly hidden"
+    },
+    {
+     "name": "Snorlax PGO 55",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Porygon2 GE 49",
+     "count": 1,
+     "confidence": "high",
+     "read": "Porygon2 Lv.39, Download"
+    },
+    {
+     "name": "Clefable JU 1/JU 17/B2 5",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Cle..., Fairy Pokemon, Metronome / Minimize"
+    },
+    {
+     "name": "Herdier SUM 104",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cinccino SSH 147/SWSH009/SHF SV094",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Aerodactyl TEU 130",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Aero..., mostly hidden"
+    },
+    {
+     "name": "Lickilicky UNM 162",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Togekiss GE 11",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Staraptor DAA 147",
+     "count": 1,
+     "confidence": "high",
+     "read": "Stara..."
+    },
+    {
+     "name": "Pidgeot RG 10",
+     "count": 1,
+     "confidence": "high",
+     "read": "Quick Search / Clutch"
+    },
+    {
+     "name": "Talonflame STS 96",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Entei BST 20",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Entei basic, mostly hidden",
+     "note": "two Entei in this deck; printings unclear"
+    },
+    {
+     "name": "Entei LOT 47",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Ente... basic, mostly hidden",
+     "note": "two Entei in this deck; printings unclear"
+    },
+    {
+     "name": "Volcanion STS 25/XY145",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Vol... basic, mostly hidden",
+     "note": "STS 25 vs UNB 25 unclear"
+    },
+    {
+     "name": "Growlithe RCL 027",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Grow... basic fire"
+    },
+    {
+     "name": "Ponyta AR 46",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Reshiram ROS 63",
+     "count": 1,
+     "confidence": "medium",
+     "read": "HP130, 20+ / ...ing Breath 130"
+    },
+    {
+     "name": "Ninetales TEU 16",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Nine... stage 1, mostly hidden",
+     "note": "printing unclear"
+    },
+    {
+     "name": "Flareon AOR 13",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Arcanine UNB 22",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Houndoom LOT 46",
+     "count": 1,
+     "confidence": "high",
+     "read": "Nasty Plot / Attack Operation"
+    },
+    {
+     "name": "Emboar BLW 20/BW21/NXD 100/LTR 27",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Delphox XY 26",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Life Dew ACE SPEC",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Field Blower",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Focus Band",
+     "count": 1,
+     "confidence": "high",
+     "read": "Focus Ba..."
+    },
+    {
+     "name": "Goop Gas Attack",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Great Ball (Old)",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Trainer with Great Ball art, name hidden",
+     "note": "older-style Great Ball art; Stephen H. has the modern printing"
+    },
+    {
+     "name": "Evosoda",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Mr. Fugi",
+     "count": 1,
+     "confidence": "high",
+     "read": "Mr. Fuji"
+    },
+    {
+     "name": "Heat Factory <>",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Team Rocket's Trickery",
+     "count": 1,
+     "confidence": "low",
+     "read": "Supporter 'Team Rocket...' (grunt art)",
+     "note": "Team Rocket's Handiwork is clearly in Stephen H.'s deck, so this is likely Trickery"
+    },
+    {
+     "name": "Hex Maniac",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Sophocles",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Guzma",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lanette's Net Search",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Bebe's Search",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Supporter 'B...', choose a card from your deck for a Pokemon"
+    },
+    {
+     "name": "Twins",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Supporter, two children art, '...any 2 cards and put them into your hand'"
+    },
+    {
+     "name": "Viridian Forest",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Fluffy Berry",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Trainer next to Life Dew (blue-white art), name hidden",
+     "addedBy": "2022-09-30|2|u1"
+    },
+    {
+     "name": "Oracle",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Old-style yellow Trainer between Hex Maniac and Sophocles ('Choose 2 cards... shuffle the rest... any order'), name hidden",
+     "addedBy": "2022-09-30|2|u2"
+    },
+    {
+     "name": "Mewtwo DS 12",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Card at far left of the fire Pokemon row, almost fully hidden",
+     "addedBy": "2022-09-30|2|u3"
+    }
+   ],
+   "basicEnergy": {
+    "fire": 13
+   },
+   "unidentified": [],
+   "notes": "Trophy card is the 2nd-place trophy from this event. Fire Energy count is approximate (13 visible). I put the two Entei as BST 20 and LOT 47 and gave Kevin C.'s Entei CEC 28, but the printings may be swapped.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|2|u1",
+     "text": "Trainer next to Life Dew (blue-white art), name hidden",
+     "answer": "Fluffy Berry",
+     "cards": [
+      "Fluffy Berry"
+     ],
+     "sig": "||Fluffy Berry||"
+    },
+    {
+     "ref": "2022-09-30|2|u2",
+     "text": "Old-style yellow Trainer between Hex Maniac and Sophocles ('Choose 2 cards... shuffle the rest... any order'), name hidden",
+     "answer": "Oracle",
+     "cards": [
+      "Oracle"
+     ],
+     "sig": "||Oracle||"
+    },
+    {
+     "ref": "2022-09-30|2|u3",
+     "text": "Card at far left of the fire Pokemon row, almost fully hidden",
+     "answer": "Mewtwo DS 12",
+     "cards": [
+      "Mewtwo DS 12"
+     ],
+     "sig": "||Mewtwo DS 12||"
+    }
+   ],
+   "removed": [
+    {
+     "name": "Filbey's Trophy Card",
+     "notInCube": true,
+     "trophy": "2nd",
+     "count": 1,
+     "confidence": "high",
+     "read": "Filbey's Cube Trophy - 2nd Place",
+     "ref": "2022-09-30|2|filbeys-cube-trophy-2nd",
+     "reviewed": true,
+     "review": {
+      "decision": "Remove",
+      "answer": "organiser, 2026-12-16: a trophy newly won at this draft and shown in a top loader is not part of the deck (2nd place). Photo: Filbey's Cube Trophy - 2nd Place in a clear top loader below Talonflame; 47 cards + 13 Fire + trophy = 61"
+     }
+    }
+   ]
+  },
+  {
+   "place": 3,
+   "player": "Eric G.",
+   "photo": "image41.jpg",
+   "cards": [
+    {
+     "name": "AZ",
+     "count": 1,
+     "confidence": "medium",
+     "read": "AZ (top edge only)"
+    },
+    {
+     "name": "Mallow & Lana",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Roseanne's Research",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Klara",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lysandre's Trump Card",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lillie",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Faba",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Zinnia's Resolve",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Computer Search ACE SPEC",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rare Candy (Old)",
+     "count": 1,
+     "confidence": "high",
+     "note": "older BW-style printing",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "answer": "organiser, 2026-12-16: Rare Candy confirmed as listed (every pre-Black & White print counts as Rare Candy (Old))"
+     }
+    },
+    {
+     "name": "Junk Arm",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Scoop Up Net",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "VS Seeker",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Big Charm",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Hard Charm",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Wishful Baton",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rescue Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Holon's Magneton DS 22",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Beldum VIV 116",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Beldum HP70, modern frame"
+    },
+    {
+     "name": "Jirachi HL 8",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Jirachi 60 HP (ex-era format)",
+     "note": "HL 8 vs DX 9 unclear"
+    },
+    {
+     "name": "Solgaleo Prism Star UPR 89",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dialga VIV 121",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dialga basic HP130 (top)",
+     "note": "three basic HP130 Dialga; printings unclear"
+    },
+    {
+     "name": "Dialga LOT 127",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dialga basic HP130 (second)",
+     "note": "three basic HP130 Dialga; printings unclear"
+    },
+    {
+     "name": "Dialga CEL 20",
+     "count": 1,
+     "confidence": "low",
+     "read": "Dialga basic HP130, Rewind Time / Roar of Destruction",
+     "note": "three basic HP130 Dialga; printings unclear"
+    },
+    {
+     "name": "Dialga PL 5",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dialga Lv.72 HP100, Reverse Time / Time-Space Traveling"
+    },
+    {
+     "name": "Duraludon RCL 138/SWSH060/SHF SV092",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Ferrothorn TEU 103",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Bronzong PHF 61/XY21",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Bronzong stage 1 HP110"
+    },
+    {
+     "name": "Bronzong FCO 61",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Bronzong stage 1 HP90"
+    },
+    {
+     "name": "Copperajah SSH 137",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Aegislash RCL 135",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Aegislash stage 2 HP140",
+     "note": "RCL 135 vs TEU 109 unclear"
+    },
+    {
+     "name": "Solgaleo GRI 87",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Solgaleo HP160, mostly hidden"
+    },
+    {
+     "name": "Klinklang BLW 76",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lucario PLS 78",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Lucario stage 1 HP100"
+    },
+    {
+     "name": "Machoke GRI 64",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Hariyama FST 143",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Gallade ASR 62",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Gallade stage 2 HP150, fighting"
+    },
+    {
+     "name": "Garchomp UNM 114",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Garchomp stage 2 HP150"
+    },
+    {
+     "name": "Machamp LOR 88",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Machamp stage 2 HP150"
+    },
+    {
+     "name": "Coalossal RCL 107/SWSH024/DAA 198/SWSH054/SHF SV069",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Meloetta BKT 85",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Groudon CEC 113",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Groudon basic HP130"
+    },
+    {
+     "name": "Groudon LA 29",
+     "count": 1,
+     "confidence": "high",
+     "read": "Groudon Lv.45, Drought / Major Earthquake"
+    },
+    {
+     "name": "Lucario BUS 71/SM54",
+     "count": 1,
+     "confidence": "medium",
+     "suggested": true,
+     "suggestReason": "organiser named Lucario; photo shows a Fighting Lucario with HP 120 (UNB 126 / VIV 120 are Metal, PLS 78 is HP 100 and already in this deck)",
+     "fromUnidentified": "Fighting Pokemon HP120, centre, washed out by glare",
+     "addedBy": "2022-09-30|3|u1",
+     "ref": "2022-09-30|3|u1|lucariobus71sm54"
+    },
+    {
+     "name": "Diancie Prism FLI 74",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Fighting Pokemon HP130, centre, washed out by glare",
+     "addedBy": "2022-09-30|3|u2"
+    },
+    {
+     "name": "Blend Energy WLFM",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Special Energy with a pink symbol behind Holon's Magneton, name hidden (possibly a Holon Energy)",
+     "addedBy": "2022-09-30|3|u3"
+    }
+   ],
+   "basicEnergy": {
+    "fighting": 6,
+    "metal": 8
+   },
+   "unidentified": [],
+   "notes": "Trophy card is the 3rd-place trophy. The Basic Energy counts are the visible cards only.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|3|u1",
+     "text": "Fighting Pokemon HP120, centre, washed out by glare",
+     "answer": "Lucario",
+     "cards": [
+      "Lucario BUS 71/SM54"
+     ],
+     "sig": "||Lucario||"
+    },
+    {
+     "ref": "2022-09-30|3|u2",
+     "text": "Fighting Pokemon HP130, centre, washed out by glare",
+     "answer": "Diancie Prism Star",
+     "cards": [
+      "Diancie Prism FLI 74"
+     ],
+     "sig": "||Diancie Prism Star||"
+    },
+    {
+     "ref": "2022-09-30|3|u3",
+     "text": "Special Energy with a pink symbol behind Holon's Magneton, name hidden (possibly a Holon Energy)",
+     "answer": "Blend Energy {W}{L}{F}{M",
+     "cards": [
+      "Blend Energy WLFM"
+     ],
+     "sig": "||Blend Energy {W}{L}{F}{M||"
+    }
+   ],
+   "removed": [
+    {
+     "name": "Filbey's Trophy Card",
+     "notInCube": true,
+     "trophy": "3rd",
+     "count": 1,
+     "confidence": "high",
+     "read": "Filbey's Cube Trophy - 3rd Place",
+     "ref": "2022-09-30|3|filbeys-cube-trophy-3rd",
+     "reviewed": true,
+     "review": {
+      "decision": "Remove",
+      "answer": "organiser, 2026-12-16: a trophy newly won at this draft and shown in a top loader is not part of the deck (3rd place). Photo: Filbey's Cube Trophy - 3rd Place in a top loader at bottom centre; 46 cards + 14 Basic Energy + trophy = 61"
+     }
+    }
+   ],
+   "basicEnergyCheck": {
+    "was": {
+     "fighting": 7,
+     "metal": 8
+    },
+    "how": {
+     "fighting": "counted",
+     "metal": "counted"
+    },
+    "suggested": true,
+    "suggestReason": "photo: 6 Fighting + 8 Metal fanned; with the newly won trophy out, 60 - 46 cards = 14 (Fighting was 7)"
+   }
+  },
+  {
+   "place": 4,
+   "player": "Adam K.",
+   "photo": "image31.jpg",
+   "cards": [
+    {
+     "name": "Suicune SW 19",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Suicune Lv.48, Aqua Ring? / Cure Stream"
+    },
+    {
+     "name": "Lapras LM 8",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Lapras, older frame, mostly hidden"
+    },
+    {
+     "name": "Corsola SUM 36",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Alolan Vulpix GRI 21/GRI 21a/SV 8",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Regice LA 36",
+     "count": 1,
+     "confidence": "high",
+     "read": "Regice Lv.41"
+    },
+    {
+     "name": "Kyurem NVI 34",
+     "count": 1,
+     "confidence": "low",
+     "read": "K... basic water/grey, mostly hidden"
+    },
+    {
+     "name": "Clamperl CES 41",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Manaphy PRC 56",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Manap..., Deep Se... / Life S...",
+     "note": "printing unclear (PRC 56 / UL 3 / SHF 24)"
+    },
+    {
+     "name": "Keldeo SLG 26",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Kyogre LA 32",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Kyogre Lv.47, Drizzle / High Tide"
+    },
+    {
+     "name": "Wishiwashi CEC 62/CEC 240",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Kyogre CEC 53",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Kyogre basic, modern frame, mostly hidden"
+    },
+    {
+     "name": "Lapras FST 54",
+     "count": 1,
+     "confidence": "high",
+     "read": "Rapid Strike, HP120, Icy Wind / Splash Arch"
+    },
+    {
+     "name": "Frosmoth SSH 64/SWSH007/RCL 204/SHF 030/SHF SV034",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Frosmoth, Ice Dance / Aurora Beam"
+    },
+    {
+     "name": "Frosmoth FST 85",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Frosmoth HP90, Icy Wind / Blizzard..."
+    },
+    {
+     "name": "Aurorus FFI 26",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Froslass UNM 38",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Froslass, modern frame, Icy Wind"
+    },
+    {
+     "name": "Starmie EVO 31",
+     "count": 1,
+     "confidence": "high",
+     "read": "holo Starmie, Star Freeze"
+    },
+    {
+     "name": "Exeggcute PLF 4/PLB 102",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Kingdra BRS 37",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Kingdra HP150, Deep Sea King / Aqua Bond",
+     "note": "BRS 37 vs BST 033 unclear",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|4|u1"
+     }
+    },
+    {
+     "name": "Marnie",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rosa",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Gladion",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Elm",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Brooklet Hill",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Weakness Policy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pot Helmet",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Scoop Up Cyclone ACE SPEC",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Scoop..., blue swirl art"
+    },
+    {
+     "name": "Pal Pad",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Nest Ball",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor's Letter",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rescue Stretcher",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Nightly Garbage Run",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Call Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Empoleon UPR 34",
+     "count": 1,
+     "confidence": "medium",
+     "suggested": true,
+     "suggestReason": "organiser named Empoleon; photo shows a Water-frame Empoleon with two attacks and no Ability (FLI 81 and SF 2 are Metal)",
+     "fromUnidentified": "3 Water Pokemon (Stage 1/2, two with Abilities, one name starting 'S'), stacked behind Kingdra, names hidden",
+     "addedBy": "2022-09-30|4|u1",
+     "ref": "2022-09-30|4|u1|empoleonupr34",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|4|u1"
+     }
+    },
+    {
+     "name": "Greninja XY 41",
+     "count": 1,
+     "confidence": "medium",
+     "suggested": true,
+     "suggestReason": "organiser named Greninja; photo shows a Water Stage 2 with an Ability (UNB 117 is Darkness)",
+     "fromUnidentified": "3 Water Pokemon (Stage 1/2, two with Abilities, one name starting 'S'), stacked behind Kingdra, names hidden",
+     "addedBy": "2022-09-30|4|u1",
+     "ref": "2022-09-30|4|u1|greninjaxy41",
+     "reviewed": true,
+     "review": {
+      "decision": "Approve",
+      "via": "2022-09-30|4|u1"
+     }
+    },
+    {
+     "name": "Castaway",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Trainer left of Marnie (Energy search text), name hidden",
+     "addedBy": "2022-09-30|4|u2"
+    },
+    {
+     "name": "Scott",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Trainer between Rosa and Gladion (man with lanyard), name hidden",
+     "addedBy": "2022-09-30|4|u3"
+    },
+    {
+     "name": "Professor Birch",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Trainer between Rosa and Gladion (man in white coat in a field), name hidden",
+     "addedBy": "2022-09-30|4|u4"
+    },
+    {
+     "name": "Snowpoint Temple",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Stadium behind Brooklet Hill (snowy wall art), name hidden",
+     "addedBy": "2022-09-30|4|u5"
+    },
+    {
+     "name": "Cessation Crystal",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Trainer bottom-left (dark art), name hidden",
+     "addedBy": "2022-09-30|4|u6"
+    },
+    {
+     "name": "Luxury Ball",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Item with a green/pink Poke Ball art ('Search your deck... including Pokemon...'), name hidden",
+     "addedBy": "2022-09-30|4|u7"
+    },
+    {
+     "name": "Swampert CES 35",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "3 Water Pokemon (Stage 1/2, two with Abilities, one name starting 'S'), stacked behind Kingdra, names hidden",
+     "addedBy": "2022-09-30|4|u1"
+    },
+    {
+     "name": "Kingdra BST 033",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "3 Water Pokemon (Stage 1/2, two with Abilities, one name starting 'S'), stacked behind Kingdra, names hidden",
+     "addedBy": "2022-09-30|4|u1"
+    }
+   ],
+   "basicEnergy": {
+    "water": 16
+   },
+   "unidentified": [],
+   "notes": "Low-resolution photo (1080x673). Many names were read from partial letters. 34 named cards plus about 9 unidentified (about 43 non-energy cards in total). Rechecked with crops enlarged 3x; the hidden names could not be read.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|4|u2",
+     "text": "Trainer left of Marnie (Energy search text), name hidden",
+     "answer": "Castway",
+     "cards": [
+      "Castaway"
+     ],
+     "sig": "||Castway||"
+    },
+    {
+     "ref": "2022-09-30|4|u3",
+     "text": "Trainer between Rosa and Gladion (man with lanyard), name hidden",
+     "answer": "Scott",
+     "cards": [
+      "Scott"
+     ],
+     "sig": "||Scott||"
+    },
+    {
+     "ref": "2022-09-30|4|u4",
+     "text": "Trainer between Rosa and Gladion (man in white coat in a field), name hidden",
+     "answer": "Professor Birch",
+     "cards": [
+      "Professor Birch"
+     ],
+     "sig": "||Professor Birch||"
+    },
+    {
+     "ref": "2022-09-30|4|u5",
+     "text": "Stadium behind Brooklet Hill (snowy wall art), name hidden",
+     "answer": "Snowpoint Temple",
+     "cards": [
+      "Snowpoint Temple"
+     ],
+     "sig": "||Snowpoint Temple||"
+    },
+    {
+     "ref": "2022-09-30|4|u6",
+     "text": "Trainer bottom-left (dark art), name hidden",
+     "answer": "Cessation Crystal",
+     "cards": [
+      "Cessation Crystal"
+     ],
+     "sig": "||Cessation Crystal||"
+    },
+    {
+     "ref": "2022-09-30|4|u7",
+     "text": "Item with a green/pink Poke Ball art ('Search your deck... including Pokemon...'), name hidden",
+     "answer": "Luxary Bal",
+     "cards": [
+      "Luxury Ball"
+     ],
+     "sig": "||Luxary Bal||between Professor's letter and nest ball"
+    },
+    {
+     "ref": "2022-09-30|4|u1",
+     "text": "3 Water Pokemon (Stage 1/2, two with Abilities, one name starting 'S'), stacked behind Kingdra, names hidden",
+     "answer": "from left to right: Empoleon (https://pkmncards.com/card/empoleon-ultra-prism-upr-34/), Swampert CES 35, Greninja XY 41, Kingdra (https://pkmncards.com/card/kingdra-battle-styles-bst-033/)",
+     "cards": [
+      "Empoleon UPR 34",
+      "Swampert CES 35",
+      "Greninja XY 41",
+      "Kingdra BST 033"
+     ],
+     "sig": "||from left to right: Empoleon (https://pkmncards.com/card/empoleon-ultra-prism-upr-34/), Swampert CES 35, Greninja XY 41, Kingdra (https://pkmncards.com/card/kingdra-battle-styles-bst-033/)||"
+    }
+   ],
+   "basicEnergyCheck": {
+    "was": {
+     "water": "stack"
+    },
+    "how": {
+     "water": "remainder"
+    },
+    "suggested": true,
+    "suggestReason": "photo: one Water pile, no die: 60 - 44 cards = 16 (the fan shows about 17; one may be the list's)"
+   }
+  },
+  {
+   "place": 5,
+   "player": "Tom F.",
+   "photo": "image46.jpg",
+   "cards": [
+    {
+     "name": "Magnezone PLS 46",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Magnezone stage 2 HP140, full-art holo frame"
+    },
+    {
+     "name": "Dragapult SWSH 132",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dragap... stage 2, mostly hidden"
+    },
+    {
+     "name": "Gallade CEC 82/CEC 244",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Gal... stage 2 psychic, mostly hidden",
+     "note": "Gallade printings across Eric G./Tom F./Stephen H. are uncertain"
+    },
+    {
+     "name": "Gardevoir SW 7",
+     "count": 1,
+     "confidence": "high",
+     "read": "Gardevoir Lv.55 HP110"
+    },
+    {
+     "name": "Malamar FLI 51/SM117/SV 18",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Mala... stage 1 with 4th place stamp",
+     "note": "FLI 51 vs UNB 119 unclear"
+    },
+    {
+     "name": "Mismagius UL 5",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Mismagi..., 'STAGE 1' under name (HGSS style)"
+    },
+    {
+     "name": "Banette CRE 63",
+     "count": 1,
+     "confidence": "low",
+     "read": "Stage 1 psychic, ghost evolves-from icon, name hidden"
+    },
+    {
+     "name": "Golurk CRE 66",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Raichu CEC 67",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Raichu stage 1 with Ability",
+     "note": "may be swapped with Jordan N.'s Raichu"
+    },
+    {
+     "name": "Lanturn CES 50",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Holon's Electrode DS 21",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Tapu Koko Prism Star TEU 51",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Electrike PRC 60",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dedenne FFI 34",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Duskull CEC 83",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dusk... basic, mostly hidden"
+    },
+    {
+     "name": "Azelf LA 19",
+     "count": 1,
+     "confidence": "high",
+     "read": "Azelf Lv.55"
+    },
+    {
+     "name": "Mimikyu GRI 58/SM99",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Mi... basic, Draw 2 / ...GX attack"
+    },
+    {
+     "name": "Galarian Articuno EVS 63/SWSH123",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Kecleon RR 67",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Kecleon Lv.34, Colorful Body / Triple Smash"
+    },
+    {
+     "name": "Ditto RG 4",
+     "count": 1,
+     "confidence": "high",
+     "read": "Ditto 60 HP, Form Variation / Energy Ball"
+    },
+    {
+     "name": "Recycle Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Warp Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Double Rainbow Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor's Research (Professor Juniper)",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Professor's Res... (older male professor art)"
+    },
+    {
+     "name": "Professor Juniper",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Felicity's Drawing",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Supporter 'Fe...', TV art"
+    },
+    {
+     "name": "Roller Skater",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Sonia",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Brigette",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Holon Mentor",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cheryl",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Peonia",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Ordinary Rod",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Super Rod",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rugged Helmet",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lucky Egg",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Swoop! Teleporter",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Trainer 'Sw...', hand and Mudkip art"
+    },
+    {
+     "name": "Challenge!",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Devolution Spray",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Double Gust",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Energy Switch",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dowsing Machine ACE SPEC",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Training Court",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Shrine of Memories",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Mesprit UNM 84",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Basic Psychic Pokemon 'M...' (modern frame, 'Search...' attack), bottom row; possibly Mesprit UNM 84",
+     "addedBy": "2022-09-30|5|u1"
+    },
+    {
+     "name": "Lucian's Assignment",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Supporter between Cheryl and Peonia (lilac-haired character, purple background), name hidden",
+     "addedBy": "2022-09-30|5|u2"
+    }
+   ],
+   "basicEnergy": {
+    "lightning": 7,
+    "psychic": 7
+   },
+   "unidentified": [],
+   "notes": "",
+   "resolved": [
+    {
+     "ref": "2022-09-30|5|u1",
+     "text": "Basic Psychic Pokemon 'M...' (modern frame, 'Search...' attack), bottom row; possibly Mesprit UNM 84",
+     "answer": "Mesprit UNM 84",
+     "cards": [
+      "Mesprit UNM 84"
+     ],
+     "sig": "||Mesprit UNM 84||"
+    },
+    {
+     "ref": "2022-09-30|5|u2",
+     "text": "Supporter between Cheryl and Peonia (lilac-haired character, purple background), name hidden",
+     "answer": "Lucian's Assignment",
+     "cards": [
+      "Lucian's Assignment"
+     ],
+     "sig": "||Lucian's Assignment||"
+    }
+   ],
+   "basicEnergyCheck": {
+    "was": {
+     "lightning": "stack",
+     "psychic": "stack"
+    },
+    "how": {
+     "lightning": "die",
+     "psychic": "die"
+    },
+    "suggested": true,
+    "suggestReason": "photo: dice: Lightning pile 2 red d6 show 3+4, Psychic pile 2 red d6 show 3+4 (2nd die could be 5); 46 + 14 = 60"
+   }
+  },
+  {
+   "place": 6,
+   "player": "Kevin C.",
+   "photo": "image71.jpg",
+   "cards": [
+    {
+     "name": "Spiritomb AR 32",
+     "count": 1,
+     "confidence": "high",
+     "read": "Spiritomb Lv.39"
+    },
+    {
+     "name": "Absol ROS 40",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Absol basic, XY-style holo"
+    },
+    {
+     "name": "Absol TM 91",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Absol BASIC, HGSS-style frame"
+    },
+    {
+     "name": "Yveltal XY 78/XY06/GEN RC16/STS 65",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Guzzlord CEC 136",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Guz... basic"
+    },
+    {
+     "name": "Zorua DEX 69/LTR 89",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Zo... basic dark"
+    },
+    {
+     "name": "Umbreon * P5 17/CEL 17",
+     "count": 1,
+     "confidence": "high",
+     "read": "Umbreon gold star 70HP"
+    },
+    {
+     "name": "Zoroark BKT 91",
+     "count": 1,
+     "confidence": "high",
+     "read": "Zoroark HP100, Stand In / Mind Jack, /162"
+    },
+    {
+     "name": "Zoroark BLW 71/BW09/NXD 102",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Zoroark stage 1, Nasty Plot"
+    },
+    {
+     "name": "Zoroark EVS 103",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Zoroark stage 1 with Ability, SWSH frame"
+    },
+    {
+     "name": "Dark Dragonair TR 31",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Dark Dragonair, Poke-Power Evolution...",
+     "note": "TR 31 vs RO 33 unclear"
+    },
+    {
+     "name": "Liepard BRS 91/SWSH187",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Hydreigon DAA 110/SWSH037",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Crobat BST 91",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Galarian Obstagoon SSH 119/SWSH059/VIV 198/SWSH059/SHF SV080",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Galarian Obstagoon HP170"
+    },
+    {
+     "name": "Smeargle BKT 123",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Smeargle basic, Ability / Beat"
+    },
+    {
+     "name": "Unown Q MD 49",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Entei CEC 28/SM219",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Entei, Rally Back / Fire Mane, /236"
+    },
+    {
+     "name": "Milotic DF 5",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Gossifluer SSH 20/SV010",
+     "count": 1,
+     "confidence": "high",
+     "read": "Gossifleur"
+    },
+    {
+     "name": "Celebi TM 92",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Celebi basic, Poke-Power Fo..."
+    },
+    {
+     "name": "Shaymin UL 8",
+     "count": 1,
+     "confidence": "high",
+     "read": "Poke-Power Celebration"
+    },
+    {
+     "name": "Caterpie FLF 1",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Caterpie HP40, Adaptive Evolution",
+     "note": "Chandler B. also has a Caterpie; printings may be swapped"
+    },
+    {
+     "name": "Grotle BRS 7",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cherrim BST 008/SWSH088",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Accelgor DEX 11",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Shuckle HGSS15",
+     "count": 1,
+     "confidence": "high",
+     "read": "Poke-Body Fermenting Liquid"
+    },
+    {
+     "name": "Claydol GE 15/CEL 15",
+     "count": 1,
+     "confidence": "high",
+     "read": "Claydol Lv.45 Cosmic Power"
+    },
+    {
+     "name": "Sightseer",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Bianca",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Copycat",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Teammates",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Wally",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Steven's Advice",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pow! Hand Extension",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Trainer 'P...', use only if more Prize cards left... Move 1 Energy from Defending Pokemon"
+    },
+    {
+     "name": "Float Stone",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Escape Rope",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Quick Ball (New)",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Air Balloon",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Catcher",
+     "count": 1,
+     "confidence": "high",
+     "read": "Pokemon C..., switch your opponent's Benched..."
+    },
+    {
+     "name": "Item Finder",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Level Ball",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Sabrina's Gaze",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Scoop Up",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rock Guard",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Multi Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Blend Energy GRPD",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Collector",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Supporter between Bianca and Copycat (hand holding a Poke Ball), name hidden",
+     "addedBy": "2022-09-30|6|u1"
+    },
+    {
+     "name": "Sage's Training",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Supporter between Teammates and Wally (temple art, 'Look at the top 5 cards...'), name hidden",
+     "addedBy": "2022-09-30|6|u2"
+    }
+   ],
+   "basicEnergy": {
+    "darkness": 7,
+    "grass": 4
+   },
+   "unidentified": [],
+   "notes": "Basic Energy counts are the visible cards only.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|6|u1",
+     "text": "Supporter between Bianca and Copycat (hand holding a Poke Ball), name hidden",
+     "answer": "Pokemon Collector",
+     "cards": [
+      "Pokemon Collector"
+     ],
+     "sig": "||Pokemon Collector||"
+    },
+    {
+     "ref": "2022-09-30|6|u2",
+     "text": "Supporter between Teammates and Wally (temple art, 'Look at the top 5 cards...'), name hidden",
+     "answer": "Sage's Training",
+     "cards": [
+      "Sage's Training"
+     ],
+     "sig": "||Sage's Training||"
+    }
+   ]
+  },
+  {
+   "place": 7,
+   "player": "Chandler B.",
+   "photo": "image75.jpg",
+   "cards": [
+    {
+     "name": "Shaymin Prism Star TEU 10",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Shining Genesect SLG 9",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Caterpie RCL 1",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Caterpie, Ability Adapt... / Gnaw",
+     "note": "Kevin C. also has a Caterpie; printings may be swapped"
+    },
+    {
+     "name": "Zarude CRE 19",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Wurmple DR 81",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Virizion SLG 8",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Yanmega TM 98",
+     "count": 1,
+     "confidence": "high",
+     "read": "Insight / Linear Attack / Sonicboom"
+    },
+    {
+     "name": "Cradily PLB 4",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Muk FO 13",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Skiploom EVS 3",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Metapod FLF 2",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Metap... stage 1, Ability Ad... / Harden",
+     "note": "FLF 2 vs UNB 3 unclear"
+    },
+    {
+     "name": "Roserade DRX 15",
+     "count": 1,
+     "confidence": "high",
+     "read": "Le Parfum / Squeeze"
+    },
+    {
+     "name": "Sceptile GE 8",
+     "count": 1,
+     "confidence": "high",
+     "read": "Sceptile Lv.52"
+    },
+    {
+     "name": "Luvdisc CG 7",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Luvdisc, Even Game / Stadium Play",
+     "note": "CG 7 vs CES 44 unclear"
+    },
+    {
+     "name": "Vaporeon AOR 22",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Drizzle SSH 56/SHF SV026",
+     "count": 1,
+     "confidence": "high",
+     "read": "Drizzile"
+    },
+    {
+     "name": "Swampert FST 64",
+     "count": 1,
+     "confidence": "high",
+     "read": "Swampert stage 2, Ability Muddy...",
+     "was": "Swampert CES 35",
+     "reviewed": true,
+     "review": {
+      "decision": "Fix",
+      "answer": "organiser, 2026-12-15: Chandler B.'s Swampert is FST 64 (Muddy Maker); Adam K. had the CES 35"
+     }
+    },
+    {
+     "name": "Inteleon SSH 58/SHF SV027",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Mareep LOT 75",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Zebstrika NCD 48",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Magnezone UNM 60",
+     "count": 1,
+     "confidence": "high",
+     "read": "Dual Brains / Gyro Ball"
+    },
+    {
+     "name": "Vikavolt SUM 52/SM28",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Island Hermit",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Rowan",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Rocket's Admin",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Gardenia's Vigor",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Opal",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Oak's Setup",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Oak's New Theory",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Professor Oak's Research",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Fan Club",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Roseanne's Backup",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Korrina's Focus",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Ingo & Emmet",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Avery",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Sky Pillar",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Po Town",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Center",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Ancient Technical Machine Rock",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Battle Compressor",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Timer Ball",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Reset Stamp",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Surprise! Time Machine",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "PokeGear 3.0",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Super Boost Energy <>",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Double Turbo Energy",
+     "count": 1,
+     "confidence": "high"
+    }
+   ],
+   "basicEnergy": {
+    "grass": "stack",
+    "water": "stack",
+    "lightning": "stack"
+   },
+   "unidentified": [],
+   "notes": "Deck label is 'Toxic Shock' but the photo shows a Grass/Water/Lightning deck; only Muk is a Poison-themed card."
+  },
+  {
+   "place": 8,
+   "player": "Stephen H.",
+   "photo": "image98.jpg",
+   "cards": [
+    {
+     "name": "Twin Energy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Holon's Castform HP 44",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Shining Celebi",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dusknoir DP 2",
+     "count": 1,
+     "confidence": "high",
+     "read": "Dusknoir Lv.42"
+    },
+    {
+     "name": "Gallade BKT 84",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Gallade stage 2, mostly hidden",
+     "note": "Gallade printings across Eric G./Tom F./Stephen H. are uncertain"
+    },
+    {
+     "name": "Gardevoir LOT 141",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Gardevoir stage 2, evolves from Kirlia, mostly hidden"
+    },
+    {
+     "name": "Nidoqueen TEU 56/SM160",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Dusknoir BCR 63/PLB 104",
+     "count": 1,
+     "confidence": "high",
+     "read": "Dusknoir stage 2 HP130"
+    },
+    {
+     "name": "Gabodor GRI 51a",
+     "count": 1,
+     "confidence": "high",
+     "read": "Garbodor, Trashalanche / Acid Spray"
+    },
+    {
+     "name": "Mismagius BKT 66",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Mismagius stage 1 with Ability"
+    },
+    {
+     "name": "Shedinja LOT 95",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Slowking HS 12/CL 32",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Slowking stage 1 with Poke-Power"
+    },
+    {
+     "name": "Slowking N1 14",
+     "count": 1,
+     "confidence": "high",
+     "read": "Slowking 80 HP, Mind Games / Mind Blast"
+    },
+    {
+     "name": "Rampardos UPR 65",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Steelix FST 139",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Kleavor ASR 85",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Landorus FFI 58",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Falinks RCL 109",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Jirachi UL 1/CL 11",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Jirachi BASIC with Poke-Power"
+    },
+    {
+     "name": "Jirachi DX 9",
+     "count": 1,
+     "confidence": "low",
+     "read": "Jirachi, mostly hidden"
+    },
+    {
+     "name": "Mesprit LA 34",
+     "count": 1,
+     "confidence": "high",
+     "read": "Mesprit Lv.55"
+    },
+    {
+     "name": "Marshadow SLG 49/SM85",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Wobbuffet PHF 36/RC11",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Parallel City",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Moonlight Stadium",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Evolution Incense",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Crushing Hammer",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Great Ball (New)",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Great Ball, modern art"
+    },
+    {
+     "name": "Counter Gain",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Max Potion",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Counter Catcher",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Max Elixir",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Blaine's Quiz #1",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Blaine's Quiz #2",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Blaine's Quiz #3",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Pokemon Breeder",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Super Energy Removal",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Energy Removal 2",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Night Maintenance",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Mars",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cynthia & Caitlin",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Cynthia's Feelings",
+     "count": 1,
+     "confidence": "medium",
+     "read": "Supporter (Cynthia art), shuffle hand, draw 4... if Knocked Out..."
+    },
+    {
+     "name": "Team Rocket's Handiwork",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Bird Keeper",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Plumeria",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Lt. Surge's Strategy",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Desert Shaman",
+     "count": 1,
+     "confidence": "high"
+    },
+    {
+     "name": "Scramble Energy",
+     "count": 1,
+     "confidence": "high",
+     "reviewed": true,
+     "fromUnidentified": "Special Energy next to Twin Energy (rainbow-style art), name hidden",
+     "addedBy": "2022-09-30|8|u1"
+    }
+   ],
+   "basicEnergy": {
+    "psychic": 9,
+    "fighting": 3
+   },
+   "unidentified": [],
+   "notes": "The deck label says 'I didn't draft any basics', but the photo has many Basic Pokemon. More Energy cards are cut off at the top-right edge of the photo.",
+   "resolved": [
+    {
+     "ref": "2022-09-30|8|u1",
+     "text": "Special Energy next to Twin Energy (rainbow-style art), name hidden",
+     "answer": "Scramble Energy",
+     "cards": [
+      "Scramble Energy"
+     ],
+     "sig": "||Scramble Energy||"
+    }
+   ],
+   "basicEnergyCheck": {
+    "was": {
+     "psychic": "stack",
+     "fighting": "stack"
+    },
+    "how": {
+     "psychic": "die",
+     "fighting": "die"
+    },
+    "suggested": true,
+    "suggestReason": "photo: dice: Psychic pile purple d6 6+3, Fighting pile purple d6 3 (medium: a die face is partly hidden); 48 + 12 = 60"
+   }
+  }
+ ]
+}

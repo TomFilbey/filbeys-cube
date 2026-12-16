@@ -1,0 +1,12 @@
+tools/.media/
+KICKOFF.md
+node_modules/
+tools/aliases.local.json
+.claude/
+review/
+tools/.cache/
+
+# standings photos show full names: keep local only
+photos/*-00-standings.jpg
+tools/__pycache__/
+.vs/
