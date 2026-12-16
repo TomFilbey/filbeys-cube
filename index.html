@@ -362,11 +362,12 @@ a.pl:hover{text-decoration:underline;color:var(--route)}
 .sheet-back{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .sheet-back::before{content:"";position:absolute;inset:0;background:rgba(20,14,6,.55)}   /* the dimming, on its own layer so it fades without fading the panel */
 .sheet-back[hidden]{display:none}
-.sheet{position:relative;background:var(--card);color:var(--ink);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.sheet{position:relative;background:var(--card);color:var(--ink);width:min(760px,100%);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
 @media (min-width:760px){.sheet-back{align-items:center}.sheet{border-radius:18px}}
 .sheet-ghost{position:fixed;z-index:61;pointer-events:none;transform-origin:0 0;will-change:transform}
 .sheet-ghost .cimg{width:100%;max-width:none;box-shadow:0 18px 30px -16px rgba(0,0,0,.6)}
-.sheet .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+/* the title row and its ✕ stay pinned at the top while a tall sheet scrolls (phones: the ✕ is always reachable) */
+.sheet .sheet-head{display:flex;align-items:center;gap:8px;position:sticky;top:-18px;z-index:5;margin:-18px -18px 8px;padding:18px 18px 8px;background:var(--card)}
 .sheet .sheet-head h2{margin:0;flex:1}
 /* tooltip (data-tip) and card preview (data-card) */
 #tip{position:fixed;z-index:80;pointer-events:none;max-width:280px;background:var(--tip-bg);color:var(--tip-ink);font-size:.8125rem;font-weight:600;padding:6px 9px;border-radius:8px;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -2957,7 +2958,8 @@ const fmtDelta = d => d == null ? "" : Math.abs(d) < 0.05 ? `<span class="num mu
    (the scrollbar's width is padded back), scrollY is untouched, and focus returns to the tapped element without
    scrolling. A new open or close cancels whatever is still running, so rapid taps leave no stray layers. Reduced
    motion: a plain fade. */
-let sheetReturn = null, sheetFx = null;   // sheetFx: { anims, ghost, from, flip, closing } for the sheet now on screen
+let sheetReturn = null, sheetFx = null, sheetTok = null;   // sheetTok: the history entry an open sheet owns (see sheetHistDrop)
+// sheetFx: { anims, ghost, from, flip, closing } for the sheet now on screen
 const SHEET_EASE = "cubic-bezier(.2,.8,.2,1)";
 const sheetMotion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sheetPhone = () => !matchMedia("(min-width:760px)").matches;
@@ -2989,6 +2991,7 @@ function openSheet(title, html, { from = null, flip = null } = {}){
   sheetFxStop();
   sheetReturn = from || document.activeElement;
   const back = $("#sheetBack"), sheet = $("#sheet"), wasOpen = !back.hidden;
+  if(!wasOpen && !sheetTok){ sheetTok = String(Date.now()); history.pushState({ ...(history.state || {}), fcSheet:sheetTok }, ""); }
   sheet.innerHTML = `<div class="sheet-head"><h2 id="sheetTitle">${escHtml(title)}</h2><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>${html}`;
   if(!wasOpen){ const sb = innerWidth - document.documentElement.clientWidth; if(sb > 0) document.body.style.paddingRight = sb + "px"; }
   back.hidden = false; document.body.style.overflow = "hidden";
@@ -3041,6 +3044,7 @@ function cardPopup(id, { pulls = [], from = null, actions = "" } = {}){
 function closeSheet(){
   const back = $("#sheetBack"), sheet = $("#sheet");
   if(back.hidden || sheetFx?.closing) return;
+  sheetHistDrop();
   const prev = sheetFx; sheetFxStop();
   if(!sheetMotion()){
     const fx = sheetFx = { anims:[], closing:true }, a = back.animate([{ opacity:1 }, { opacity:0 }], { duration:150, fill:"forwards" }); fx.anims.push(a);
@@ -3059,7 +3063,29 @@ function closeSheet(){
   const last = A(back, [{ opacity:1 }, { opacity:0 }], { duration:D, easing:"linear", pseudoElement:"::before" });
   last.finished.then(() => { if(sheetFx !== fx) return; sheetFx = null; fx.anims.forEach(a => a.cancel()); fx.ghost?.remove(); if(target) target.style.opacity = ""; sheetDone(); }, () => {});
 }
-$("#sheetBack").addEventListener("click", e => { if(e.target.id === "sheetBack" || e.target.closest("[data-close]")) closeSheet(); });
+$("#sheetBack").addEventListener("click", e => {
+  // a link out of the sheet ("Full card page →") takes over the sheet's own history entry, so Back from the new page
+  // returns straight to where the sheet was opened (no dead step)
+  const a = e.target.closest?.('a[data-close][href^="#"]');
+  if(a && sheetTok && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey){
+    e.preventDefault(); sheetTok = null; closeSheet(); location.replace(a.getAttribute("href")); return;
+  }
+  if(e.target.id === "sheetBack" || e.target.closest("[data-close]")) closeSheet();
+});
+// Back closes the sheet: openSheet pushes one same-URL history entry (no hashchange, so no re-render). Back (the Android
+// back swipe, the browser button) pops it, and popstate closes the sheet instead of leaving the page. Closing any other
+// way (✕, Esc, outside tap, a Pick) drops that entry again, unless something navigated in the meantime (a link in the
+// sheet such as "Full card page →"): then the new page's entry already replaced it, and Back must not undo the link.
+function sheetHistDrop(){
+  if(!sheetTok) return;
+  const t = sheetTok; sheetTok = null;
+  setTimeout(() => { if(history.state?.fcSheet === t) history.back(); }, 0);
+}
+addEventListener("popstate", e => {
+  if(!sheetTok || e.state?.fcSheet === sheetTok) return;
+  sheetTok = null;
+  if(!$("#sheetBack").hidden) closeSheet();
+});
 // Site-wide (organiser): clicking a card anywhere (a tile, scan, name link, ban list, deck list …) opens the card popup in
 // place; only the popup's "Full card page →" button (data-close) goes to the page. Ctrl/Cmd/Shift/Alt-click and
 // middle-click still open the page as a normal link. A screen's own handler can claim the click first (preventDefault).
