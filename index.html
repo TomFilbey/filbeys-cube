@@ -5271,6 +5271,9 @@ function drTownNav(e){
     const a = $(`#screen-draft [data-dr-swipe="${dx < 0 ? "n" : "p"}"]`); if(a) location.hash = a.getAttribute("href");
   }, { passive:true });
 }
+// List or Cards for the town page's decks: the one picked on this browser (fc-deck-view), else the list on phones
+// (card scans fill a narrow screen fast) and the cards on wider screens
+const drDeckView = () => { const v = store.get("deck-view"); return v === "list" || v === "tiles" ? v : matchMedia("(max-width:640px)").matches ? "list" : "tiles"; };
 SCREENS.draft = arg => {
   const [date, focus] = String(arg || "").split("/");
   const el = $("#screen-draft"), e = EVENT_BY_DATE.get(date);
@@ -5289,7 +5292,7 @@ SCREENS.draft = arg => {
   }).join("");
   const changes = DATA.cube.changes.filter(c => c.afterEvent === e.n);
   const nameList = names => names.map(nm => { const id = cardIdByName(nm); return `<li>${id ? cardLink(id) : escHtml(nm)}</li>`; }).join("");
-  const shot = e.standingsPhotoFile, view = store.get("deck-view") === "list" ? "list" : "tiles";
+  const shot = e.standingsPhotoFile, view = drDeckView();
   const pn = `<nav class="dr-pn" aria-label="Other drafts">${prev ? `<a href="#draft/${prev.date}"><small>‹ Town ${prev.n}</small>${fmtDate(prev.date)}</a>` : `<span></span>`}${next ? `<a class="nx" href="#draft/${next.date}"><small>Town ${next.n} ›</small>${fmtDate(next.date)}</a>` : `<span></span>`}</nav>`;
   el.innerHTML = `
     <div class="dr-crumbs"><a href="#drafts">← All drafts</a>${drTownNav(e)}</div>
