@@ -324,6 +324,17 @@ try {
     if (z.scrolls || z.toolsTop < 0 || z.toolsBottom > z.vh) fails.push(`draft @${w}: the photo popup's zoom buttons should be on screen without scrolling (${JSON.stringify(z)})`);
     await b.eval(`document.querySelector("#sheet [data-close]").click()`);
     await new Promise((ok) => setTimeout(ok, 400));
+    // the Cards view walks the List view's groups: Eric G.'s cards come in the same order in both, under group labels, with no sideways scroll
+    await b.eval(`document.querySelector('#drDecks [data-dr-view="tiles"]').click(); document.querySelector("#dr-deck-eric-g").open = true`);
+    await new Promise((ok) => setTimeout(ok, 300));
+    const o = await b.eval(`(() => { const d = document.getElementById("dr-deck-eric-g");
+      const list = [...d.querySelectorAll(".dr-list-view a.cl[data-card]")].map(a => a.dataset.card), tiles = [...d.querySelectorAll(".dr-tile-view a.dr-ct")].map(a => decodeURIComponent(a.getAttribute("href").slice(6)));
+      return { list, tiles, labels: [...d.querySelectorAll(".dr-tile-view .dr-tl b")].map(x => x.textContent), wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+    const inList = o.list.filter((id) => o.tiles.includes(id));
+    if (o.tiles.length < 40 || inList.join() !== o.tiles.join() || o.tiles.some((id) => !o.list.includes(id))) fails.push(`draft @${w}: Eric G.'s Cards view should show the List view's cards in the same order (${JSON.stringify({ tiles: o.tiles.length, firstDiff: o.tiles.find((id, i) => id !== inList[i]) })})`);
+    if (o.labels.join() !== "Pokémon · 20,Trainers · 21,Energy · 4+") fails.push(`draft @${w}: the Cards view should label its Pokémon, Trainers and Energy groups like the list (${o.labels.join(" | ")})`);
+    if (o.wide) fails.push(`draft @${w}: the Cards view runs off the side of the screen`);
+    await b.eval(`localStorage.removeItem("fc-deck-view")`);
   }
   // Types by role: the section renders its five charts and the how-to, tech cards link with the card preview, and known
   // decks classify by the points rule (Adam K. 18 Aug 2024: Water Main, Lightning 2-2-1 = 9 points Support; Tom F.: Water
@@ -349,5 +360,5 @@ try {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup) and the Types by role section`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup, Cards in List order) and the Types by role section`);
 process.exit(fails.length ? 1 : 0);
