@@ -1068,6 +1068,10 @@ table.dr-st .dr-dbar i.up{left:50%;max-width:50%;background:var(--good)} table.d
 .dr-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .dr-decks[data-view="tiles"] .dr-list-view,.dr-decks[data-view="list"] .dr-tile-view{display:none}
 details.dr-deck{border:2px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--paper);scroll-margin-top:80px}
+details.dr-deck.dr-hl{animation:dr-hl 2.4s ease-out}
+@keyframes dr-hl{0%,45%{border-color:var(--route);box-shadow:0 0 0 4px color-mix(in srgb,var(--route) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){details.dr-deck.dr-hl{animation:none;border-color:var(--route)}}
+.dr-share{margin-top:8px}
 details.dr-deck > summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:52px;padding:8px 12px;cursor:pointer;list-style:none}
 details.dr-deck > summary::-webkit-details-marker{display:none}
 details.dr-deck > summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .2s}
@@ -5201,6 +5205,19 @@ function drDeckList(s){
   return { html:`<div class="dr-cols">${cols.join("")}</div>`, total: sum(s.cards.map(drCount)) + beNum,
     counts:[[cnt(pokeAll), "Pokémon"], [cnt(trAll), "Trainers"], [cnt(special) + beNum, "Energy"]].filter(x => x[0]) };
 }
+// a link straight to one deck: #draft/<date>/<player slug> (the slug is made from the "Tom F." name the site shows).
+// Phones get the share sheet; elsewhere (or if sharing isn't there) the link is copied, and the button says so.
+const drCanShare = () => typeof navigator.share === "function" && matchMedia("(pointer:coarse)").matches;
+async function drShare(btn){
+  const url = location.href.split("#")[0] + "#draft/" + btn.dataset.drShare, was = btn.textContent;
+  if(drCanShare()){ try { await navigator.share({ title:btn.dataset.drTitle, url }); return; } catch(err){ if(err?.name === "AbortError") return; } }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; }
+  catch { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch {} ta.remove(); }
+  btn.textContent = ok ? "✓ Link copied" : "Couldn't copy the link"; setTimeout(() => { if(btn.isConnected) btn.textContent = was; }, 1800);
+}
+// a deck someone linked to (or a "see the deck" tap) lights up for a moment so the eye finds it
+function drFlash(d){ d.classList.remove("dr-hl"); void d.offsetWidth; d.classList.add("dr-hl"); setTimeout(() => d.classList.remove("dr-hl"), 2600); }
 function drDeckBlock(e, s, open){
   const hasList = s.listed && s.cards.length;
   const list = hasList ? drDeckList(s) : null;
@@ -5214,7 +5231,8 @@ function drDeckBlock(e, s, open){
   return `<details class="dr-deck" id="dr-deck-${s.slug}"${open ? " open" : ""}>
     <summary>${drPlace(s.place)}<span class="dr-dsum"><span><b>${escHtml(s.player)}</b> ${drDeckName(s)} ${drIcons(s.types)} ${s.trophy ? drTrophy(s.trophy) : ""}</span>
       <span class="dr-dmeta">${escHtml(recordText(s))}${list ? ` · ${list.counts.map(([n, l]) => `${n} ${l}`).join(" · ")}` : s.listed ? "" : " · photo only"}</span></span></summary>
-    <div class="dr-deck-body"><div>${photo}<p class="small" style="margin:6px 0 0">${playerLink(s.player, s.slug)} · ${ordinal(s.place)} · ${escHtml(recordText(s))}</p></div>
+    <div class="dr-deck-body"><div>${photo}<p class="small" style="margin:6px 0 0">${playerLink(s.player, s.slug)} · ${ordinal(s.place)} · ${escHtml(recordText(s))}</p>
+      <button type="button" class="btn ghost small dr-share" data-dr-share="${e.date}/${s.slug}" data-dr-title="${escHtml(title)}">${drCanShare() ? "Share this deck" : "Copy link to this deck"}</button></div>
       <div>${hasList ? `${tiles}<div class="dr-list-view">${list.html}</div><p class="dr-note">${notes.join(" · ")}</p>` : `<div class="dr-nolist">Deck list not written up yet. The photo shows the whole deck.</div>`}</div></div>
   </details>`;
 }
@@ -5329,8 +5347,9 @@ SCREENS.draft = arg => {
     const v = b.dataset.drView; store.set("deck-view", v); $("#drDecks").dataset.view = v;
     $$("[data-dr-view]", el).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.drView === v)));
   }));
-  $$("[data-dr-deck]", el).forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const d = $(`#dr-deck-${a.dataset.drDeck}`); if(d){ d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" }); } }));
-  if(focus){ const d = $(`#dr-deck-${focus}`); if(d) setTimeout(() => d.scrollIntoView({ block:"start" }), 30); }
+  $$("[data-dr-deck]", el).forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const d = $(`#dr-deck-${a.dataset.drDeck}`); if(d){ d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" }); drFlash(d); } }));
+  $$("[data-dr-share]", el).forEach(b => b.addEventListener("click", () => drShare(b)));
+  if(focus){ const d = document.getElementById(`dr-deck-${focus}`); if(d) setTimeout(() => { d.scrollIntoView({ block:"start" }); drFlash(d); }, 30); }
 };
 
 /* ---------- #player/<slug>: the trainer passport ---------- */
