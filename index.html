@@ -1001,19 +1001,92 @@ a.dr-ct.lo .cimg{opacity:.78;outline:2px dashed var(--warn);outline-offset:1px}
 /* #drafts: the latest town as a rich card, older towns as signpost rows along a dotted route */
 .dr-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
 .dr-top .sign{margin:0}
-.dr-search{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-height:var(--tap);padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper)}
-.dr-search input{flex:1;min-width:0;border:0;background:transparent;min-height:40px;outline:none;font-size:1rem}
-.dr-search:focus-within{outline:3px solid var(--route);outline-offset:1px}
+/* the search bar, sticky under the top bar: search + Filters (n), the active filters as removable chips, the live count */
+.dr-bar{position:sticky;top:calc(var(--chrome-top, 62px) - var(--tuck-h,0px) + env(safe-area-inset-top));z-index:22;display:grid;gap:6px;margin:0 0 12px;padding:8px;background:var(--paper);border:2px solid var(--line);border-radius:18px;box-shadow:var(--shadow);min-width:0}
+@media (max-width:640px){ .dr-bar{top:calc(54px + env(safe-area-inset-top));padding:6px;border-radius:16px} }
+.dr-barrow{display:flex;align-items:center;gap:8px;min-width:0}
+.dr-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:var(--tap);padding:0 8px 0 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper-2)}
+.dr-search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);min-height:40px;outline:none;font-size:16px}
+.dr-search input::placeholder{color:var(--ink-3);opacity:1}
+.dr-search:focus-within{border-color:var(--route);outline:3px solid color-mix(in srgb,var(--route) 35%,transparent);outline-offset:1px}
 .dr-search svg{width:18px;height:18px;color:var(--ink-3);flex:none}
-.dr-filters{display:grid;gap:6px;margin:0 0 6px}
-.dr-chiprow{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.dr-fchip{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--ink-2);font:750 .86rem var(--font-display);white-space:nowrap}
-.dr-fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.dr-sugg{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;font-size:.88rem;color:var(--ink-2)}
-.dr-sumrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:40px;margin:0 0 8px}
-.dr-sumrow p{margin:0;color:var(--ink-2)}
+.dr-kbd{flex:none;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;border:1px solid var(--line-d);color:var(--ink-3);font:800 .75rem var(--font-display);background:var(--paper)}
+.dr-search:focus-within .dr-kbd{display:none}
+@media (pointer:coarse),(max-width:640px){ .dr-kbd{display:none} }
+.btn.dr-fbtn{flex:none;min-height:var(--tap);gap:6px;border-color:var(--route);color:var(--route);font-family:var(--font-display)}
+.dr-fbtn svg{width:16px;height:16px;flex:none}
+.dr-fbtn[aria-expanded="true"]{background:var(--route);color:var(--route-ink)}
+.dr-fn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--route);color:var(--route-ink);font-size:.75rem;line-height:1}
+.dr-fbtn[aria-expanded="true"] .dr-fn{background:var(--route-ink);color:var(--route)}
+.dr-active{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px;min-width:0}
+.dr-active[hidden]{display:none}
+.dr-active::-webkit-scrollbar{display:none}
+.dr-achip{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:var(--tap-sm);padding:0 11px;border-radius:999px;border:2px solid var(--ink);background:var(--paper-2);color:var(--ink);font-weight:750;font-size:.8rem;white-space:nowrap}
+.dr-achip span{font-size:.7rem;opacity:.75}
+.dr-achip.clear{border-style:dashed;border-color:var(--line-d)}
+.dr-count{margin:0 6px;font-size:.88rem;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.dr-count b{color:var(--ink);font-family:var(--font-display)}
+.dr-count:empty{display:none}
+/* the filter panel: inline under the bar on wider screens, inside the shared sheet on phones */
+.dr-fp{margin:0 0 14px;padding:0;overflow:hidden}
+.dr-fp[hidden]{display:none}
+.dr-fp-head{display:flex;align-items:center;gap:10px;padding:10px 8px 0 16px}
+.dr-fp-head h2{margin:0;font-size:1.05rem;flex:1}
+.dr-fp-note{margin:2px 16px 0;color:var(--ink-3);font-size:.82rem}
+.drf.in-sheet .dr-fp-note{margin:0 0 4px}
+.dr-fp-body{display:grid;gap:0 28px;padding:4px 16px 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.drf.in-sheet .dr-fp-body{padding:0;grid-template-columns:minmax(0,1fr)}
+.dr-grp{margin:10px 0 4px;min-width:0}
+.dr-grp > b{display:block;margin:0 0 6px;font:800 .72rem var(--font-display);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
+.dr-grp > b span{text-transform:none;letter-spacing:0;font-weight:700}
+.dr-grpc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.dr-chip{display:inline-flex;align-items:center;gap:6px;min-height:var(--tap-sm);max-width:100%;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--paper-2);color:var(--ink);font-size:.84rem;font-weight:700;text-align:left}
+.dr-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.dr-chip .dr-medal{margin:-4px 0}
+.dr-cn{font-weight:600;font-size:.8em;color:var(--ink-3)}
+.dr-role{border-style:dashed}
+.dr-grph{flex:1 1 100%;font-size:.78rem;color:var(--ink-3)}
+.dr-cq{flex:1 1 100%;display:grid;gap:6px;min-width:0}
+.dr-cq input{width:100%;min-height:var(--tap);padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}
+.dr-cq input:focus{border-color:var(--route);outline:none}
+.dr-csugg{display:flex;flex-wrap:wrap;gap:6px}
+.dr-csugg:empty{display:none}
+.dr-fp-foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:1;display:flex;gap:8px;margin:10px -18px calc(-18px - env(safe-area-inset-bottom));padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line)}
+.dr-fp-foot .btn.primary{flex:1}
+.dr-fp-foot .btn[disabled]{opacity:.45}
+@media (max-width:640px){ .dr-chip,.dr-achip{min-height:var(--tap)} }
+.dr-chip:focus-visible,.dr-achip:focus-visible,.dr-fbtn:focus-visible,.dr-mini:focus-visible,.dr-rlink:focus-visible,.dr-rmatch a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+/* search results: decks (deep links, matched cards marked) and drafts */
+#screen-drafts mark,.drf mark{background:color-mix(in srgb,var(--gold) 50%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+:root[data-theme="night"] #screen-drafts mark,:root[data-theme="night"] .drf mark{background:color-mix(in srgb,var(--gold) 38%,transparent)}
+.dr-rwrap{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){ .dr-rwrap{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start} .dr-rwrap.dfirst{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)} }
+.dr-rgrp{margin:0;padding:12px}
+.dr-rgh{display:flex;align-items:center;gap:8px;margin:0 4px 10px;font-size:1rem}
+.dr-rgn{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font:800 .78rem var(--font-display);color:var(--ink-2)}
+.dr-rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dr-res{min-width:0;border:2px solid var(--line);border-radius:12px;background:var(--paper)}
+.dr-rlink{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px;border-radius:10px;color:inherit;text-decoration:none;scroll-margin:calc(var(--chrome-top, 62px) + var(--dr-bar-h, 72px) + 14px) 0 calc(var(--nav-h) + 14px)}
+.dr-rlink:hover{background:var(--paper-2)}
+.dr-rlink .dr-pin{margin:-6px -4px}
+.dr-rt{flex:1;min-width:0;display:grid;gap:2px}
+.dr-rt .l1{font-size:.95rem;overflow-wrap:anywhere}
+.dr-rt .l2{font-size:.8rem;color:var(--ink-3);overflow-wrap:anywhere}
+.dr-rlink .chev{flex:none;font-size:1.4rem;color:var(--ink-3)}
+.dr-rmatch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;padding:0 10px 8px 48px;font-size:.84rem}
+.dr-rmatch a.cl{display:inline-block;line-height:30px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,var(--paper-2));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));color:var(--ink);text-decoration:none;font-weight:700}
+.dr-rmore{margin:10px 4px 0}
+.dr-rplay{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 12px;font-size:.92rem}
+.dr-rplay > b{font:800 .72rem var(--font-display);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3)}
+.dr-rpl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dr-mini{min-height:var(--tap-sm);padding:0 11px;border-radius:999px;border:2px dashed var(--line-d);background:transparent;color:var(--ink-2);font-weight:750;font-size:.8rem}
+@media (max-width:640px){ .dr-mini{min-height:var(--tap)} }
+.dr-empty{text-align:center}
+.dr-empty .cb-fog{width:160px;max-width:60%;height:auto}
+a.dr-whyd{color:inherit;text-decoration:none}
+a.dr-whyd:hover .dr-dname,a.dr-whyd:focus-visible .dr-dname{text-decoration:underline}
 .dr-wrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1000px){ .dr-wrap.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start} .dr-wrap.two .dr-wl{position:sticky;top:calc(var(--nav-h, 0px) + 76px)} }
+@media (min-width:1000px){ .dr-wrap.two{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start} .dr-wrap.two .dr-wl{position:sticky;top:calc(var(--chrome-top, 62px) + var(--dr-bar-h, 72px) + 20px)} }
 .dr-pin{flex:none;width:44px;height:44px;display:grid;place-items:center}
 .dr-pin span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--town);border:3px solid var(--ink);color:#2b2117;font:900 .9rem var(--font-display);font-variant-numeric:tabular-nums}
 .dr-latest{margin:0;padding:0;overflow:hidden}
@@ -5099,7 +5172,7 @@ SCREENS.stats = (arg = "") => {
    ========================================================= */
 const DR_PAGE = 12;
 const DR_START = TS.MU0 - TS.Z*TS.SIG0;
-const drState = { q:"", fPlayer:null, fType:null, open:new Set(), shown:DR_PAGE, player:null, k:null, timer:null };
+const drState = { q:"", players:[], types:[], cards:[], place:null, years:[], size:null, role:null, fpOpen:false, all:false, P:null, last:null, open:new Set(), shown:DR_PAGE, player:null, k:null, timer:null };
 const drCount = x => x.n || x.count || 1;
 const drShortDate = iso => { const [y,m] = iso.split("-"); return `${MONTHS[+m-1]} ’${y.slice(2)}`; };
 const drMe = () => { const m = store.get("me"); return typeof m === "string" && PLAYER_BY_SLUG.has(m) ? m : null; };
@@ -5223,30 +5296,185 @@ document.addEventListener("click", ev => {
 });
 
 /* ---------- #drafts: the latest town as a rich card, older towns as signpost rows that expand ----------
-   Search means "played in a deck": a card name (or a deck's own name). Player and type chips narrow it down,
-   and a one-line summary says how often ("Guzma: in decks at 8 of 11 drafts"). */
-const DR_INDEX = EVENTS.map(e => ({
-  e,
-  decks: e.standings.map(s => ({ s, cards: s.cards.map(c => ({ id:c.id, name:cardOf(c.id).name.toLowerCase() })) })),
-}));
+   Search and filters (organiser: "better searching and better mobile"). One search box finds decks and drafts by player
+   ("tom", "Tom F."), card (partial, accent-free and a little fuzzy: "pokemon" finds Pokémon, "boss", "rare candy",
+   "gardevior", set codes such as "TEU"), deck name or archetype ("control", "mill"), type ("fire", "dark") and draft
+   number or date ("Draft 7", "town 3", "#7", "2024", "2023-01", "dec"). Every word has to match something about the deck
+   or its draft; the whole query is tried first as one card or deck name, so "rare candy" means the card. Results come
+   grouped and ranked: decks (the matched cards marked; a deck opens its #draft/<date>/<slug> deep link) and drafts.
+   Filters narrow decks (player, deck type, contains card, placed) and drafts (year, how many played): any of the picks
+   within a filter, every filter together. Without a search the towns show as before, each listing its matching decks.
+   The state is in the hash, so a view can be shared: #drafts?q=…&p=tom-f,eric-g&t=fire&c=<card id>&place=win|podium&y=2024
+   &size=small|big. A bare #drafts (the tab, "All drafts") keeps this visit's state. Phones get a "Filters (n)" button that
+   opens the shared sheet (Back and Esc close it); wider screens get the same panel inline, as on the Cube tab.
+   Keys: "/" focuses the search, the arrow keys walk the results, Enter opens one. */
+const DR_YEARS = [...new Set(EVENTS.map(e => e.date.slice(0, 4)))];
 const DR_LIST_PLAYERS = PLAYERS.slice().sort((a, b) => b.events - a.events || a.name.localeCompare(b.name));
-const DR_LIST_TYPES = TYPES.filter(t => EVENTS.some(e => e.standings.some(s => s.types.includes(t))));
-const drFiltersOn = () => !!(drState.q.trim() || drState.fPlayer || drState.fType);
-// which decks of one draft match the search and chips: [{ s, cards:[ids that matched] }]
-function drMatch(ix, q){
-  const out = [];
-  for(const { s, cards } of ix.decks){
-    if(drState.fPlayer && s.slug !== drState.fPlayer) continue;
-    if(drState.fType && !s.types.includes(drState.fType)) continue;
-    let hit = [];
-    if(q){
-      hit = q.length >= 2 ? [...new Set(cards.filter(c => c.name.includes(q)).map(c => c.id))] : [];
-      if(!hit.length && !(s.deck || "").toLowerCase().includes(q)) continue;
-    }
-    out.push({ s, cards:hit });
-  }
-  return out;
+const DR_LIST_TYPES = TYPES.filter(t => EVENTS.some(e => e.standings.some(s => s.types.includes(t) || (s.cards.length && s.cards.some(c => cardOf(c.id).category === "pokemon" && cardOf(c.id).type === t)))));
+const DR_PLACE = { win:"Winner", podium:"Podium (top 3)" };
+const DR_SIZE = { small:"Up to 8 players", big:"9 or more players" };
+const DR_SIZE_OK = { small:n => n <= 8, big:n => n >= 9 };
+const DR_RES = 10;   // deck results shown before "Show all"
+const DR_URL_KEYS = ["q", "p", "t", "c", "role", "place", "y", "size"];
+const DR_MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+const DR_TYPE_WORDS = { ...Object.fromEntries(TYPES.map(t => [t, t])), dark:"darkness", steel:"metal", normal:"colorless", colourless:"colorless", electric:"lightning" };
+const DR_STOP = new Set(["the","a","an","and","with","in","of","deck","decks","draft","drafts","town","towns","player"]);
+const DR_FILTER_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 5h18v2.2H3V5zm3.5 5.9h11v2.2h-11v-2.2zM10 16.8h4V19h-4v-2.2z"/></svg>`;
+const drFold = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const drNorm = s => drFold(s).replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const drWordAt = (str, t) => str.startsWith(t) || str.includes(" " + t);
+const drPhone = () => matchMedia("(max-width:640px)").matches;
+const drHas = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
+/* DECK TYPES (one rule, organiser decision Dec 2026): a deck's types are its points-rule Main types, read from the Stats
+   model trModel() (decks[].prof[type].role, "main" | "support" | "tech"; see "Types by role"). Read-only: trModel is
+   not changed here. drDeckTypes(s) → Main types; drDeckTypes(s, true) → every type with a Pokémon in the deck (any role).
+   A deck without a list has no profile, so it falls back to its recorded types (s.types: deck name, then Basic Energy).
+   The Drafts filter, the type words in the search and the type icons on search results and "matching deck" lines use
+   this; the rest of the site still shows s.types until a follow-up switches it to drDeckTypes too. */
+let DR_PROF = null;
+const drProf = s => (DR_PROF || (DR_PROF = new Map(trModel().decks.map(d => [d.s, d.prof])))).get(s) || null;
+function drDeckTypes(s, any = false){
+  const p = drProf(s); if(!p) return s.types;
+  const ts = TYPES.filter(t => p[t] && (any || p[t].role === "main"));
+  return ts.length ? ts : s.types;
 }
+// edit distance with adjacent swaps (so "gardevior" is one step from "gardevoir"); stops early past `max`
+function drLev(a, b, max){
+  if(Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = null, p1 = Array.from({ length:b.length + 1 }, (_, j) => j);
+  for(let i = 1; i <= a.length; i++){
+    const c = [i]; let lo = i;
+    for(let j = 1; j <= b.length; j++){
+      let v = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if(p2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      c[j] = v; if(v < lo) lo = v;
+    }
+    if(lo > max) return max + 1;
+    p2 = p1; p1 = c;
+  }
+  return p1[b.length];
+}
+// the search index, built once from the loaded data: one entry per deck, and every card that's in a deck list
+let DR_SX = null;
+function drIndex(){
+  if(DR_SX) return DR_SX;
+  const byId = new Map(), entry = id => {
+    let x = byId.get(id);
+    if(!x){ const c = cardOf(id), n = drNorm(c.name); x = { id, n, w:n.split(" "), code:drNorm(c.custom ? "" : cardText(id)?.setCode || ""), decks:0 }; byId.set(id, x); }
+    return x;
+  };
+  const decks = [];
+  for(const e of EVENTS){
+    const mo = DR_MONTHS[+e.date.slice(5, 7) - 1];
+    for(const s of e.standings){
+      const pn = drNorm(s.player), cards = [...new Set(s.cards.map(c => c.id))].filter(id => !cardOf(id).unknown).map(entry);
+      cards.forEach(c => c.decks++);
+      decks.push({ e, s, pn, first:pn.split(" ")[0], dn:drNorm(s.deck), tags:s.tags.map(drNorm), mo, cards, ids:new Set(cards.map(c => c.id)), main:drDeckTypes(s), any:drDeckTypes(s, true) });
+    }
+  }
+  return DR_SX = { decks, names:new Set(decks.map(d => d.pn)), cards:[...byId.values()].sort((a, b) => b.decks - a.decks || a.n.localeCompare(b.n)) };
+}
+// the query → draft numbers, dates (2024, 2024-01, 2024-01-07) and words ("tom f" kept together when it's a player)
+function drParse(q){
+  const P = { nums:[], dates:[], terms:[] };
+  let s = " " + drNorm(q) + " ";
+  s = s.replace(/ (?:draft|town|no|number) ?(\d{1,3})(?= )/g, (_, n) => { P.nums.push(+n); return " "; });
+  s = s.replace(/ (20\d\d)(?: (\d{1,2}))?(?: (\d{1,2}))?(?= )/g, (_, y, m, d) => { P.dates.push([y, m && m.padStart(2, "0"), m && d && d.padStart(2, "0")].filter(Boolean).join("-")); return " "; });
+  let t = s.trim().split(/\s+/).filter(Boolean);
+  if(t.length === 1 && /^\d{1,3}$/.test(t[0]) && +t[0] >= 1 && +t[0] <= EVENTS.length && !P.nums.length && !P.dates.length){ P.nums.push(+t[0]); t = []; }
+  const names = drIndex().names, out = [];
+  for(let i = 0; i < t.length; i++){
+    if(t[i + 1]?.length === 1 && names.has(t[i] + " " + t[i + 1])){ out.push(t[i] + " " + t[i + 1]); i++; continue; }
+    if((t[i].length > 1 || /\d/.test(t[i])) && !DR_STOP.has(t[i])) out.push(t[i]);
+  }
+  P.terms = [...new Set(out)];
+  P.on = !!(P.nums.length || P.dates.length || P.terms.length);
+  return P;
+}
+// how well one word (or the whole phrase) fits a card: whole word > set code > word start > inside a word > a near miss
+function drCardScore(c, t){
+  if(t.includes(" ")) return c.n === t ? 80 : drWordAt(c.n, t) ? 72 : 0;
+  if(c.w.includes(t)) return 70;
+  if(c.code && c.code === t) return 66;
+  if(/\d/.test(t)) return 0;
+  if(c.w.some(w => w.startsWith(t))) return 60;
+  if(t.length >= 4 && c.n.includes(t)) return 36;
+  if(t.length >= 5){   // a near miss: one slip in a 5–6 letter word, two in a longer one
+    const max = t.length >= 7 ? 2 : 1;
+    if(c.w.some(w => w.length >= 3 && (drLev(t, w, max) <= max || (t.length >= 5 && w.length > t.length && drLev(t, w.slice(0, t.length), 1) <= 1)))) return 24;
+  }
+  return 0;
+}
+// one word against one deck: its player, type, archetype, name, month and cards. → { sc, why, cards:[matched ids] }
+function drTermHit(d, t){
+  let sc = 0, why = "";
+  const up = (v, w) => { if(v > sc){ sc = v; why = w; } };
+  if(d.pn === t) up(110, "player");
+  else if(!t.includes(" ") && t.length >= 2 && d.first.startsWith(t)) up(d.first === t ? 100 : 88, "player");
+  const ty = DR_TYPE_WORDS[t]; if(drHas(DR_TYPE_WORDS, t)){ if(d.main.includes(ty)) up(84, "type"); else if(drState.role === "any" && d.any.includes(ty)) up(64, "type"); }
+  for(const g of d.tags) up(g === t ? 78 : t.length >= 3 && g.startsWith(t) ? 66 : 0, "archetype");
+  if(d.dn) up(d.dn === t ? 82 : drWordAt(d.dn, t) ? 72 : t.length >= 3 && d.dn.includes(t) ? 48 : 0, "deck");
+  if(t.length >= 3 && d.mo.startsWith(t)) up(40, "month");
+  let best = 0; const hits = [];
+  for(const c of d.cards){ const v = drCardScore(c, t); if(v){ hits.push([c.id, v]); if(v > best) best = v; } }
+  up(best, "card");
+  return { sc, why, cards: best && (why === "card" || best >= 60) ? hits.filter(h => h[1] >= best - 12).map(h => h[0]) : [] };
+}
+const drDeckOn = () => !!(drState.players.length || drState.types.length || drState.cards.length || drState.place);
+const drActiveN = () => drState.players.length + drState.types.length + drState.cards.length + drState.years.length + (drState.place ? 1 : 0) + (drState.size ? 1 : 0) + (drState.role ? 1 : 0);
+const drEvPass = e => (!drState.years.length || drState.years.includes(e.date.slice(0, 4))) && (!drState.size || DR_SIZE_OK[drState.size](e.players));
+function drDeckPass(d){
+  const f = drState, s = d.s;
+  return (!f.players.length || f.players.includes(s.slug)) && (!f.types.length || f.types.some(t => (f.role === "any" ? d.any : d.main).includes(t)))
+    && (!f.place || (f.place === "win" ? s.place === 1 : s.place <= 3)) && f.cards.every(id => d.ids.has(id));
+}
+// search + filters → ranked decks [{ d, sc, cards }] and the drafts that hold them
+function drResults(P){
+  const decks = [], phrase = P.terms.length > 1 ? P.terms.join(" ") : "";
+  for(const d of drIndex().decks){
+    if(!drEvPass(d.e) || !drDeckPass(d)) continue;
+    if(P.nums.length && !P.nums.includes(d.e.n)) continue;
+    if(P.dates.length && !P.dates.some(x => d.e.date.startsWith(x))) continue;
+    let sc = 1, cards = [];
+    if(P.terms.length){
+      const ph = phrase ? drTermHit(d, phrase) : null;
+      if(ph?.sc){ sc = ph.sc * P.terms.length + 5; cards = ph.cards; }
+      else {
+        sc = 0; let ok = true;
+        for(const t of P.terms){ const h = drTermHit(d, t); if(!h.sc){ ok = false; break; } sc += h.sc; cards.push(...h.cards); }
+        if(!ok) continue;
+      }
+    }
+    decks.push({ d, sc, cards:[...new Set([...drState.cards, ...cards])] });
+  }
+  decks.sort((a, b) => b.sc - a.sc || b.d.e.n - a.d.e.n || a.d.s.place - b.d.s.place);
+  const byN = new Map();
+  for(const r of decks){ const x = byN.get(r.d.e.n) || { e:r.d.e, n:0, sc:0 }; x.n++; x.sc = Math.max(x.sc, r.sc); byN.set(r.d.e.n, x); }
+  const drafts = [...byN.values()].sort((a, b) => P.terms.length ? b.sc - a.sc || b.n - a.n || b.e.n - a.e.n : b.e.n - a.e.n);
+  return { decks, drafts };
+}
+// the towns that pass the filters (no search), each with its matching decks for drWhy
+function drTownHits(){
+  const on = drDeckOn(), byN = new Map();
+  if(on) for(const d of drIndex().decks) if(drEvPass(d.e) && drDeckPass(d)){ if(!byN.has(d.e.n)) byN.set(d.e.n, []); byN.get(d.e.n).push({ s:d.s, cards:drState.cards.slice() }); }
+  return EVENTS.slice().reverse().filter(drEvPass).map(e => ({ e, m:byN.get(e.n) || [] })).filter(x => !on || x.m.length);
+}
+// accent-free highlight: wraps each place a search word appears (at a word start, or anywhere for 4+ letters) in <mark>
+function drHi(text, terms){
+  text = String(text ?? "");
+  const ts = (terms || []).filter(t => t && t.length >= 2);
+  if(!ts.length) return escHtml(text);
+  const chars = [...text], own = []; let F = "";
+  chars.forEach((ch, i) => { const f = /['’`]/.test(ch) ? "" : drFold(ch).replace(/[^a-z0-9]/g, " "); for(const x of f){ F += x; own.push(i); } });
+  const on = new Array(chars.length).fill(false);
+  for(const t of ts) for(let k = F.indexOf(t); k >= 0; k = F.indexOf(t, k + 1))
+    if(k === 0 || F[k - 1] === " " || t.length >= 4) for(let j = k; j < k + t.length; j++) on[own[j]] = true;
+  let out = "", open = false;
+  chars.forEach((ch, i) => { if(on[i] !== open){ out += open ? "</mark>" : "<mark>"; open = on[i]; } out += escHtml(ch); });
+  return out + (open ? "</mark>" : "");
+}
+const drHiTerms = P => P.terms.length > 1 ? [P.terms.join(" "), ...P.terms] : P.terms;
+const drUnlisted = () => EVENTS.length - LISTED_EVENTS.length;
 function drMovers(e){
   const steps = e.standings.map(s => ({ s, st:ratingStep(s.slug, e.n) })).filter(x => x.st);
   if(!steps.length) return "";
@@ -5260,7 +5488,7 @@ const drTrophyLine = e => { const tros = e.standings.filter(s => s.trophy);
 // a themed stand-in where there's no card image: a list was never written up, so this part of the map is uncharted
 const drUncharted = (label = "No list recorded") => `<div class="dr-unch" role="img" aria-label="Uncharted: ${escHtml(label)}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 24 16 36 20 24 24 20 36 16 24 4 20 16 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><b>Uncharted</b><span>${escHtml(label)}</span></div>`;
 const drPodList = e => `<ol class="dr-pod" aria-label="Top three">${e.standings.slice(0, 3).map(s => `<li>${drMedal(s.place, 24)}${playerLink(s.player, s.slug)}<span class="deck">${drDeckName(s)}</span>${drIcons(s.types)}</li>`).join("")}</ol>`;
-const drWhy = m => m.length ? `<ul class="dr-why" aria-label="Matching decks">${m.slice(0, 4).map(({ s, cards }) => `<li>${drPlace(s.place)}<span>${playerLink(s.player, s.slug)} · ${drDeckName(s)} ${drIcons(s.types)}${cards.length ? ` · ${cards.slice(0, 3).map(id => cardLink(id)).join(", ")}${cards.length > 3 ? ` +${cards.length - 3}` : ""}` : ""}</span></li>`).join("")}${m.length > 4 ? `<li class="muted small">+${plural(m.length - 4, "more deck")}</li>` : ""}</ul>` : "";
+const drWhy = m => m.length ? `<ul class="dr-why" aria-label="Matching decks">${m.slice(0, 4).map(({ s, cards }) => `<li>${drPlace(s.place)}<span>${playerLink(s.player, s.slug)} · <a class="dr-whyd" href="#draft/${s.date}/${s.slug}">${drDeckName(s)}</a> ${drIcons(drDeckTypes(s))}${cards.length ? ` · ${cards.slice(0, 3).map(id => cardLink(id)).join(", ")}${cards.length > 3 ? ` +${cards.length - 3}` : ""}` : ""}</span></li>`).join("")}${m.length > 4 ? `<li class="muted small">+${plural(m.length - 4, "more deck")}</li>` : ""}</ul>` : "";
 // the latest town: the rich card
 function drTownCard(e, m){
   const w = e.standings[0], thumbs = w && w.listed ? drKeyCards(w, 3) : [], movers = drMovers(e);
@@ -5287,60 +5515,259 @@ function drTownRow(e, m){
     <div class="dr-rbody" id="${id}"${open ? "" : " hidden"}>${drPodList(e)}${movers ? `<div class="dr-lines">${movers}</div>` : ""}${drTrophyLine(e)}
       ${e.listed ? "" : `<p class="dr-note">Deck lists not written up yet; the deck photos are on the town page.</p>`}<a class="dr-openl" href="#draft/${e.date}">Open Town ${e.n} →</a></div></li>`;
 }
-function drSummary(hits, q){
-  if(!drFiltersOn()) return EVENTS.length ? `${plural(EVENTS.length, "draft")}, newest first` : "";
-  const decks = sum(hits.map(h => h.m.length)), ids = new Set(hits.flatMap(h => h.m.flatMap(x => x.cards)));
-  const pn = drState.fPlayer ? escHtml(PLAYER_BY_SLUG.get(drState.fPlayer)?.name || "") : "", tn = drState.fType ? TYPE_LABEL[drState.fType] : "";
-  // "Guzma: in Tom F.’s Fire decks at 2 of 11 drafts" · "Tom F.: played 9 of 11 drafts" · "Fire: decks at 7 of 11 drafts"
-  const subj = q ? (ids.size === 1 ? escHtml(cardOf([...ids][0]).name) : ids.size > 1 ? `“${escHtml(q)}” (${plural(ids.size, "card")})` : `“${escHtml(q)}”`) : pn || tn;
-  const whose = [q && pn ? `${pn}’s` : "", (q || pn) && tn ? tn : ""].filter(Boolean).join(" ");
-  const verb = q ? `in ${whose ? whose + " " : ""}decks at` : pn && !tn ? "played" : `${whose ? whose + " " : ""}decks at`;
-  const unl = q ? EVENTS.length - LISTED_EVENTS.length : 0;
-  return `<b>${subj}</b>: ${verb} ${hits.length} of ${plural(EVENTS.length, "draft")}${decks > hits.length ? ` · ${plural(decks, "deck")}` : ""}${unl ? ` <span class="muted">(${plural(unl, "draft")} without deck lists can’t be searched by card)</span>` : ""}`;
+/* ---- search results: decks (each a deep link, matched cards marked) and drafts ---- */
+function drDeckRes(r, T){
+  const { d, cards } = r, s = d.s, e = d.e;
+  const name = s.deck ? `<span class="dr-dname">${drHi(s.deck, T)}</span>` : `<span class="dr-unnamed">Unnamed deck</span>`;
+  const tags = s.tags.length ? ` · ${s.tags.map(g => drHi(g, T)).join(", ")}` : "";
+  const cl = cards.slice(0, 6).map(id => `<a class="cl" href="#card/${encodeURIComponent(id)}" data-card="${escHtml(id)}">${drHi(cardOf(id).name, T)}</a>`).join("");
+  return `<li class="dr-res"><a class="dr-rlink" href="#draft/${e.date}/${s.slug}" data-drr>${drPlace(s.place)}<span class="dr-rt"><span class="l1"><b>${drHi(s.player, T)}</b> · ${name} ${drIcons(d.main)}</span>
+      <span class="l2">Town ${e.n} · ${fmtDate(e.date)} · ${ordinal(s.place)} of ${e.players}${tags}</span></span><span class="chev" aria-hidden="true">›</span></a>
+    ${cl ? `<p class="dr-rmatch"><span class="sr">Matching cards: </span>${cl}${cards.length > 6 ? `<span class="muted small">+${cards.length - 6} more</span>` : ""}</p>` : ""}</li>`;
 }
-function drChipsHtml(){
-  const q = drState.q.trim().toLowerCase();
-  const sugg = q.length >= 2 && !drState.fPlayer ? PLAYERS.filter(p => p.name.toLowerCase().includes(q)).slice(0, 3) : [];
-  return `<div class="dr-chiprow" role="group" aria-label="Filter by player">${DR_LIST_PLAYERS.map(p => `<button type="button" class="dr-fchip" data-dr-fp="${p.slug}" aria-pressed="${drState.fPlayer === p.slug}">${escHtml(p.name)}</button>`).join("")}</div>
-    <div class="dr-chiprow" role="group" aria-label="Filter by deck type">${DR_LIST_TYPES.map(t => `<button type="button" class="dr-fchip" data-dr-ft="${t}" aria-pressed="${drState.fType === t}">${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}</button>`).join("")}</div>
-    ${sugg.length ? `<p class="dr-sugg">Looking for a player? ${sugg.map(p => `<button type="button" class="dr-fchip" data-dr-fp="${p.slug}" aria-pressed="false">${escHtml(p.name)}</button>`).join("")}</p>` : ""}`;
+function drDraftRes(x, P){
+  const e = x.e, w = e.standings[0];
+  const why = P.terms.length || drDeckOn() ? `${plural(x.n, "matching deck")}` : `${e.players} players`;
+  return `<li class="dr-res"><a class="dr-rlink" href="#draft/${e.date}" data-drr><span class="dr-pin" aria-hidden="true"><span>${e.n}</span></span><span class="dr-rt"><span class="l1"><b>Town ${e.n}</b> · ${fmtDate(e.date)}</span>
+      <span class="l2">${why} · won by ${escHtml(w.player)}${w.deck ? ` (${escHtml(w.deck)})` : ""}${e.listed ? "" : " · no deck lists yet"}</span></span><span class="chev" aria-hidden="true">›</span></a></li>`;
 }
-function drRenderList(){
-  const q = drState.q.trim().toLowerCase(), on = drFiltersOn();
-  const hits = DR_INDEX.slice().reverse().map(ix => ({ e:ix.e, m:on ? drMatch(ix, q) : [] })).filter(x => !on || x.m.length);
-  const latest = hits[0]?.e.n === EVENTS.length ? hits[0] : null;
-  const rows = (latest ? hits.slice(1) : hits), shown = rows.slice(0, drState.shown);
-  const sx = $$("#drChips .dr-chiprow").map(r => r.scrollLeft);
-  $("#drChips").innerHTML = drChipsHtml();
-  $$("#drChips .dr-chiprow").forEach((r, i) => r.scrollLeft = sx[i] || 0);
-  $("#drClear").hidden = !on;
-  $("#drList").innerHTML = !hits.length ? `<div class="panel empty">${EVENTS.length ? `No decks match. Try another card name, or clear the filters.` : "No drafts recorded yet. The first town appears after the first draft."}</div>`
-    : `<div class="dr-wrap${latest && shown.length ? " two" : ""}">${latest ? `<div class="dr-wl">${drTownCard(latest.e, latest.m)}</div>` : ""}${shown.length ? `<div class="dr-wr">${latest ? `<p class="dr-h5">Earlier towns</p>` : ""}<ol class="dr-route" aria-label="${latest ? "Earlier drafts" : "Drafts"}, newest first">${shown.map(x => drTownRow(x.e, x.m)).join("")}</ol><div class="dr-more">${rows.length > shown.length ? `<button class="btn" type="button" id="drMoreBtn">Show ${Math.min(DR_PAGE, rows.length - shown.length)} more (${rows.length - shown.length} older)</button>` : ""}</div></div>` : ""}</div>`;
-  $("#drCount").innerHTML = drSummary(hits, q);
-  $("#drMoreBtn")?.addEventListener("click", () => { drState.shown += DR_PAGE; drRenderList(); });
+function drResultsHtml(P, R){
+  if(!R.decks.length){
+    const filt = drActiveN();
+    return `<div class="panel dr-empty">${CB_FOG}<h3>No decks match</h3><p>Nothing fits “${escHtml(drState.q.trim())}”${filt ? " with these filters" : ""}. Try fewer words, another spelling or part of a card name.${P.terms.length && drUnlisted() ? ` ${plural(drUnlisted(), "draft")} without deck lists can be found by player, deck name or type, but not by card.` : ""}</p>
+      <button type="button" class="btn primary" data-dr-clear>Clear search${filt ? " and filters" : ""}</button></div>`;
+  }
+  const T = drHiTerms(P), shown = drState.all ? R.decks : R.decks.slice(0, DR_RES);
+  // a player the search names: their passport, and a one-tap filter to only their decks
+  const who = DR_LIST_PLAYERS.filter(p => { const n = drNorm(p.name), f = n.split(" ")[0]; return P.terms.some(t => n === t || (!t.includes(" ") && t.length >= 2 && f.startsWith(t))); }).slice(0, 4);
+  const pl = who.length ? `<p class="dr-rplay"><b>Players</b>${who.map(p => `<span class="dr-rpl">${playerLink(p.name, p.slug)}${drState.players.includes(p.slug) ? "" : `<button type="button" class="dr-mini" data-drf="p:${p.slug}" data-dr-clearq>Only ${escHtml(p.name)}’s decks</button>`}</span>`).join("")}</p>` : "";
+  const dk = `<section class="panel dr-rgrp" aria-labelledby="drRgD"><h3 class="dr-rgh" id="drRgD">Decks <span class="dr-rgn">${R.decks.length}</span></h3>
+    <ol class="dr-rlist">${shown.map(r => drDeckRes(r, T)).join("")}</ol>${R.decks.length > shown.length ? `<button type="button" class="btn ghost small dr-rmore" data-dr-all>Show all ${R.decks.length} decks</button>` : ""}</section>`;
+  const df = `<section class="panel dr-rgrp" aria-labelledby="drRgT"><h3 class="dr-rgh" id="drRgT">Drafts <span class="dr-rgn">${R.drafts.length}</span></h3>
+    <ol class="dr-rlist">${R.drafts.map(x => drDraftRes(x, P)).join("")}</ol></section>`;
+  return `${pl}<div class="dr-rwrap${P.terms.length ? "" : " dfirst"}">${P.terms.length ? dk + df : df + dk}</div>`;
+}
+/* ---- the bar (active filters, count) and the filter panel (inline on wider screens, the shared sheet on phones) ---- */
+function drActiveList(){
+  const f = drState, L = [];
+ f.players.forEach(sl => L.push([`p:${sl}`, escHtml(PLAYER_BY_SLUG.get(sl)?.name || sl)]));
+  f.types.forEach(t => L.push([`t:${t}`, `${typeIcon(t, { size:14, label:false })}${TYPE_LABEL[t]}${f.role === "any" ? "" : " (Main)"}`]));
+  if(f.role) L.push(["role:any", "Type in any role"]);
+  f.cards.forEach(id => L.push([`c:${id}`, `Has ${escHtml(cardOf(id).name)}`]));
+  if(f.place) L.push([`place:${f.place}`, DR_PLACE[f.place]]);
+  f.years.forEach(y => L.push([`y:${y}`, y]));
+  if(f.size) L.push([`size:${f.size}`, DR_SIZE[f.size]]);
+  return L;
+}
+const drActiveHtml = L => L.map(([k, l]) => `<button type="button" class="dr-achip" data-drrm="${escHtml(k)}" aria-label="Remove ${escHtml(l.replace(/<[^>]+>/g, ""))}">${l} <span aria-hidden="true">✕</span></button>`).join("")
+  + (L.length > 1 || (L.length && drState.q.trim()) ? `<button type="button" class="dr-achip clear" data-dr-clear>Clear all</button>` : "");
+function drCardSuggHtml(q){
+  const t = drNorm(q); if(t.length < 2) return "";
+  const hits = drIndex().cards.filter(c => !drState.cards.includes(c.id)).map(c => [c, drCardScore(c, t)]).filter(x => x[1])
+    .sort((a, b) => b[1] - a[1] || b[0].decks - a[0].decks).slice(0, 6);
+  return hits.length ? hits.map(([c]) => `<button type="button" class="dr-chip" data-drf="c:${escHtml(c.id)}" data-dr-cpick>${drHi(cardOf(c.id).name, [t])} <span class="dr-cn">${plural(c.decks, "deck")}</span></button>`).join("")
+    : `<span class="muted small">No card in a deck list matches “${escHtml(q.trim())}”.</span>`;
+}
+const drShowLabel = () => { const x = drState.last || { n:0 }; return x.n ? `Show ${plural(x.n, x.unit)}` : "Nothing matches: close"; };
+function drFpHtml(sheet){
+  const f = drState;
+  const chip = (key, on, label, extra = "") => `<button type="button" class="dr-chip" data-drf="${escHtml(key)}" aria-pressed="${on}"${extra}>${label}</button>`;
+  const grp = (id, name, body, hint = "") => `<div class="dr-grp" role="group" aria-labelledby="drG-${id}"><b id="drG-${id}">${name}${hint ? ` <span>(${hint})</span>` : ""}</b><div class="dr-grpc">${body}</div></div>`;
+  const body = [
+    grp("p", "Player", DR_LIST_PLAYERS.map(p => chip(`p:${p.slug}`, f.players.includes(p.slug), escHtml(p.name))).join(""), "any of"),
+    grp("t", f.role === "any" ? "Type (any role)" : "Main type", DR_LIST_TYPES.map(t => chip(`t:${t}`, f.types.includes(t), `${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}`)).join("")
+      + `<button type="button" class="dr-chip dr-role" data-drf="role:any" aria-pressed="${f.role === "any"}">Include Support and Tech</button>`
+      + `<span class="dr-grph">Main type by the points rule (Stats, Types by role). Decks without a list use their recorded type.</span>`, "any of"),
+    grp("place", "Placed", Object.entries(DR_PLACE).map(([k, l]) => chip(`place:${k}`, f.place === k, k === "win" ? `${drMedal(1, 18, false)}${l}` : l)).join("")),
+    grp("c", "Contains card", `${f.cards.map(id => chip(`c:${id}`, true, `${escHtml(cardOf(id).name)} <span aria-hidden="true">✕</span>`, ` aria-label="Remove ${escHtml(cardOf(id).name)}"`)).join("")}
+      <div class="dr-cq"><label class="sr" for="drCardQ">Find a card to filter by</label><input id="drCardQ" type="search" placeholder="A card name, e.g. Rare Candy" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <div class="dr-csugg" id="drCardSugg" role="group" aria-label="Matching cards" aria-live="polite"></div></div>`, f.cards.length > 1 ? "all of" : ""),
+    grp("y", "Year", DR_YEARS.map(y => chip(`y:${y}`, f.years.includes(y), y)).join(""), "any of"),
+    grp("size", "Players at the draft", Object.entries(DR_SIZE).map(([k, l]) => chip(`size:${k}`, f.size === k, l)).join("")),
+  ].join("");
+  const any = drActiveN() || f.q.trim(), note = `<p class="dr-fp-note">Any of the picks within a filter; all the filters together.${drUnlisted() ? ` Card filters only see drafts with deck lists.` : ""}</p>`;
+  return `<div class="drf${sheet ? " in-sheet" : ""}">${sheet ? note : `<div class="dr-fp-head"><h2 id="drFpH">Filters</h2>${any ? `<button type="button" class="btn ghost small" data-dr-clear>Clear all</button>` : ""}<button type="button" class="icon-btn" data-drf-close aria-label="Close the filters">✕</button></div>${note}`}
+    <div class="dr-fp-body">${body}</div>
+    ${sheet ? `<div class="dr-fp-foot"><button type="button" class="btn ghost" data-dr-clear${any ? "" : " disabled"}>Clear all</button><button type="button" class="btn primary" data-close>${drShowLabel()}</button></div>` : ""}</div>`;
+}
+// redraw the open filter sheet in place (its scroll kept), then put focus back on the same control
+function drRefreshSheet(focusSel){
+  const box = $("#sheet .drf"); if(!box) return;
+  const sh = $("#sheet"), y = sh.scrollTop; box.outerHTML = drFpHtml(true); sh.scrollTop = y;
+  if(focusSel) ($(`#sheet ${focusSel}`) || $("#sheet #drCardQ"))?.focus({ preventScroll:true });
+}
+/* ---- the hash: #drafts?q=…&p=…; written with replaceState (no re-render). While the filter sheet owns a history entry
+   the write waits, so Back (which pops that same-URL entry) can't turn into a hashchange that redraws the page. ---- */
+let drUrlPending = false, drQTimer = 0, drBound = false, drRO = null;
+function drFromUrl(u){
+  const list = k => [...new Set((u.get(k) || "").split(",").map(x => x.trim()).filter(Boolean))];
+  Object.assign(drState, {
+    q:(u.get("q") || "").slice(0, 80),
+    players:list("p").filter(s => PLAYER_BY_SLUG.has(s)),
+    types:[...new Set(list("t").map(t => drHas(DR_TYPE_WORDS, t.toLowerCase()) ? DR_TYPE_WORDS[t.toLowerCase()] : t))].filter(t => TYPES.includes(t)),
+    cards:list("c").filter(id => !cardOf(id).unknown),
+    role:u.get("role") === "any" ? "any" : null,
+    place:drHas(DR_PLACE, u.get("place")) ? u.get("place") : null,
+    years:list("y").filter(y => DR_YEARS.includes(y)),
+    size:drHas(DR_SIZE, u.get("size")) ? u.get("size") : null,
+    shown:DR_PAGE, all:false,
+  });
+}
+function drUrlSync(){
+  if(document.body.dataset.screen !== "drafts" || !/^#drafts(\?|$)/.test(location.hash || "#")) return;
+  if(sheetTok || history.state?.fcSheet){ drUrlPending = true; return; }
+  drUrlPending = false;
+  const qs = location.hash.split("?")[1] || "", keep = new URLSearchParams(qs), f = drState, parts = [], enc = v => encodeURIComponent(v).replace(/%2C/gi, ",");
+  DR_URL_KEYS.forEach(k => keep.delete(k));
+  if(f.q.trim()) parts.push("q=" + encodeURIComponent(f.q.trim()));
+  [["p", f.players], ["t", f.types], ["c", f.cards]].forEach(([k, a]) => { if(a.length) parts.push(k + "=" + a.map(enc).join(",")); });
+  if(f.role) parts.push("role=" + f.role);
+  if(f.place) parts.push("place=" + f.place);
+  if(f.years.length) parts.push("y=" + f.years.join(","));
+  if(f.size) parts.push("size=" + f.size);
+  if(keep.toString()) parts.push(keep.toString());
+  const h = "#drafts" + (parts.length ? "?" + parts.join("&") : "");
+  if(location.hash !== h) history.replaceState(history.state, "", h);
+}
+addEventListener("popstate", () => setTimeout(() => { if(drUrlPending) drUrlSync(); }, 0));
+/* ---- drawing ---- */
+function drRender({ fp = true } = {}){
+  const list = $("#drList"); if(!list) return;
+  const P = drState.P = drParse(drState.q), n = drActiveN(), phone = drPhone(), N = EVENTS.length;
+  const fb = $("#drFBtn");
+  fb.innerHTML = `${DR_FILTER_ICON}<span>Filters</span>${n ? `<span class="dr-fn">${n}</span>` : ""}`;
+  fb.setAttribute("aria-label", n ? `Filters, ${n} on` : "Filters");
+  if(phone){ fb.removeAttribute("aria-expanded"); fb.setAttribute("aria-haspopup", "dialog"); } else { fb.setAttribute("aria-expanded", String(!!drState.fpOpen)); fb.removeAttribute("aria-haspopup"); }
+  const L = drActiveList(), act = $("#drActive"), sx = act.scrollLeft;
+  act.hidden = !L.length; act.innerHTML = drActiveHtml(L); act.scrollLeft = sx;
+  const panel = $("#drFp"), showFp = !!drState.fpOpen && !phone;
+  panel.hidden = !showFp;
+  if(showFp && (fp || !panel.firstChild)) panel.innerHTML = drFpHtml(false);
+  if(!showFp && panel.firstChild) panel.replaceChildren();
+  let count;
+  if(P.on){
+    const R = drResults(P), d = R.decks.length, ids = new Set(R.decks.flatMap(r => r.cards));
+    list.innerHTML = drResultsHtml(P, R);
+    const one = ids.size === 1 && !drState.cards.length ? cardOf([...ids][0]).name : "";
+    count = d ? `<b>${d}</b> ${d === 1 ? "deck" : "decks"} in <b>${R.drafts.length}</b> ${R.drafts.length === 1 ? "draft" : "drafts"} match “${escHtml(drState.q.trim())}”${one ? ` <span class="muted">· ${escHtml(one)} was played in ${R.drafts.length} of ${plural(LISTED_EVENTS.length, "draft")} with deck lists</span>` : ""}`
+      : `No decks match “${escHtml(drState.q.trim())}”`;
+    drState.last = { n:d, unit:"deck" };
+  } else {
+    const hits = drTownHits(), on = n > 0, decks = sum(hits.map(h => h.m.length));
+    const latest = hits[0]?.e.n === N ? hits[0] : null, rows = latest ? hits.slice(1) : hits, shown = rows.slice(0, drState.shown);
+    list.innerHTML = !hits.length ? (N ? `<div class="panel dr-empty">${CB_FOG}<h3>No drafts match</h3><p>Nothing fits these filters together. Remove one above, or clear them all.</p><button type="button" class="btn primary" data-dr-clear>Clear filters</button></div>` : `<div class="panel empty">No drafts recorded yet. The first town appears after the first draft.</div>`)
+      : `<div class="dr-wrap${latest && shown.length ? " two" : ""}">${latest ? `<div class="dr-wl">${drTownCard(latest.e, latest.m)}</div>` : ""}${shown.length ? `<div class="dr-wr">${latest ? `<p class="dr-h5">Earlier towns</p>` : ""}<ol class="dr-route" aria-label="${latest ? "Earlier drafts" : "Drafts"}, newest first">${shown.map(x => drTownRow(x.e, x.m)).join("")}</ol><div class="dr-more">${rows.length > shown.length ? `<button class="btn" type="button" id="drMoreBtn">Show ${Math.min(DR_PAGE, rows.length - shown.length)} more (${rows.length - shown.length} older)</button>` : ""}</div></div>` : ""}</div>`;
+    count = !on ? (N ? `${plural(N, "draft")}, newest first` : "")
+      : `<b>${hits.length}</b> of ${plural(N, "draft")}${drDeckOn() ? ` · <b>${decks}</b> matching ${decks === 1 ? "deck" : "decks"}` : ""}${drState.cards.length && drUnlisted() ? ` <span class="muted">(${plural(drUnlisted(), "draft")} without deck lists can’t match a card)</span>` : ""}`;
+    drState.last = { n:hits.length, unit:"draft" };
+  }
+  $("#drCount").innerHTML = count;
+  const sb = $("#sheet .drf .dr-fp-foot [data-close]"); if(sb) sb.textContent = drShowLabel();
+  drUrlSync();
+}
+function drClearAll(){
+  Object.assign(drState, { q:"", players:[], types:[], cards:[], place:null, years:[], size:null, role:null, shown:DR_PAGE, all:false });
+  const q = $("#drQ"); if(q) q.value = "";
+}
+function drToggle(key){
+  const i = key.indexOf(":"), g = key.slice(0, i), v = key.slice(i + 1), f = drState;
+  const arr = { p:"players", t:"types", c:"cards", y:"years" }[g];
+  if(arr) f[arr] = f[arr].includes(v) ? f[arr].filter(x => x !== v) : [...f[arr], v];
+  else if(g === "place" || g === "size" || g === "role") f[g] = f[g] === v ? null : v;
+  else if(g === "q"){ f.q = ""; const q = $("#drQ"); if(q) q.value = ""; }
+  f.shown = DR_PAGE; f.all = false;
+}
+function drOpenFilters(btn){
+  if(drPhone()){ openSheet("Filters", drFpHtml(true), { from:btn }); return; }
+  drState.fpOpen = !drState.fpOpen; drRender();
+  if(drState.fpOpen) $("#drFp .dr-chip")?.focus();
+}
+function drBind(){
+  if(drBound) return; drBound = true;
+  const mine = e => !!e.target.closest?.("#screen-drafts, #sheet .drf");
+  document.addEventListener("input", e => {
+    if(!mine(e)) return;
+    if(e.target.id === "drQ"){ drState.q = e.target.value.slice(0, 80); drState.shown = DR_PAGE; drState.all = false; clearTimeout(drQTimer); drQTimer = setTimeout(() => drRender({ fp:false }), 80); }
+    else if(e.target.id === "drCardQ"){ const s = e.target.closest(".drf")?.querySelector("#drCardSugg"); if(s) s.innerHTML = drCardSuggHtml(e.target.value); }
+  });
+  document.addEventListener("click", e => {
+    if(!mine(e)) return;
+    const t = e.target, inSheet = !!t.closest("#sheet"), scope = inSheet ? "#sheet" : t.closest("#drFp") ? "#drFp" : "#screen-drafts";
+    const rm = t.closest("[data-drrm]");
+    if(rm){ const k = rm.dataset.drrm, next = rm.nextElementSibling?.dataset.drrm; drToggle(k); drRender();
+      ($(next ? `#drActive [data-drrm="${CSS.escape(next)}"]` : "#drActive [data-drrm]") || $("#drQ"))?.focus(); return; }
+    const f = t.closest("[data-drf]");
+    if(f){ const key = f.dataset.drf, pick = f.hasAttribute("data-dr-cpick"); drToggle(key);
+      if(f.hasAttribute("data-dr-clearq")) drToggle("q:");
+      drRender(); if(inSheet) drRefreshSheet(pick || key.startsWith("c:") ? "#drCardQ" : `[data-drf="${CSS.escape(key)}"]`);
+      else if(scope === "#drFp") ($(`#drFp [data-drf="${CSS.escape(key)}"]`) || $("#drFp #drCardQ"))?.focus({ preventScroll:true });
+      else $("#drQ")?.focus({ preventScroll:true });
+      return; }
+    if(t.closest("[data-dr-clear]")){ drClearAll(); drRender(); if(inSheet){ drRefreshSheet(); $("#sheet .dr-fp-foot [data-close]")?.focus(); } else $("#drQ")?.focus(); return; }
+    const ob = t.closest("[data-drf-open]"); if(ob){ drOpenFilters(ob); return; }
+    if(t.closest("[data-drf-close]")){ drState.fpOpen = false; drRender(); $("#drFBtn")?.focus(); return; }
+    if(t.closest("[data-dr-all]")){ drState.all = true; drRender({ fp:false }); $$("#drList [data-drr]")[DR_RES]?.focus(); return; }
+    if(t.closest("#drMoreBtn")){ drState.shown += DR_PAGE; drRender({ fp:false }); return; }
+    const rb = t.closest("[data-dr-row]");
+    if(rb){ const n = +rb.dataset.drRow, open = rb.getAttribute("aria-expanded") !== "true";
+      open ? drState.open.add(n) : drState.open.delete(n); rb.setAttribute("aria-expanded", String(open));
+      rb.closest(".dr-row").classList.toggle("open", open); $(`#drRow${n}`).hidden = !open; }
+  });
+  document.addEventListener("keydown", e => {
+    // "/" jumps to the search (nothing else on the site uses it); not while typing or with a sheet open
+    if(e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && document.body.dataset.screen === "drafts" && $("#sheetBack").hidden && !e.target.closest?.("input, textarea, select, [contenteditable]")){
+      const q = $("#drQ"); if(q){ e.preventDefault(); q.focus(); q.select(); } return;
+    }
+    if(!mine(e)) return;
+    const res = () => $$("#drList [data-drr]");
+    if(e.target.id === "drQ"){
+      // ↓ or Enter moves into the results (Enter doesn't open the top one blind; a second Enter does)
+      if((e.key === "ArrowDown" || e.key === "Enter") && drState.P?.on){ const a = res()[0]; if(a){ e.preventDefault(); a.focus(); } }
+      return;
+    }
+    const a = e.target.closest?.("#drList [data-drr]");
+    if(a && ["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)){
+      e.preventDefault(); const L = res(), i = L.indexOf(a);
+      const j = e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : i + (e.key === "ArrowDown" ? 1 : -1);
+      if(j < 0) $("#drQ")?.focus(); else L[Math.min(j, L.length - 1)].focus();
+      return;
+    }
+    if(a && e.key === "Escape"){ $("#drQ")?.focus(); return; }
+    if(e.target.id === "drCardQ"){
+      const first = e.target.closest(".drf")?.querySelector("[data-dr-cpick]");
+      if(e.key === "Enter"){ e.preventDefault(); first?.click(); }
+      else if(e.key === "ArrowDown" && first){ e.preventDefault(); first.focus(); }
+      return;
+    }
+    if(e.key === "Escape" && drState.fpOpen && e.target.closest?.("#drFp")){ drState.fpOpen = false; drRender(); $("#drFBtn")?.focus(); }
+  });
+  matchMedia("(max-width:640px)").addEventListener("change", () => { if(document.body.dataset.screen === "drafts"){ if(!$("#sheetBack").hidden && $("#sheet .drf")) closeSheet(); drRender(); } });
 }
 SCREENS.drafts = () => {
-  const el = $("#screen-drafts");
-  el.innerHTML = `<div class="dr-top">${signHeading("Drafts", { sub:"every town on the route" })}
-      <label class="dr-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
-      <span class="sr">Find drafts where a card was played</span><input id="drQ" type="search" placeholder="A card played in a deck, e.g. Guzma" autocomplete="off" value="${escHtml(drState.q)}"></label></div>
-    <div id="drChips" class="dr-filters"></div>
-    <div class="dr-sumrow"><p class="small" id="drCount" aria-live="polite"></p><button type="button" class="btn ghost small" id="drClear" hidden>Clear filters</button></div>
+  const el = $("#screen-drafts"), u = new URLSearchParams(location.hash.split("?")[1] || "");
+  if(DR_URL_KEYS.some(k => u.has(k))) drFromUrl(u);   // a shared or bookmarked view; else this visit's state carries on
+  el.innerHTML = `<div class="dr-top">${signHeading("Drafts", { sub:"every town on the route" })}</div>
+    <div class="dr-bar" id="drBar">
+      <div class="dr-barrow">
+        <div class="dr-search"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+          <label class="sr" for="drQ">Search drafts and decks by player, card, deck name, type, draft number or year</label>
+          <input id="drQ" type="search" placeholder="Player, card, deck or Draft 7" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="drQHint" aria-controls="drList" value="${escHtml(drState.q)}">
+          <kbd class="dr-kbd" aria-hidden="true" title="Press / to search">/</kbd></div>
+        <button type="button" class="btn small dr-fbtn" id="drFBtn" data-drf-open aria-controls="drFp">Filters</button>
+      </div>
+      <div class="dr-active" id="drActive" role="group" aria-label="Active filters" hidden></div>
+      <p class="dr-count" id="drCount" aria-live="polite" aria-atomic="true"></p>
+      <span class="sr" id="drQHint">Results update as you type. Press the down arrow to move through them and Enter to open one. Press slash to come back to the search.</span>
+    </div>
+    <div class="dr-fp panel" id="drFp" role="region" aria-labelledby="drFpH" hidden></div>
     <div id="drList"></div>
     <p class="dr-quiet"><a href="#record">＋ Record a draft</a> (organiser)</p>`;
-  $("#drQ").addEventListener("input", ev => { drState.q = ev.target.value; drState.shown = DR_PAGE; drRenderList(); });
-  el.addEventListener("click", ev => {
-    const fp = ev.target.closest("[data-dr-fp]"), ft = ev.target.closest("[data-dr-ft]"), rb = ev.target.closest("[data-dr-row]");
-    if(fp){ drState.fPlayer = drState.fPlayer === fp.dataset.drFp ? null : fp.dataset.drFp; if(fp.closest(".dr-sugg")){ drState.q = ""; $("#drQ").value = ""; } }
-    else if(ft) drState.fType = drState.fType === ft.dataset.drFt ? null : ft.dataset.drFt;
-    else if(ev.target.closest("#drClear")){ drState.q = ""; drState.fPlayer = drState.fType = null; $("#drQ").value = ""; }
-    else if(rb){ const n = +rb.dataset.drRow, open = rb.getAttribute("aria-expanded") !== "true";
-      open ? drState.open.add(n) : drState.open.delete(n); rb.setAttribute("aria-expanded", String(open));
-      rb.closest(".dr-row").classList.toggle("open", open); $(`#drRow${n}`).hidden = !open; return; }
-    else return;
-    drState.shown = DR_PAGE; drRenderList();
-  });
-  drRenderList();
+  drState.fpOpen = !!drState.fpOpen && !drPhone();
+  drBind();
+  drRender();
+  // the bar's height, for anything sticky below it (the latest town on wide screens) and for scrolling results into view
+  drRO?.disconnect();
+  if("ResizeObserver" in window){ drRO = new ResizeObserver(() => el.style.setProperty("--dr-bar-h", $("#drBar")?.offsetHeight + "px")); drRO.observe($("#drBar")); }
 };
 
 /* ---------- #draft/<date>[/<slug>]: the town page ----------
