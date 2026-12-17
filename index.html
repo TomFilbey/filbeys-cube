@@ -2877,9 +2877,53 @@ for(const st of CARD_STATS.values()){
 }
 const statOf = id => CARD_STATS.get(id) || cardStat(id);
 
-// Types: each deck counts for every type in its types[]
+/* ---------- Type roles: each type in each deck is Main, Support or Tech (computed live from the deck lists) ----------
+   Points for the Pokémon of one type in a deck (every copy counts): Basic 1, Stage 1 2, Stage 2 3, BREAK / LV.X 2.
+     Main    = the type with the most points, plus any other type with >= TR_MAIN_PTS points and at least half the top's
+     Support = not Main, at least TR_SUP_BASICS Basics and >= TR_SUP_PTS points
+     Tech    = any other type with a Pokémon in the deck
+   A Pokémon counts once, for its type and stage in the cube list (cardOf): dual types count once, babies are Basics, and
+   rule-box, Restored, Mega, Radiant, Prism and Shining cards use the type/stage enrich_from_cardtext.py set. Only decks with
+   a deck list count. This is the organiser's "points rule" (the recommended rule set of the type-roles analysis); the Type
+   tier list uses it for its Main / Support / Tech / Focused switch and the Tech tab's top tech cards (stTechCards), and the
+   whole site takes a deck's types from it (deckTypes, below).
+   Win scores are the site's usual ones (shrink + winScore); TR_FEW marks small samples (faded, striped, "n<5"). */
+const TR_PTS = { basic:1, stage1:2, stage2:3, break:2, levelx:2 };
+const TR_KEY = { basic:"b", stage1:"s1", stage2:"s2", break:"x", levelx:"x" };
+const TR_MAIN_PTS = 12, TR_SUP_PTS = 6, TR_SUP_BASICS = 2, TR_FEW = 5;
+const TR_ROLES = [["main", "Main"], ["support", "Support"], ["tech", "Tech"]];
+// one deck → { type: { b, s1, s2, x, pts, cards:[ids], role } }
+function trDeck(s){
+  const prof = {};
+  for(const c of s.cards){
+    const k = cardOf(c.id); if(k.category !== "pokemon" || !(k.stage in TR_PTS)) continue;
+    const n = c.n || 1, p = prof[k.type] || (prof[k.type] = { b:0, s1:0, s2:0, x:0, pts:0, cards:[] });
+    p[TR_KEY[k.stage]] += n; p.pts += TR_PTS[k.stage] * n; p.cards.push(c.id);
+  }
+  const top = Math.max(0, ...Object.values(prof).map(p => p.pts));
+  for(const p of Object.values(prof))
+    p.role = p.pts === top || (p.pts >= TR_MAIN_PTS && p.pts >= top / 2) ? "main" : p.b >= TR_SUP_BASICS && p.pts >= TR_SUP_PTS ? "support" : "tech";
+  return prof;
+}
+/* DECK TYPES, one rule everywhere (organiser decision, Dec 2026): a deck's types are its points-rule Main types.
+   deckProf(s) → the deck's trDeck profile (cached), or null for a deck without a list (or with no Pokémon in it).
+   deckTypes(s) → its Main types in TYPES order; a deck with no profile falls back to its recorded types (s.types, from the
+   deck name, then Basic Energy). Every type icon, count and type win score on the site goes through deckTypes; the deck's
+   name is shown as recorded. The live draft keeps its own rules. */
+const DECK_PROF = new Map();
+function deckProf(s){
+  if(!s?.cards?.length) return null;
+  if(!DECK_PROF.has(s)){ const p = trDeck(s); DECK_PROF.set(s, Object.keys(p).length ? p : null); }
+  return DECK_PROF.get(s);
+}
+function deckTypes(s){
+  const p = deckProf(s), ts = p ? TYPES.filter(t => p[t]?.role === "main") : [];
+  return ts.length ? ts : (s?.types || []);
+}
+
+// Types: each deck counts for every one of its Main types (deckTypes)
 const TYPE_STATS = Object.fromEntries(TYPES.map(t => [t, { type:t, decks:0, scoreSum:0, golds:0, silvers:0, bronzes:0, wins:0, losses:0, byEvent:{} }]));
-for(const e of EVENTS) for(const s of e.standings) for(const t of s.types){
+for(const e of EVENTS) for(const s of e.standings) for(const t of deckTypes(s)){
   const T = TYPE_STATS[t]; if(!T) continue;
   T.decks++; T.scoreSum += s.score; T.byEvent[e.n] = (T.byEvent[e.n]||0) + 1;
   if(s.place === 1) T.golds++; else if(s.place === 2) T.silvers++; else if(s.place === 3) T.bronzes++;
@@ -2891,7 +2935,7 @@ for(const T of Object.values(TYPE_STATS)){ T.power = shrink(T.scoreSum, T.decks)
 const PLAYER_ROWS = new Map();
 EVENTS.forEach(e => e.standings.forEach(s => { if(!PLAYER_ROWS.has(s.slug)) PLAYER_ROWS.set(s.slug, []); PLAYER_ROWS.get(s.slug).push(s); }));
 function playerTypes(slugName){
-  const c = {}; (PLAYER_ROWS.get(slugName) || []).forEach(s => s.types.forEach(t => c[t] = (c[t]||0) + 1));
+  const c = {}; (PLAYER_ROWS.get(slugName) || []).forEach(s => deckTypes(s).forEach(t => c[t] = (c[t]||0) + 1));
   return Object.entries(c).sort((a,b) => b[1]-a[1]);
 }
 
@@ -2938,11 +2982,11 @@ const typeChip = t => TYPE_LABEL[t] ? `<span class="tchip">${typeIcon(t, { size:
 const typeChips = ts => (ts || []).map(typeChip).join(" ");
 
 /* ---------- favType(slug) → the player's most-played deck type ("water" …) or null ----------
-   Counts every type in each of their decks' types[]; a tie goes to the type they played more recently. */
+   Counts every Main type of each of their decks (deckTypes); a tie goes to the type they played more recently. */
 const FAV_TYPE = new Map();
 for(const [sl, rows] of PLAYER_ROWS){
   const c = {}, last = {};
-  rows.forEach(s => s.types.forEach(t => { if(!TYPE_LABEL[t]) return; c[t] = (c[t] || 0) + 1; last[t] = Math.max(last[t] || 0, s.n); }));
+  rows.forEach(s => deckTypes(s).forEach(t => { if(!TYPE_LABEL[t]) return; c[t] = (c[t] || 0) + 1; last[t] = Math.max(last[t] || 0, s.n); }));
   FAV_TYPE.set(sl, Object.keys(c).sort((a, b) => c[b] - c[a] || last[b] - last[a])[0] || null);
 }
 const favType = sl => FAV_TYPE.get(sl) ?? null;
@@ -4232,7 +4276,7 @@ function stFindMeRow(){
 function stSpotInner(t){
   const N = EVENTS.length, e = EVENTS[t - 1], me = stMe(), meRow = me ? e.standings.find(x => x.slug === me) : null;
   const pod = e.standings.slice(0, 3).map(s => `<li class="p${s.place}">${drMedal(s.place, s.place === 1 ? 20 : 16)}${playerLink(s.player, s.slug, { icon: s.place === 1 })}${stYou(s.slug)}` +
-    (s.place === 1 ? `<span class="st-ldeck">“${escHtml(s.deck || "Unnamed deck")}”${s.types.length ? " " + s.types.map(ty => typeIcon(ty, { size:14 })).join("") : ""}${s.wins != null ? ` <span class="muted">${escHtml(recordText(s))}</span>` : ""}</span>` : "") + `</li>`).join("");
+    (s.place === 1 ? `<span class="st-ldeck">“${escHtml(s.deck || "Unnamed deck")}”${deckTypes(s).length ? " " + deckTypes(s).map(ty => typeIcon(ty, { size:14 })).join("") : ""}${s.wins != null ? ` <span class="muted">${escHtml(recordText(s))}</span>` : ""}</span>` : "") + `</li>`).join("");
   const hint = stPhoneMq.matches ? "Tap a town on the map to show it here" : "Pick a town on the map to show it here";
   return `<div aria-live="polite"><h2 id="stSpotH" data-tip="${hint}"><span>Town ${t} · ${stShort(e.date)}</span>${t === N ? `<span class="st-latestb">Latest</span>` : ""}<span class="st-spmeta">${plural(e.players, "player")}${meRow ? ` · <b>you ${ordinal(meRow.place)}</b>` : ""}</span></h2>
     <ol class="st-lpod" aria-label="Podium">${pod}</ol></div>`;
@@ -4514,7 +4558,7 @@ const ST_HOW_WIN = `<details class="st-fold st-how2"><summary>How is this worked
   <p>Every deck gets a score from where it finished: 1st place scores 100, last place scores 0, and the places in between are spread evenly (5th of 9 scores 50).</p>
   <p>A card's or type's win score is the average score of the decks that played it, with three middling (50) decks added in. That way a card that won once can't top the list over a card that placed well six times, and small samples sit close to 50.</p>
   <p><b>Could it be luck?</b> With only a handful of decks, a type or card can end up well above or below 50 just from good or bad draws. For each one we work out how far from 50 luck alone usually gets with that many decks (8 times in 10). Fewer decks means more room for luck. Only a score past that is called more than luck.</p>
-  <p>Only drafts with deck lists count for cards. A Water/Dark deck counts for both Water and Darkness. <a href="#faq">More in the FAQ</a></p></details>`;
+  <p>Only drafts with deck lists count for cards. A deck's types are its Main types (from the Pokémon it plays); a deck with two, say Water and Darkness, counts for both. <a href="#faq">More in the FAQ</a></p></details>`;
 // current types: the types of Pokémon in the cube now; others (Dragon, Fairy) are retired
 const stCurTypes = () => { const s = new Set(); for(const c of CARDS.values()) if(c.inCube && c.category === "pokemon" && c.type) s.add(c.type); return TYPES.filter(t => s.has(t)); };
 const stTypical = rows => rows.length ? `typically ${ordinal(Math.max(1, Math.round(mean(rows.map(s => s.place)))))} of ${Math.round(mean(rows.map(s => EVENTS[s.n - 1].players)))}` : "";
@@ -4525,7 +4569,7 @@ const stTypical = rows => rows.length ? `typically ${ordinal(Math.max(1, Math.ro
    in a role come from the points rule (trModel, below). The type views list current types only (Dragon left the cube on
    2024-07-21; Fairy has gone too), with a one-line note naming any left out. Focused tiers deck groups by how many types
    they play beyond Main (Support and Tech: one tile each for 0, 1, 2, 3, 4 and 5+; mono-type decks have 0), with their best finishes in the details; Tech adds the top tech cards. The rest of the site
-   still uses each deck's own types (s.types, TYPE_STATS); "What changed" in the explainer compares the two.
+   uses the same Main types (deckTypes).
    Each type with decks in the role lands in one tier from its win score w and its luck range c = stCalm(decks):
      Overpowered    w > 50 + c               winning more than luck explains
      Strong         50 + 3 < w ≤ 50 + c      ahead of the pack (still inside the luck range)
@@ -4724,14 +4768,6 @@ function stTypeToggle(btn){
   if(open){ const r = li.getBoundingClientRect(); if(r.bottom > innerHeight) li.scrollIntoView({ block:"nearest", behavior: stMotion() ? "smooth" : "auto" }); }
 }
 const stRoleSwitch = () => `<div class="st-roleseg" role="group" aria-label="Show the tier list for">${ST_VIEWS.map(([r, L]) => `<button type="button" data-st-role="${r}" aria-pressed="${r === ST.role}">${L}</button>`).join("")}</div>`;
-// the old rule (deck name, then Basic Energy) vs the points rule, for current types: which tiers moved
-function stTypeMoved(M){
-  const tl = k => stTyTier(k).label, old = t => { const x = TYPE_STATS[t]; return x?.decks ? stTypeTier(stWin(x.power), x.decks) : null; };
-  const moved = M.filter(x => old(x.type) && old(x.type) !== x.tier);
-  if(!moved.length) return "No type changed tier.";
-  const by = {}; moved.forEach(x => (by[x.tier] = by[x.tier] || []).push(x.label));
-  return `This moved ${stAnd(Object.entries(by).map(([k, a]) => `${stAnd(a)} to ${tl(k)}`))}.`;
-}
 // All: the role mix per type (restored from the old Types by role chart). One row per current type: a stacked bar of how
 // often it was Main (solid, the type's colour), Support (lighter) and Tech (hatched), each segment with its count, and
 // its decks on the right; sorted by decks. Retired types are left out with the same note as the other tabs.
@@ -4783,7 +4819,7 @@ function stTypesBody(role = ST.role){
 function stTypesHow(){
   return `<details class="st-fold st-how2" id="stScoresHow"><summary>How are the scores worked out?</summary>
   <p><b>The big number</b> on each tile is the win score: how that type's (or group's) decks finished. 100 means they won every time, 50 is an average finish. Within ${ST_BAL} of 50 is Balanced. Each tile shows that type's best card in the role; tap a tile for its finishes, its best players and its top cards.</p>
-  <p><b>What changed:</b> a deck's Main type used to come from its name and Basic Energy, and now comes from the Pokémon it actually plays. ${escHtml(stTypeMoved(stTypeModel("main")))}</p>
+  <p><b>A deck's types</b> are its Main types, from the Pokémon it actually plays (not its name), and the whole site uses the same rule.</p>
   <p>Every deck gets a score from where it finished: 1st place scores 100, last place scores 0, and the places in between are spread evenly (5th of 9 scores 50). A type's (or group's) score is the average of its decks with three middling (50) decks added in, so small samples sit close to 50.</p>
   <p><b>Could it be luck?</b> With only a handful of decks, a score can end up well above or below 50 just from good or bad draws. For each one we work out how far from 50 luck alone usually gets with that many decks (8 times in 10). Only a score past that is called Overpowered or Underpowered; inside it, a type ahead is Strong and one behind is Struggling. A tile from fewer than ${TR_FEW} decks is faded and marked n&lt;${TR_FEW}.</p>
   <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024; Fairy has gone too) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
@@ -4797,39 +4833,11 @@ function stTypesHtml(){
     ${trHowHtml(trModel())}${stTypesHow()}</div>`);
 }
 
-/* ---------- Type roles: each type in each deck is Main, Support or Tech (computed live from the deck lists) ----------
-   Points for the Pokémon of one type in a deck (every copy counts): Basic 1, Stage 1 2, Stage 2 3, BREAK / LV.X 2.
-     Main    = the type with the most points, plus any other type with >= TR_MAIN_PTS points and at least half the top's
-     Support = not Main, at least TR_SUP_BASICS Basics and >= TR_SUP_PTS points
-     Tech    = any other type with a Pokémon in the deck
-   A Pokémon counts once, for its type and stage in the cube list (cardOf): dual types count once, babies are Basics, and
-   rule-box, Restored, Mega, Radiant, Prism and Shining cards use the type/stage enrich_from_cardtext.py set. Only decks with
-   a deck list count. This is the organiser's "points rule" (the recommended rule set of the type-roles analysis); the Type
-   tier list uses it for its Main / Support / Tech / Focused switch and the Tech tab's top tech cards (stTechCards). It is not
-   the deck's own types (s.types, from the deck name and Basic Energy), which the rest of the site keeps using.
-   Win scores are the site's usual ones (shrink + winScore); TR_FEW marks small samples (faded, striped, "n<5"). */
-const TR_PTS = { basic:1, stage1:2, stage2:3, break:2, levelx:2 };
-const TR_KEY = { basic:"b", stage1:"s1", stage2:"s2", break:"x", levelx:"x" };
-const TR_MAIN_PTS = 12, TR_SUP_PTS = 6, TR_SUP_BASICS = 2, TR_FEW = 5;
-const TR_ROLES = [["main", "Main"], ["support", "Support"], ["tech", "Tech"]];
-// one deck → { type: { b, s1, s2, x, pts, cards:[ids], role } }
-function trDeck(s){
-  const prof = {};
-  for(const c of s.cards){
-    const k = cardOf(c.id); if(k.category !== "pokemon" || !(k.stage in TR_PTS)) continue;
-    const n = c.n || 1, p = prof[k.type] || (prof[k.type] = { b:0, s1:0, s2:0, x:0, pts:0, cards:[] });
-    p[TR_KEY[k.stage]] += n; p.pts += TR_PTS[k.stage] * n; p.cards.push(c.id);
-  }
-  const top = Math.max(0, ...Object.values(prof).map(p => p.pts));
-  for(const p of Object.values(prof))
-    p.role = p.pts === top || (p.pts >= TR_MAIN_PTS && p.pts >= top / 2) ? "main" : p.b >= TR_SUP_BASICS && p.pts >= TR_SUP_PTS ? "support" : "tech";
-  return prof;
-}
 const trAgg = rows => { const n = rows.length, power = shrink(rows.reduce((a, d) => a + d.s.score, 0), n); return { n, power, w: winScore(power), c: winCalm(n) }; };
 let trM = null;
 function trModel(){
   if(trM) return trM;
-  const decks = EVENTS.flatMap(e => e.standings.filter(s => s.cards.length).map(s => ({ s, prof: trDeck(s) })));
+  const decks = EVENTS.flatMap(e => e.standings.filter(s => s.cards.length).map(s => ({ s, prof: deckProf(s) || {} })));
   const roles = Object.fromEntries(TR_ROLES.map(([r]) => [r, Object.fromEntries(TYPES.map(t => [t, trAgg(decks.filter(d => d.prof[t]?.role === r))]))]));
   const tc = new Map();
   for(const d of decks) for(const p of Object.values(d.prof)) if(p.role === "tech") for(const id of p.cards){ if(!tc.has(id)) tc.set(id, []); tc.get(id).push(d); }
@@ -4837,6 +4845,7 @@ function trModel(){
   return trM = { decks, roles, tech };
 }
 FC.trModel = trModel;   // for tests and the check against the type-roles analysis
+FC.deckTypes = deckTypes;   // one type rule everywhere: the points-rule Main types (tests)
 // Top tech cards (only in the Tech view of the Type tier list): the cards most often played as Tech, as scan tiles like
 // Cards that win, with tech plays and those decks' win score; under TR_FEW plays a tile is faded and tagged n<5. Phones
 // show the top 8 in two columns, wider screens the top 12; the table has all 12.
@@ -5180,7 +5189,7 @@ function stAwardsBody(){
     `Undefeated at ${b.v} drafts in a row: not one match lost. A single unbeaten night happens most drafts; ${b.v} back to back doesn't.`);
   const comeback = []; for(const [sl, rows] of PLAYER_ROWS) for(let i = 1; i < rows.length; i++){ const a = rows[i - 1], c = rows[i]; if(a.score <= 1 / 3 && c.place <= 3) comeback.push({ sl, a, c, d:c.score - a.score }); }
   if((b = stBest(comeback, x => x.d))){ const x = b.who[0]; add("escape", "Out of the Cave", playerLink(x.c.player, x.sl), `Biggest comeback: from ${stOf(x.a)} (${fmtDate(x.a.date)}) to ${stOf(x.c)} at their next draft. Climbed straight back into the light.`); }
-  const typesOf = p => new Set(stPlayerRows(p.slug).flatMap(s => s.types)).size;
+  const typesOf = p => new Set(stPlayerRows(p.slug).flatMap(deckTypes)).size;
   if((b = stBest(P, p => typesOf(p) >= 3 ? typesOf(p) : null))) add("morph", "Shapeshifter", stWho(b.who), `Most different deck types played: ${b.v}. Becomes whatever the packs allow.`);
   const cardsOf = p => new Set(stPlayerRows(p.slug).flatMap(s => s.cards.map(x => x.id))).size;
   if((b = stBest(P, p => cardsOf(p) || null))) add("study", "Field Researcher", stWho(b.who), `Most different cards played: ${b.v}. Has tried half the cube and taken notes.`);
@@ -5536,7 +5545,7 @@ document.addEventListener("click", ev => {
    Keys: "/" focuses the search, the arrow keys walk the results, Enter opens one. */
 const DR_YEARS = [...new Set(EVENTS.map(e => e.date.slice(0, 4)))];
 const DR_LIST_PLAYERS = PLAYERS.slice().sort((a, b) => b.events - a.events || a.name.localeCompare(b.name));
-const DR_LIST_TYPES = TYPES.filter(t => EVENTS.some(e => e.standings.some(s => s.types.includes(t) || (s.cards.length && s.cards.some(c => cardOf(c.id).category === "pokemon" && cardOf(c.id).type === t)))));
+const DR_LIST_TYPES = TYPES.filter(t => EVENTS.some(e => e.standings.some(s => deckTypes(s).includes(t) || (s.cards.length && s.cards.some(c => cardOf(c.id).category === "pokemon" && cardOf(c.id).type === t)))));
 const DR_PLACE = { win:"Winner", podium:"Podium (top 3)" };
 const DR_SIZE = { small:"Up to 8 players", big:"9 or more players" };
 const DR_SIZE_OK = { small:n => n <= 8, big:n => n >= 9 };
@@ -5552,17 +5561,15 @@ const drWordAt = (str, t) => str.startsWith(t) || str.includes(" " + t);
 const drPhone = () => matchMedia("(max-width:640px)").matches;
 const drHas = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
 /* DECK TYPES (one rule, organiser decision Dec 2026): a deck's types are its points-rule Main types, read from the Stats
-   model trModel() (decks[].prof[type].role, "main" | "support" | "tech"; see "Types by role"). Read-only: trModel is
-   not changed here. drDeckTypes(s) → Main types; drDeckTypes(s, true) → every type with a Pokémon in the deck (any role).
+   rule (deckProf / deckTypes, next to trDeck). drDeckTypes(s) → Main types (deckTypes); drDeckTypes(s, true) → every
+   type with a Pokémon in the deck (any role).
    A deck without a list has no profile, so it falls back to its recorded types (s.types: deck name, then Basic Energy).
-   The Drafts filter, the type words in the search and the type icons on search results and "matching deck" lines use
-   this; the rest of the site still shows s.types until a follow-up switches it to drDeckTypes too. */
-let DR_PROF = null;
-const drProf = s => (DR_PROF || (DR_PROF = new Map(trModel().decks.map(d => [d.s, d.prof])))).get(s) || null;
+   The Drafts filter and its type words use this; every other type icon goes through deckTypes directly. */
+const drProf = deckProf;
 function drDeckTypes(s, any = false){
-  const p = drProf(s); if(!p) return s.types;
-  const ts = TYPES.filter(t => p[t] && (any || p[t].role === "main"));
-  return ts.length ? ts : s.types;
+  if(!any) return deckTypes(s);
+  const p = deckProf(s), ts = p ? TYPES.filter(t => p[t]) : [];
+  return ts.length ? ts : (s.types || []);
 }
 // edit distance with adjacent swaps (so "gardevior" is one step from "gardevoir"); stops early past `max`
 function drLev(a, b, max){
@@ -5713,7 +5720,7 @@ const drTrophyLine = e => { const tros = e.standings.filter(s => s.trophy);
   return tros.length ? `<div class="dr-tros"><b>Trophy played</b>${tros.map(s => `<span class="dr-tro">${drTrophy(s.trophy)} ${escHtml(s.player)}</span>`).join("")}</div>` : ""; };
 // a themed stand-in where there's no card image: a list was never written up, so this part of the map is uncharted
 const drUncharted = (label = "No list recorded") => `<div class="dr-unch" role="img" aria-label="Uncharted: ${escHtml(label)}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 24 16 36 20 24 24 20 36 16 24 4 20 16 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg><b>Uncharted</b><span>${escHtml(label)}</span></div>`;
-const drPodList = e => `<ol class="dr-pod" aria-label="Top three">${e.standings.slice(0, 3).map(s => `<li>${drMedal(s.place, 24)}${playerLink(s.player, s.slug)}<span class="deck">${drDeckName(s)}</span>${drIcons(s.types)}</li>`).join("")}</ol>`;
+const drPodList = e => `<ol class="dr-pod" aria-label="Top three">${e.standings.slice(0, 3).map(s => `<li>${drMedal(s.place, 24)}${playerLink(s.player, s.slug)}<span class="deck">${drDeckName(s)}</span>${drIcons(deckTypes(s))}</li>`).join("")}</ol>`;
 const drWhy = m => m.length ? `<ul class="dr-why" aria-label="Matching decks">${m.slice(0, 4).map(({ s, cards }) => `<li>${drPlace(s.place)}<span>${playerLink(s.player, s.slug)} · <a class="dr-whyd" href="#draft/${s.date}/${s.slug}">${drDeckName(s)}</a> ${drIcons(drDeckTypes(s))}${cards.length ? ` · ${cards.slice(0, 3).map(id => cardLink(id)).join(", ")}${cards.length > 3 ? ` +${cards.length - 3}` : ""}` : ""}</span></li>`).join("")}${m.length > 4 ? `<li class="muted small">+${plural(m.length - 4, "more deck")}</li>` : ""}</ul>` : "";
 // the latest town: the rich card
 function drTownCard(e, m){
@@ -5734,7 +5741,7 @@ function drTownRow(e, m){
     <div class="dr-rhead"><button type="button" class="dr-rbtn" aria-expanded="${open}" aria-controls="${id}" data-dr-row="${e.n}">
         <span class="dr-pin" aria-hidden="true"><span>${e.n}</span></span>
         <span class="dr-rtxt"><span class="l1">Town ${e.n} · ${fmtDate(e.date)} <span class="muted">· ${e.players} players</span></span>
-          <span class="l2">${drMedal(1, 16, false)}<span class="sr">Winner:</span> ${escHtml(w.player)} · ${w.deck ? escHtml(w.deck) : `<i>Unnamed deck</i>`} ${drIcons(w.types)}</span></span>
+          <span class="l2">${drMedal(1, 16, false)}<span class="sr">Winner:</span> ${escHtml(w.player)} · ${w.deck ? escHtml(w.deck) : `<i>Unnamed deck</i>`} ${drIcons(deckTypes(w))}</span></span>
         <span class="dr-rchev" aria-hidden="true">▾</span></button>
       <a class="dr-go" href="#draft/${e.date}" aria-label="Open Town ${e.n}, ${fmtDate(e.date)}">›</a></div>
     ${drWhy(m)}
@@ -6108,7 +6115,7 @@ function drDeckBlock(e, s, open){
     s.unidentified ? `${plural(s.unidentified, "card")} couldn’t be read` : ""].filter(Boolean) : [];
   const tiles = hasList ? `<div class="dr-tile-view"><div class="dr-cards">${drDeckTiles(s)}</div>${(s.basicEnergy && Object.keys(s.basicEnergy).length) || s.freeEnergy?.length ? `<p class="dr-note">Plus from the free pile: ${[...Object.keys(s.basicEnergy || {}).map(t => `${escHtml(TYPE_LABEL[t] || t)} Energy`), ...(s.freeEnergy || []).map(f => escHtml(f.name))].join(", ")}.</p>` : ""}</div>` : "";
   return `<details class="dr-deck" id="dr-deck-${s.slug}"${open ? " open" : ""}>
-    <summary>${drPlace(s.place)}<span class="dr-dsum"><span><b>${escHtml(s.player)}</b> ${drDeckName(s)} ${drIcons(s.types)} ${s.trophy ? drTrophy(s.trophy) : ""}</span>
+    <summary>${drPlace(s.place)}<span class="dr-dsum"><span><b>${escHtml(s.player)}</b> ${drDeckName(s)} ${drIcons(deckTypes(s))} ${s.trophy ? drTrophy(s.trophy) : ""}</span>
       <span class="dr-dmeta">${escHtml(recordText(s))}${list ? ` · ${list.counts.map(([n, l]) => `${n} ${l}`).join(" · ")}` : s.listed ? "" : " · photo only"}</span></span></summary>
     <div class="dr-deck-body"><div>${photo}<p class="small" style="margin:6px 0 0">${playerLink(s.player, s.slug)} · ${ordinal(s.place)} · ${escHtml(recordText(s))}</p>
       <button type="button" class="btn ghost small dr-share" data-dr-share="${e.date}/${s.slug}" data-dr-title="${escHtml(title)}">${drCanShare() ? "Share this deck" : "Copy link to this deck"}</button></div>
@@ -6133,14 +6140,14 @@ function drFreePile(e){
 }
 // the mix of deck types in this town: one segmented bar (type colours are the site-wide type identity) plus a labelled legend
 function drTypeMix(e){
-  const c = {}; e.standings.forEach(s => s.types.forEach(t => { if(TYPE_LABEL[t]) c[t] = (c[t] || 0) + 1; }));
+  const c = {}; e.standings.forEach(s => deckTypes(s).forEach(t => { if(TYPE_LABEL[t]) c[t] = (c[t] || 0) + 1; }));
   const list = Object.entries(c).sort((a, b) => b[1] - a[1] || TYPES.indexOf(a[0]) - TYPES.indexOf(b[0]));
   if(!list.length) return "";
   const said = list.map(([t, n]) => `${TYPE_LABEL[t]} ${n}`).join(", ");
   return `<div class="dr-mix"><div class="dr-h5">Deck types · ${plural(e.standings.length, "deck")}</div>
     <div class="dr-mixbar" role="img" aria-label="Deck types: ${escHtml(said)}">${list.map(([t, n]) => `<i style="flex:${n};background:var(--t-${t})" data-tip="${escHtml(`${TYPE_LABEL[t]} · ${plural(n, "deck")}`)}"></i>`).join("")}</div>
     <div class="dr-mixleg" aria-hidden="true">${list.map(([t, n]) => `<span>${typeIcon(t, { size:14, label:false })}${TYPE_LABEL[t]} <b class="num">${n}</b></span>`).join("")}</div>
-    ${list.length && e.standings.some(s => s.types.length > 1) ? `<p class="dr-note" style="margin-top:4px">A two-type deck counts for both.</p>` : ""}</div>`;
+    ${list.length && e.standings.some(s => deckTypes(s).length > 1) ? `<p class="dr-note" style="margin-top:4px">Each deck counts for its Main types, so a deck with two counts for both.</p>` : ""}</div>`;
 }
 // rating change folded into the standings row: after-rating, the change, and a small bar for its size
 function drRatingCell(st, max){
@@ -6181,9 +6188,9 @@ SCREENS.draft = arg => {
   const ncol = 5 + (anyTrophy ? 1 : 0);
   const rows = e.standings.map((s, i) => {
     const top = s.place <= 3;
-    return `<tr class="${[s.slug === me && "me", top && "top"].filter(Boolean).join(" ")}"><td>${drPlace(s.place)}</td><td>${playerLink(s.player, s.slug)}${s.slug === me ? ` <span class="muted small">(you)</span>` : ""}<div class="dk-m">${drDeckName(s)} ${drIcons(s.types)} ${s.trophy ? drTrophy(s.trophy) : ""}</div></td>
+    return `<tr class="${[s.slug === me && "me", top && "top"].filter(Boolean).join(" ")}"><td>${drPlace(s.place)}</td><td>${playerLink(s.player, s.slug)}${s.slug === me ? ` <span class="muted small">(you)</span>` : ""}<div class="dk-m">${drDeckName(s)} ${drIcons(deckTypes(s))} ${s.trophy ? drTrophy(s.trophy) : ""}</div></td>
       <td class="wl num">${escHtml(recordText(s))}</td>
-      <td class="dk"><a href="#draft/${e.date}/${s.slug}" data-dr-deck="${s.slug}" style="color:inherit;text-decoration:none">${drDeckName(s)}</a> ${drIcons(s.types)}</td>
+      <td class="dk"><a href="#draft/${e.date}/${s.slug}" data-dr-deck="${s.slug}" style="color:inherit;text-decoration:none">${drDeckName(s)}</a> ${drIcons(deckTypes(s))}</td>
       <td class="rt num r">${drRatingCell(steps[i], max)}</td>${anyTrophy ? `<td class="tr">${s.trophy ? drTrophy(s.trophy) : ""}</td>` : ""}</tr>
       ${top ? `<tr class="dr-podrow${s.slug === me ? " me" : ""}"><td></td><td colspan="${ncol - 1}">${drPodDeck(e, s)}</td></tr>` : ""}`;
   }).join("");
@@ -6196,7 +6203,7 @@ SCREENS.draft = arg => {
     <header class="panel dr-hero${shot ? " has-shot" : ""}">
       <div><div class="eyebrow">Town ${e.n} · Draft ${e.n} of ${EVENTS.length}</div><h2>${fmtDate(e.date, true)}</h2>
         <div class="dr-facts">${drEventFacts(e).map(f => `<span class="chip">${f}</span>`).join("")}${e.listed ? "" : `<span class="chip">No deck lists yet</span>`}</div>
-        <p style="margin:0">Won by ${playerLink(w.player, w.slug)} with ${drDeckName(w)} ${drIcons(w.types)}</p>
+        <p style="margin:0">Won by ${playerLink(w.player, w.slug)} with ${drDeckName(w)} ${drIcons(deckTypes(w))}</p>
         ${drTypeMix(e)}
         ${e.post ? `<p style="margin:8px 0 0"><a class="btn ghost small" href="${escHtml(e.post)}" target="_blank" rel="noopener">Results post ↗</a></p>` : ""}</div>
       ${shot ? `<div>${drPhotoBtn(shot, `Standings · ${fmtDate(e.date)}`, "dr-shot", "Standings screenshot · tap to zoom")}</div>` : ""}
@@ -6338,7 +6345,7 @@ document.addEventListener("click", ev => {
 addEventListener("fc-route", () => { drReplayStop(); drState.k = null; });
 { let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if(document.body.dataset.screen === "player") drDrawChart(); }, 150); }); }
 // one player's decks of one type, as a win score (same shrink as type power)
-function drTypeWin(sl, t){ const r = (PLAYER_ROWS.get(sl) || []).filter(s => s.types.includes(t)); return { decks:r.length, power: shrink(sum(r.map(s => s.score)), r.length) }; }
+function drTypeWin(sl, t){ const r = (PLAYER_ROWS.get(sl) || []).filter(s => deckTypes(s).includes(t)); return { decks:r.length, power: shrink(sum(r.map(s => s.score)), r.length) }; }
 // head to head: in the drafts both played, who finished higher
 function drH2H(sl){
   const rows = PLAYER_ROWS.get(sl) || [], m = new Map();
@@ -6451,7 +6458,7 @@ SCREENS.player = sl => {
     : rows.slice().sort((a, b) => a.place - b.place || (b.listed ? 1 : 0) - (a.listed ? 1 : 0) || b.n - a.n)[0];
   const tapedCards = taped?.listed ? drKeyCards(taped, 8) : [];
   const tapedHtml = !taped ? "" : `<div class="dr-taped"><div class="dr-h5">${taped.place === 1 ? "Winning deck" : "Best deck"} · ${fmtDate(taped.date)} · ${escHtml(recordText(taped))}</div>
-    <p style="margin:0 0 8px">${drDeckName(taped)} ${drIcons(taped.types)} <span class="muted small">${ordinal(taped.place)} of ${EVENTS[taped.n - 1].players}</span> · <a href="#draft/${taped.date}/${taped.slug}">the whole deck →</a></p>
+    <p style="margin:0 0 8px">${drDeckName(taped)} ${drIcons(deckTypes(taped))} <span class="muted small">${ordinal(taped.place)} of ${EVENTS[taped.n - 1].players}</span> · <a href="#draft/${taped.date}/${taped.slug}">the whole deck →</a></p>
     ${tapedCards.length ? `<div class="dr-cards c4">${tapedCards.map((c, i) => drCardTile(c, { r:[-2, 1.5, -1, 2, 1, -1.5, 2, -1][i] })).join("")}</div>`
       : taped.photoFile ? drPhotoBtn(taped.photoFile, `${p.name} · ${taped.deck || "deck"} · ${fmtDate(taped.date)}`) : `<p class="muted small">No photo or list for this deck.</p>`}</div>`;
   // signature card: their most successful Pokémon (stSignature, shared with the Hall of Fame and the popup); "also
@@ -6509,12 +6516,12 @@ SCREENS.player = sl => {
     <div class="grid c2">
       <section class="panel">${signHeading("Signature card")}${sigHtml}</section>
       <section class="panel">${signHeading("Favourite types")}${types.length ? `<ul class="dr-ftypes">${types.map(([t, n]) => { const ws = drTypeWin(p.slug, t), tier = winTier(winScore(ws.power), ws.decks);
-          return `<li>${typeChip(t)}<span class="muted small">${escHtml(winLabel(ws))}</span><span class="dr-tier t-${tier.key}">${tier.label}</span></li>`; }).join("")}</ul><p class="dr-note">Their decks of each type (a two-type deck counts for both), with how those decks did as a win score (50 = average).</p>` : `<p class="muted">No deck types recorded.</p>`}
+          return `<li>${typeChip(t)}<span class="muted small">${escHtml(winLabel(ws))}</span><span class="dr-tier t-${tier.key}">${tier.label}</span></li>`; }).join("")}</ul><p class="dr-note">Their decks of each Main type (a deck with two Main types counts for both), with how those decks did as a win score (50 = average).</p>` : `<p class="muted">No deck types recorded.</p>`}
         ${played.length ? `<p class="dr-h5" style="margin-top:14px">Trophy cards played</p><ul style="margin:0;padding-left:18px">${played.map(s => `<li>${drTrophy(s.trophy)} in ${drDeckName(s)} · ${eventLink(EVENTS[s.n-1])} (${ordinal(s.place)})</li>`).join("")}</ul>` : ""}</section>
     </div>
     <section class="panel" id="drThreat">${signHeading(isMe ? "Your most dangerous picks" : `Keep these away from ${p.name}`)}${thHtml}</section>
     <section class="panel">${signHeading("Every draft")}<div class="scroll-x"><table class="t dr-ed"><thead><tr><th>Date</th><th>Place</th><th class="rc">W-L</th><th>Deck</th><th class="r">Rating change</th></tr></thead><tbody>${
-      rows.slice().reverse().map(s => { const st = ratingStep(s.slug, s.n); return `<tr><td class="dt"><a href="#draft/${s.date}/${s.slug}">${fmtDate(s.date)}</a></td><td class="pc">${ordinal(s.place)} <span class="muted small">of ${EVENTS[s.n-1].players}</span><div class="rc-m small muted">${escHtml(recordText(s))}</div></td><td class="num rc">${escHtml(recordText(s))}</td><td>${drDeckName(s)} ${drIcons(s.types)}${s.trophy ? " " + drTrophy(s.trophy) : ""}</td><td class="r">${st ? fmtDelta(st.delta) : ""}</td></tr>`; }).join("")
+      rows.slice().reverse().map(s => { const st = ratingStep(s.slug, s.n); return `<tr><td class="dt"><a href="#draft/${s.date}/${s.slug}">${fmtDate(s.date)}</a></td><td class="pc">${ordinal(s.place)} <span class="muted small">of ${EVENTS[s.n-1].players}</span><div class="rc-m small muted">${escHtml(recordText(s))}</div></td><td class="num rc">${escHtml(recordText(s))}</td><td>${drDeckName(s)} ${drIcons(deckTypes(s))}${s.trophy ? " " + drTrophy(s.trophy) : ""}</td><td class="r">${st ? fmtDelta(st.delta) : ""}</td></tr>`; }).join("")
     }</tbody></table></div></section>`;
   $("#drMe").addEventListener("click", () => {
     if(drMe() === p.slug) store.del("me"); else store.set("me", p.slug);
@@ -9222,7 +9229,7 @@ const RC_BY_KEY = new Map(); RC_SEARCH.forEach(c => { if(!RC_BY_KEY.has(c.k)) RC
 const RC_CUBE_NOW = new Set([...CARDS.values()].filter(c => c.inCube).map(c => c.id));
 // the cube as it was on a date: the pool of the first draft on or after it, or today's cube
 const rcPoolFor = date => { const e = date && EVENTS.find(x => x.date >= date); return e ? POOL[e.n] : RC_CUBE_NOW; };
-// types from a deck's name ("Water/Dark") or, failing that, its list (Basic Energy first, then the Pokémon)
+// a guess at a deck's types from its name ("Water/Dark") or, failing that, its Basic Energy (then its card types)
 function rcLabelTypes(label){ const out = []; (String(label || "").toLowerCase().match(/[a-z]+/g) || []).forEach(w => { const t = w === "darklock" ? "darkness" : RC_TYPE_WORDS[w]; if(t && !out.includes(t)) out.push(t); }); return out; }
 function rcListTypes(cards, energy){
   const e = Object.keys(energy || {}).filter(k => energy[k]);
@@ -9231,7 +9238,21 @@ function rcListTypes(cards, energy){
   const total = sum(Object.values(counts));
   return Object.entries(counts).sort((a, b) => b[1] - a[1]).filter(([, n]) => total && n / total >= 0.25).slice(0, 3).map(([t]) => t);
 }
-const rcDerivedTypes = r => { const l = rcLabelTypes(r.deck); return l.length ? { types:l, from:"the deck name" } : { types:rcListTypes(r.cards, r.energy), from:"the deck list" }; };
+// a row's types when none are picked: with a list, its Main types by the points rule (trDeck), the types the site shows for
+// it; without one, a guess from the deck name, then its Basic Energy (saved as the recorded types, used while it has no list)
+function rcDerivedTypes(r){
+  const p = r.cards.length ? trDeck({ cards:r.cards }) : {}, main = TYPES.filter(t => p[t]?.role === "main");
+  if(main.length) return { types:main, from:"the deck list", guess:false };
+  const l = rcLabelTypes(r.deck);
+  return l.length ? { types:l, from:"the deck name", guess:true } : { types:rcListTypes(r.cards, r.energy), from:"its Basic Energy", guess:true };
+}
+// the line under the type buttons: picked types (and the list's Main types when they differ), the list's Main types, or a guess
+function rcTypesNote(r){
+  const d = rcDerivedTypes(r), same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  if(r.types.length) return typeChips(r.types) + (!d.guess && !same(d.types, r.types) ? ` · the site shows the list's Main types: ${typeChips(d.types)}` : "");
+  if(!d.types.length) return "Blank: the deck list's Main types once there is a list, else a guess from the deck name.";
+  return d.guess ? `Blank, so a guess from ${d.from}: ${typeChips(d.types)} (a deck list gives its real Main types)` : `Main types from the deck list: ${typeChips(d.types)}`;
+}
 const rcRowTypes = r => r.types.length ? r.types : rcDerivedTypes(r).types;
 
 const rcBlankRow = (player = "") => ({ player, wins:null, losses:null, ties:null, dropped:false, deck:"", types:[], cards:[], unmatched:[], energy:{}, trophy:"", photoFile:"" });
@@ -9409,7 +9430,6 @@ function rcUnmatchedHtml(r, i){
     <button type="button" class="rc-mini" data-unmatch-x="${k}" aria-label="Remove “${escHtml(u.text)}”">✕</button></div>`).join("")}</div>`;
 }
 function rcRowHtml(r, i, n){
-  const d = rcDerivedTypes(r);
   const folded = rcFolded(r);
   return `<article class="rc-row${folded ? " folded" : ""}" data-i="${i}" aria-label="${ordinal(i+1)} place">
     <div class="rc-row-hd"><span class="rc-place${i < 3 ? " p" + (i+1) : ""}"><b>${ordinal(i+1)}</b></span>
@@ -9423,7 +9443,7 @@ function rcRowHtml(r, i, n){
     <label class="rc-f">Deck name<input name="deck" value="${escHtml(r.deck)}" maxlength="80" placeholder="e.g. Water/Dark, or a joke name" autocomplete="off"></label>
     <div class="rc-f"><span id="rc-ty-${i}">Types <span class="muted small">(optional)</span></span>
       <div class="rc-types" role="group" aria-labelledby="rc-ty-${i}">${TYPES.filter(t => CB_CUBE_TYPES.has(t) || r.types.includes(t)).map(t => `<button type="button" class="rc-type" data-type="${t}" aria-pressed="${r.types.includes(t)}">${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}</button>`).join("")}</div>
-      <p class="small muted rc-derived" data-derived>${r.types.length ? typeChips(r.types) : d.types.length ? `Blank, so from ${d.from}: ${typeChips(d.types)}` : "Blank: worked out from the deck name or list when there is one."}</p></div>
+      <p class="small muted rc-derived" data-derived>${rcTypesNote(r)}</p></div>
     <div class="rc-f"><span id="rc-tr-${i}">Trophy played</span><div class="rc-seg" role="radiogroup" aria-labelledby="rc-tr-${i}">${["", ...RC_TROPHIES].map(v => `<button type="button" role="radio" data-trophy="${v}" aria-checked="${r.trophy === v}">${v || "None"}</button>`).join("")}</div></div>
     <details class="rc-list" ${r.cards.length || r.unmatched.length || Object.keys(r.energy).length ? "open" : ""}><summary>Deck list <span class="muted" data-count>${rcCardCount(r) ? `· ${rcCardCount(r)} cards` : "· optional"}</span></summary>
       <div data-cards>${rcCardsHtml(r)}</div>
@@ -9549,8 +9569,7 @@ function rcRefresh(){
     const errs = R.err.filter(m => rcTried || !/^Enter a name/.test(m));
     $("[data-msgs]", rowEl).innerHTML = errs.map(m => `<p class="rc-err">${escHtml(m)}</p>`).join("")
       + R.warn.map(w => `<p class="rc-warn">${escHtml(w.msg)}${w.fix ? ` <button type="button" class="btn ghost rc-fix" data-fixname="${escHtml(w.fix)}">Use “${escHtml(w.fix)}”</button>` : ""}</p>`).join("");
-    const d = rcDerivedTypes(r);
-    $("[data-derived]", rowEl).innerHTML = r.types.length ? typeChips(r.types) : d.types.length ? `Blank, so from ${d.from}: ${typeChips(d.types)}` : "Blank: worked out from the deck name or list when there is one.";
+    $("[data-derived]", rowEl).innerHTML = rcTypesNote(r);
     const n = rcCardCount(r); $("[data-count]", rowEl).textContent = n ? `· ${n} cards` : "· optional";
     rowEl.classList.toggle("bad", errs.length > 0);
     const fb = $("[data-fold]", rowEl); if(fb) fb.hidden = !rcRowDone(r);

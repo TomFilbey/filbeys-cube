@@ -437,6 +437,20 @@ try {
     if (p.open) { await b.eval(`document.querySelector("#sheet [data-close]").click()`); await new Promise((ok) => setTimeout(ok, 400)); }
     await b.eval(`localStorage.removeItem("fc-st-role")`);
   }
+  // One type rule everywhere: FC.deckTypes gives a deck's points-rule Main types (Thane C. 2024-08-18 → Psychic; Tom F.
+  // → Water + Colorless), a deck without a list falls back to its recorded types, and the draft page's icons follow it.
+  {
+    await b.viewport(1280, 900, false);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "?dt=1#draft/2024-08-18", 2000);
+    const r = await b.eval(`(() => { const ev = FC.EVENTS.find(e => e.date === "2024-08-18"), s = who => ev.standings.find(x => x.player === who);
+      const row = who => [...document.querySelectorAll("#screen-drafts tr, .screen:not([hidden]) tr")].find(tr => tr.textContent.includes(who) && tr.querySelector(".dk"));
+      return { thane: FC.deckTypes(s("Thane C.")), tom: FC.deckTypes(s("Tom F.")), none: FC.deckTypes({ cards: [], types: ["fire"] }), noMon: FC.deckTypes({ cards: [{ id: "nest-ball" }], types: ["metal"] }),
+        tomIcons: [...(row("Tom F.")?.querySelectorAll(".dk svg.ti title") || [])].map(x => x.textContent) }; })()`);
+    if (r.thane.join() !== "psychic" || r.tom.join() !== "water,colorless") fails.push(`deck types: Thane C. 2024-08-18 should be Psychic and Tom F. Water + Colorless (${JSON.stringify(r)})`);
+    if (r.none.join() !== "fire" || r.noMon.join() !== "metal") fails.push(`deck types: a deck without a list (or without Pokémon) should fall back to its recorded types (${JSON.stringify(r)})`);
+    if (r.tomIcons.join() !== "Water,Colorless") fails.push(`deck types: the standings table should show Tom F.'s Main types (${JSON.stringify(r.tomIcons)})`);
+  }
   // Draft page role line: an open deck lists its Main / Support / Tech types by the points rule (Tom F. 2024-08-18:
   // Water and Colorless 4-3-1 · 13 pts Main, Lightning Tech; Adam K.: Water Main, Lightning 2-2-1 · 9 pts Support), in
   // the list and Cards views, wrapping inside its box with no sideways scroll; the ⓘ links to the explainer on Stats.
