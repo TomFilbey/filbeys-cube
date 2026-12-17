@@ -42,6 +42,9 @@ CLARIFICATIONS = {
     ("Unreadable Cards", "2024-08-18|6|u-93b62fc9"): {
         "Card": "Dedenne GX 57",
         "why": "organiser said on 2026-12-17: Adam K.'s deck is missing Dedenne GX (the 'D...' Pokemon behind Shinx)"},
+    ("Card Issues", "2023-01-29|3|dark-dragonair-tr-31"): {
+        "Decision": "Fix", "Correct card": "Dark Dragonair RO 33/LC 38",
+        "why": "organiser said on 2026-12-17: Eric G.'s Dark Dragonair is the RO 33/LC 38 printing"},
 }
 
 
