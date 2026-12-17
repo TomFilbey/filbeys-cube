@@ -870,7 +870,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 @media (max-width:640px){
   .st-rolebar{flex-direction:column;align-items:stretch;gap:6px}
   .st-roleseg{display:flex}
-  .st-roleseg button{flex:1 1 0;min-width:0;padding:0 4px;font-size:.88rem}
+  .st-roleseg button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.88rem}
   .st-ops.st-techs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
   .st-ops.st-techs .st-op:nth-child(n+9){display:none}
 }
@@ -927,6 +927,28 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .tr-role.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink-2) 25%,var(--paper)) 0 3px,var(--paper) 3px 6px)}
 .tr-role.r-focus{background:var(--paper);border-color:var(--route);color:var(--route)}
 .tr-n{font-weight:800;color:var(--warn)}
+/* All tab (stMixBody): the role mix per type, one row per type: label · stacked bar · decks */
+.tr-rows{list-style:none;margin:0 0 6px;padding:0}
+.tr-row{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr) 6.4rem;grid-template-areas:"lbl tr val";align-items:center;gap:2px 10px;min-height:44px;padding:3px 0;border-bottom:2px dotted var(--grid)}
+.tr-lbl{grid-area:lbl;display:flex;align-items:center;gap:6px;min-width:0;font-weight:800;line-height:1.15}
+.tr-lbl > span{min-width:0;overflow-wrap:anywhere}
+.tr-lbl .ti{flex:none}
+.tr-val{grid-area:val;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;text-align:right;min-width:0}
+.tr-val b{font:900 1.1rem var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-val small{font-size:.8rem;color:var(--ink-3);white-space:nowrap}
+.tr-stack{grid-area:tr;display:flex;gap:2px;height:22px;min-width:0}
+.tr-seg{display:grid;place-items:center;min-width:3px;border-radius:4px;font:800 .78rem var(--font-display);font-style:normal;color:var(--ink);overflow:hidden}
+.tr-seg.r-main{background:var(--tc);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+.tr-mixrow:is([data-t="colorless"],[data-t="lightning"]) .tr-seg.r-main{color:#1d1d1d;text-shadow:none}
+.tr-seg.r-support{background:color-mix(in srgb,var(--tc) 38%,var(--paper))}
+.tr-seg.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tc) 28%,var(--paper)) 0 3px,var(--paper) 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 45%,var(--paper))}
+.tr-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px;font-size:.87rem;color:var(--ink-3)}
+.tr-stack:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.st-mixh{margin-top:4px}
+@media (max-width:480px){
+  .tr-row{grid-template-columns:minmax(0,6.4rem) minmax(0,1fr) 4.6rem;gap:2px 8px}
+  .tr-val small{font-size:.75rem}
+}
 #st-best .st-op .st-oprk{position:static;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:24px;min-width:0;margin:0 0 4px;padding:0 8px;border-radius:999px;font-size:.8rem;letter-spacing:.02em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .st-opnone{color:var(--ink-3)}
 .st-opfog{display:block;width:100%;aspect-ratio:63/88;border-radius:8px;border:2px dashed var(--line-d);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sea) 30%,transparent) 0 8px,transparent 8px 16px)}
@@ -3888,7 +3910,7 @@ globalThis.FC = FC;   // handy in the console and for tests
 const ST_START = TS.MU0 - TS.Z*TS.SIG0;
 const ST_TABS = [["latest", "Spotlight"], ["hof", "Hall of Fame"], ["ratings", "Standings"], ["cards", "Cards & Types"], ["honours", "Honours"]];
 const ST_MINS = [3, 5, 8];
-const ST = { tab:"latest", role: ["main", "support", "tech", "focus"].includes(store.get("st-role")) ? store.get("st-role") : "main", rookies:false, pin:null, lastChart:null, autoplay:false, swTab:"weak", town:null, pg:{}, unsubs:[], findMe:false,
+const ST = { tab:"latest", role: ["all", "main", "support", "tech", "focus"].includes(store.get("st-role")) ? store.get("st-role") : "main", rookies:false, pin:null, lastChart:null, autoplay:false, swTab:"weak", town:null, pg:{}, unsubs:[], findMe:false,
   min: ST_MINS.includes(+store.get("st-min")) ? +store.get("st-min") : 5 };
 const ST_RP = { rise: replayCreate("st-rise") };
 const stMotion = () => replay.animate;
@@ -4429,7 +4451,8 @@ const stCurTypes = () => { const s = new Set(); for(const c of CARDS.values()) i
 const stTypical = rows => rows.length ? `typically ${ordinal(Math.max(1, Math.round(mean(rows.map(s => s.place)))))} of ${Math.round(mean(rows.map(s => EVENTS[s.n - 1].players)))}` : "";
 
 /* ---------- Overpowered types: a tier list, for each role ----------
-   A switch (Main / Support / Tech / Focused, ST.role; Main at first, saved as fc-st-role) picks the view. A type's decks
+   A switch (All / Main / Support / Tech / Focused, ST.role; Main until you pick, saved as fc-st-role) picks the view; All
+   is the role mix per type (stMixBody). A type's decks
    in a role come from the points rule (trModel, below). The type views list current types only (Dragon left the cube on
    2024-07-21; Fairy has gone too), with a one-line note naming any left out. Focused tiers deck groups by how many types
    they splash as Tech (0–1, 2, 3+), with their best finishes in the details; Tech adds the top tech cards. The rest of the site
@@ -4492,11 +4515,12 @@ function stFocusModel(){
   return ST_FOCUS.map(([key, short, label, f]) => { const rows = T.decks.filter(d => f(nTech(d))).map(d => d.s);
     return rows.length ? { key, short, label, role:"focus", ...stRowsStats(rows, T.decks.length) } : null; }).filter(Boolean);
 }
-// the switch: the three roles plus Focused (ST.role, saved as fc-st-role; Main at first)
-const ST_VIEWS = [["main", "Main"], ["support", "Support"], ["tech", "Tech"], ["focus", "Focused"]];   // TR_ROLES plus Focused (TR_ROLES is defined further down)
+// the switch: All (the role mix), the three roles and Focused (ST.role, saved as fc-st-role; Main until you pick one)
+const ST_VIEWS = [["all", "All"], ["main", "Main"], ["support", "Support"], ["tech", "Tech"], ["focus", "Focused"]];   // All, TR_ROLES, Focused (TR_ROLES is defined further down)
 const stRoleName = r => (ST_VIEWS.find(x => x[0] === r) || ST_VIEWS[0])[1];
 // the top of each tab: one everyday question, then one short line with the answer so far (the ⓘ opens the explainers)
 const ST_ASK = {
+  all:"How is each type usually played?",
   main:"Which type wins most as a deck's main type?",
   support:"Which type makes the best partner?",
   tech:"Which type is the best splash of a card or two?",
@@ -4595,7 +4619,38 @@ function stTypeMoved(M){
   const by = {}; moved.forEach(x => (by[x.tier] = by[x.tier] || []).push(x.label));
   return `This moved ${stAnd(Object.entries(by).map(([k, a]) => `${stAnd(a)} to ${tl(k)}`))}.`;
 }
+// All: the role mix per type (restored from the old Types by role chart). One row per current type: a stacked bar of how
+// often it was Main (solid, the type's colour), Support (lighter) and Tech (hatched), each segment with its count, and
+// its decks on the right; sorted by decks. Retired types are left out with the same note as the other tabs.
+function stMixModel(){
+  const T = trModel();
+  return stCurTypes().map(t => { const m = Object.fromEntries(TR_ROLES.map(([r]) => [r, T.roles[r][t].n])); return { t, ...m, tot: m.main + m.support + m.tech }; })
+    .filter(x => x.tot).sort((a, b) => b.tot - a.tot || b.main - a.main);
+}
+function stMixBody(){
+  const T = trModel(), list = stMixModel();
+  if(!list.length) return `<div class="empty">No decks with lists yet.</div>`;
+  const most = r => [...list].sort((a, b) => b[r] - a[r])[0];
+  const mm = most("main"), mt = most("tech");
+  const line = mm.t === mt.t ? `${TYPE_LABEL[mm.t]} is the most played type: Main in ${plural(mm.main, "deck")}, Tech in ${mt.tech}.`
+    : `${TYPE_LABEL[mm.t]} is Main most often (${plural(mm.main, "deck")}); ${TYPE_LABEL[mt.t]} is splashed most (Tech in ${mt.tech}).`;
+  const head = `<div class="st-ask">${typeIcon(mm.t, { size:28, label:false })}<div><h3 class="st-askq">${ST_ASK.all}<button type="button" class="st-askhow" data-st-how aria-label="How is this worked out?" data-tip="How is this worked out?">ⓘ</button></h3>
+    <p class="st-tyverdict">${line}</p></div></div>`;
+  const rows = list.map(x => { const said = TR_ROLES.map(([r, L]) => `${L} ${x[r]}`).join(", ");
+    return `<li class="tr-row tr-mixrow" data-t="${x.t}" style="--tc:var(--t-${x.t})"><span class="tr-lbl">${typeIcon(x.t, { size:18, label:false })}<span>${TYPE_LABEL[x.t]}</span></span>
+      <span class="tr-stack" tabindex="0" role="img" aria-label="${escHtml(`${TYPE_LABEL[x.t]}: ${said}`)}" data-tip="${escHtml(`${TYPE_LABEL[x.t]} in ${plural(x.tot, "deck")}: ${said}`)}">${TR_ROLES.map(([r]) => x[r] ? `<i class="tr-seg r-${r}" style="flex:${x[r]}">${x[r] / x.tot >= 0.12 ? x[r] : ""}</i>` : "").join("")}</span>
+      <span class="tr-val"><b class="num">${x.tot}</b><small>decks</small></span></li>`; }).join("");
+  const legend = `<p class="tr-legend" aria-hidden="true">${TR_ROLES.map(([r, L]) => `<span><b class="tr-role r-${r}">${L}</b></span>`).join("")}<span>Bar: share of the type's decks. Number: decks.</span></p>`;
+  const table = `<div class="scroll-x"><table class="t small"><thead><tr><th>Type</th><th class="r">Main</th><th class="r">Support</th><th class="r">Tech</th><th class="r">Decks</th></tr></thead><tbody>${
+    list.map(x => `<tr><td>${typeChip(x.t)}</td><td class="r num">${x.main}</td><td class="r num">${x.support}</td><td class="r num">${x.tech}</td><td class="r num">${x.tot}</td></tr>`).join("")}</tbody></table></div>`;
+  const out = TYPES.filter(t => !stCurTypes().includes(t)).map(t => [t, TR_ROLES.reduce((a, [r]) => a + T.roles[r][t].n, 0)]).filter(([, n]) => n);
+  const gone = DATA.cube?.changes?.find(ch => /dragon removal/i.test(ch.title || ""))?.date || "2024-07-21";
+  const note = out.length ? `<p class="st-note st-tyout">Retired types are left out: ${stAnd(out.map(([t, n]) => `<b>${TYPE_LABEL[t]}</b> (${t === "dragon" ? `left the cube on ${fmtDate(gone)}, ` : ""}in ${plural(n, "deck")})`))}.</p>` : "";
+  return `${head}<h4 class="st-tyh st-mixh">Role mix per type</h4><p class="st-note">How often each type is Main, Support or Tech when it's in a deck.</p>
+    ${chartBlock("trMix", `${legend}<ul class="tr-rows">${rows}</ul>`, table)}${note}`;
+}
 function stTypesBody(role = ST.role){
+  if(role === "all") return stMixBody();
   const focus = role === "focus", M = focus ? stFocusModel() : stTypeModel(role), R = stRoleName(role);
   if(!M.length) return `<div class="empty">${focus ? "No decks with lists yet." : `No type has been ${escHtml(R)} in a deck yet.`}</div>`;
   const rows = ST_TYTIERS.map(tl => { const list = M.filter(x => x.tier === tl.key); if(!list.length && !tl.none) return "";

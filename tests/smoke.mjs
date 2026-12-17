@@ -341,7 +341,7 @@ try {
   // top tech cards as scan tiles; Focused tiers decks by how many tech types they splash, with deck links in the details.
   // The choice is saved in fc-st-role. Known decks classify by the points rule (Adam K. 18 Aug 2024: Water Main,
   // Lightning 2-2-1 = 9 points Support; Tom F.: Water and Colorless 4-3-1 = 13 points both Main, Lightning Tech).
-  const VIEWS = ["main", "support", "tech", "focus"];
+  const VIEWS = ["all", "main", "support", "tech", "focus"];
   for (const [w, h, mobile] of SIZES) {
     await b.viewport(w, h, mobile);
     await b.goto("about:blank", 200);
@@ -361,13 +361,26 @@ try {
         switchFits: [...sec.querySelectorAll("[data-st-role]")].every(x => { const r = x.getBoundingClientRect(); return r.right <= innerWidth && x.scrollWidth <= x.clientWidth + 1; }),
         wide: [...sec.querySelectorAll("*")].some(x => x.getBoundingClientRect().right > innerWidth + 1) || document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
     const tag = `overpowered types @${w}`;
-    for (const role of VIEWS) {
+    for (const role of ["main", "all", "support", "tech", "focus"]) {   // Main is the default with nothing saved
       if (role !== "main") { await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 400)); }
       const v = await view(), R = role[0].toUpperCase() + role.slice(1);
-      if (v.pressed.join() !== VIEWS.map((r) => `${r}=${r === role}`).join()) fails.push(`${tag} ${role}: the switch should show ${role} pressed (${v.pressed})`);
-      if (!v.switchFits) fails.push(`${tag}: the four switch labels should fit on screen`);
-      if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
+      if (v.pressed.join() !== VIEWS.map((r) => `${r}=${r === role}`).join()) fails.push(`${tag} ${role}: the switch should show ${role} pressed${role === "main" ? " (the default)" : ""} (${v.pressed})`);
+      if (!v.switchFits) fails.push(`${tag}: the five switch labels should fit on screen`);
       if (role !== "main" && v.saved !== JSON.stringify(role)) fails.push(`${tag} ${role}: the switch should be saved in fc-st-role (${v.saved})`);
+      if (role === "main" && v.saved !== null) fails.push(`${tag}: nothing should be saved before a pick (${v.saved})`);
+      if (role === "all") {
+        const m = await b.eval(`(() => { const sec = document.getElementById("st-types"), M = FC.trModel(); const rows = [...sec.querySelectorAll("#trMix .tr-mixrow")];
+          return { rows: rows.map(r => r.dataset.t), tots: rows.map(r => +r.querySelector(".tr-val b").textContent), want: Object.fromEntries(["main", "support", "tech"].map(k => [k, Object.fromEntries(Object.entries(M.roles[k]).map(([t, x]) => [t, x.n]))])),
+            segs: rows.map(r => [...r.querySelectorAll(".tr-seg")].map(s => s.className.replace("tr-seg r-", "") + ":" + s.style.flexGrow).join(" ")),
+            legend: !!sec.querySelector("#trMix .tr-legend"), table: !!sec.querySelector("#trMix [data-toggle-table]"), q: sec.querySelector(".st-askq")?.textContent.trim() }; })()`);
+        const tot = (t) => m.want.main[t] + m.want.support[t] + m.want.tech[t];
+        if (m.rows.length < 8 || m.rows.some((t, i) => m.tots[i] !== tot(t)) || m.tots.some((n, i) => i && n > m.tots[i - 1])) fails.push(`${tag} all: one row per type, sorted by decks, totals from the points rule (${JSON.stringify(m.rows)} ${JSON.stringify(m.tots)})`);
+        if (m.rows.includes("dragon") || m.rows.includes("fairy") || !/Retired types are left out/.test(v.note)) fails.push(`${tag} all: retired types should be left out with the note (${JSON.stringify(m.rows)}, ${v.note})`);
+        if (!m.legend || !m.table || !/\?/.test(m.q || "")) fails.push(`${tag} all: expected the question, the legend and "Show as a table" (${JSON.stringify(m)})`);
+        if (v.wide) fails.push(`${tag} all: something runs off the side of the screen`);
+        continue;
+      }
+      if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
       if (role === "focus") {
         if (v.tiles.map((x) => x.t).sort().join() !== "f0,f2,f3" || !/^(Yes|No|Not really|Too few)/.test(v.verdict)) fails.push(`${tag} focus: expected 0–1 / 2 / 3+ tech-type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
         const d = await b.eval(`(() => { document.querySelector('#st-types [data-st-type="f0"]').click(); return [...document.querySelectorAll("#stTyD-f0 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
@@ -401,9 +414,9 @@ try {
     await b.eval(`localStorage.removeItem("fc-st-role")`);
     await b.goto(base + "?cam=" + w + "#stats/cards", 2000);
     const tag = `overpowered types photos @${w}`;
-    for (const role of ["main", "support", "tech", "focus"]) {
+    for (const role of ["all", "main", "support", "tech", "focus"]) {
       await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
-      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain"), how: !!sec.querySelector(".st-askq [data-st-how]") }; })()`);
+      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.firstChild?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain"), how: !!sec.querySelector(".st-askq [data-st-how]") }; })()`);
       if (!/\?$/.test(t.q || "") || !t.line || t.line.length > 160 || t.old || !t.how) fails.push(`${tag} ${role}: the top should be one question with an ⓘ and one short line (${JSON.stringify(t)})`);
     }
     const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f0"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
@@ -429,7 +442,7 @@ try {
         const line = who => { const d = document.getElementById("dr-deck-" + slug(who)); if(!d) return null; d.open = true; const rl = d.querySelector(".dr-rl"); if(!rl) return null;
           const box = rl.getBoundingClientRect();
           return { groups: Object.fromEntries([...rl.querySelectorAll(".dr-rlg")].map(g => [g.querySelector(".tr-role").textContent, [...g.querySelectorAll(".dr-rlt")].map(t => t.getAttribute("aria-label"))])),
-            inside: [...rl.querySelectorAll("*")].every(x => { const q = x.getBoundingClientRect(); return q.right <= box.right + 1 && q.left >= box.left - 1; }),
+            inside: [...rl.querySelectorAll("*")].every(x => { const q = x.getBoundingClientRect(); return !q.width || q.right <= box.right + 1 && q.left >= box.left - 1; }),
             how: rl.querySelector("a.dr-rlhow")?.getAttribute("href"), above: rl.compareDocumentPosition(d.querySelector(".dr-list-view")) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false }; };
         const tom = line("Tom F."), adam = line("Adam K."), photoOnly = [...document.querySelectorAll("details.dr-deck")].filter(d => !d.querySelector(".dr-list-view") && d.querySelector(".dr-rl")).length;
         return { tom, adam, photoOnly, wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
