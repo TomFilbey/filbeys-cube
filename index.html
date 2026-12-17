@@ -989,6 +989,10 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .dr-tr-1st svg{color:var(--gold-ink)} .dr-tr-2nd svg{color:var(--silver)} .dr-tr-3rd svg{color:var(--bronze)} .dr-tr-unknown svg{color:var(--ink-3)}
 .dr-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
 .dr-cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dr-tl{grid-column:1/-1;margin:4px 0 -2px;min-width:0;font-size:.74rem;line-height:1.3;color:var(--ink-3);overflow-wrap:anywhere}
+.dr-tl:first-child{margin-top:0}
+.dr-tl > span > span{white-space:nowrap}
+.dr-tl b{font:800 .72rem var(--font-display);text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
 a.dr-ct{position:relative;display:block;min-width:0;border-radius:6px;text-decoration:none;color:inherit}
 a.dr-ct:hover .cimg,a.dr-ct:focus-visible .cimg{outline:3px solid var(--route);outline-offset:1px}
 .dr-cnt{position:absolute;right:3px;bottom:3px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--paper);font:900 .72rem/1.5 var(--font-display)}
@@ -5796,7 +5800,11 @@ const drEnergyLine = s => {
   return be.map(([t, v]) => `<li>${TYPE_LABEL[t] ? typeIcon(t, { size:16, label:false }) : ""}<span>${v === "stack" ? `${energyLink(t)} <span class="muted small" data-tip="A pile of Basic Energy whose count couldn't be read from the photo">(a pile, not counted)</span>` : `${v}× ${energyLink(t)}`}</span></li>`).join("");
 };
 const drFreeEnergy = s => s.freeEnergy?.length ? `<h5 data-tip="Taken from the free pile anyone can take from, like Basic Energy. Not a drafted cube card.">Free pile</h5><ul>${s.freeEnergy.map(f => `<li><span>${f.count > 1 ? f.count + "× " : ""}${escHtml(f.name)}</span></li>`).join("")}</ul>` : "";
-function drDeckList(s){
+// a deck's cards in List order, which the Cards view follows too: Pokémon by stage (Basic, Stage 1, Stage 2, LV.X, BREAK,
+// other; by type, then name, inside each), Trainers by kind (Supporter, Item, Tool, Stadium, ACE SPEC, Trophy; by name),
+// Energy (Special by name, then the deck's Basic Energy as recorded), then anything else.
+// → { be, beNum, groups:[{ key, title, n, plus, subs:[{ label, items:[{ x, c } | { trophyOnly }] }] }] }; n counts copies
+function drDeckGroups(s){
   const poke = {}, tr = {}, special = [], other = [];
   for(const x of s.cards){
     const c = cardOf(x.id), k = drCat(x.id), it = { x, c };
@@ -5809,20 +5817,43 @@ function drDeckList(s){
   const byName = (a, b) => a.c.name.localeCompare(b.c.name);
   const byType = (a, b) => (TYPES.indexOf(a.c.type) + 1 || 99) - (TYPES.indexOf(b.c.type) + 1 || 99) || byName(a, b);
   const cnt = arr => sum(arr.map(i => i.trophyOnly ? 1 : drCount(i.x)));
-  const li = it => it.trophyOnly ? `<li>${drTrophy(s.trophy)} <span class="muted small">which one isn't readable</span></li>`
-    : `<li class="${it.x.c === "m" ? "dr-cm" : ""}"><span class="n num">${drCount(it.x)}</span>${it.c.type ? typeIcon(it.c.type, { size:14 }) : ""}<span>${cardLink(it.x.id, { conf:it.x.c })}</span></li>`;
-  const sub = (label, arr, sorter) => arr?.length ? `<h5>${label} · ${cnt(arr)}</h5><ul>${arr.sort(sorter).map(li).join("")}</ul>` : "";
-  const pokeAll = Object.values(poke).flat(), trAll = Object.values(tr).flat();
+  const subs = (G, by, sorter) => G.filter(([k]) => by[k]?.length).map(([k, label]) => ({ label, n:cnt(by[k]), items:by[k].sort(sorter) }));
   const be = Object.entries(s.basicEnergy || {});
   const beNum = sum(be.map(([, v]) => typeof v === "number" ? v : 0));
+  return { be, beNum, groups:[
+    { key:"pokemon", title:"Pokémon", n:cnt(Object.values(poke).flat()), subs:subs(DR_POKE_GROUPS, poke, byType) },
+    { key:"trainer", title:"Trainers", n:cnt(Object.values(tr).flat()), subs:subs(DR_TRAINER_GROUPS, tr, byName) },
+    { key:"energy", title:"Energy", n:cnt(special) + beNum, plus:be.some(([, v]) => v === "stack"), subs:subs([["s", "Special"]], { s:special }, byName),
+      shown:!!(special.length || be.length || s.freeEnergy?.length) },
+    { key:"other", title:"Other", n:cnt(other), subs:subs([["o", ""]], { o:other }, byName) },
+  ] };
+}
+function drDeckList(s){
+  const { be, beNum, groups:[P, T, E, O] } = drDeckGroups(s);
+  const li = it => it.trophyOnly ? `<li>${drTrophy(s.trophy)} <span class="muted small">which one isn't readable</span></li>`
+    : `<li class="${it.x.c === "m" ? "dr-cm" : ""}"><span class="n num">${drCount(it.x)}</span>${it.c.type ? typeIcon(it.c.type, { size:14 }) : ""}<span>${cardLink(it.x.id, { conf:it.x.c })}</span></li>`;
+  const sub = x => `${x.label ? `<h5>${x.label} · ${x.n}</h5>` : ""}<ul>${x.items.map(li).join("")}</ul>`;
+  const grp = (g, body) => `<div class="dr-grp"><h4><span>${g.title}</span><span>${g.n}${g.plus ? "+" : ""}</span></h4>${body}</div>`;
   const cols = [
-    pokeAll.length && `<div class="dr-grp"><h4><span>Pokémon</span><span>${cnt(pokeAll)}</span></h4>${DR_POKE_GROUPS.map(([k, l]) => sub(l, poke[k], byType)).join("")}</div>`,
-    trAll.length && `<div class="dr-grp"><h4><span>Trainers</span><span>${cnt(trAll)}</span></h4>${DR_TRAINER_GROUPS.map(([k, l]) => sub(l, tr[k], byName)).join("")}</div>`,
-    (special.length || be.length || s.freeEnergy?.length) && `<div class="dr-grp"><h4><span>Energy</span><span>${cnt(special) + beNum}${be.some(([, v]) => v === "stack") ? "+" : ""}</span></h4>${sub("Special", special, byName)}${be.length ? `<h5>Basic</h5><ul>${drEnergyLine(s)}</ul>` : ""}${drFreeEnergy(s)}</div>`,
-    other.length && `<div class="dr-grp"><h4><span>Other</span><span>${cnt(other)}</span></h4><ul>${other.sort(byName).map(li).join("")}</ul></div>`,
+    P.subs.length && grp(P, P.subs.map(sub).join("")),
+    T.subs.length && grp(T, T.subs.map(sub).join("")),
+    E.shown && grp(E, `${E.subs.map(sub).join("")}${be.length ? `<h5>Basic</h5><ul>${drEnergyLine(s)}</ul>` : ""}${drFreeEnergy(s)}`),
+    O.subs.length && grp(O, O.subs.map(sub).join("")),
   ].filter(Boolean);
   return { html:`<div class="dr-cols">${cols.join("")}</div>`, total: sum(s.cards.map(drCount)) + beNum,
-    counts:[[cnt(pokeAll), "Pokémon"], [cnt(trAll), "Trainers"], [cnt(special) + beNum, "Energy"]].filter(x => x[0]) };
+    counts:[[P.n, "Pokémon"], [T.n, "Trainers"], [E.n, "Energy"]].filter(x => x[0]) };
+}
+// the Cards view: the same groups and order as the list, each under a one-line label ("Pokémon · 26  14 Basic · 7 Stage 1 · 5 Stage 2": count first, so "Stage 1" never runs into its number);
+// Basic Energy shows as its scan where we have one; a Trophy card stays in the list and the deck's Trophy badge (as before)
+function drDeckTiles(s){
+  const { be, beNum, groups } = drDeckGroups(s);
+  return groups.map(g => {
+    const tiles = g.subs.flatMap(x => x.items).filter(it => !it.trophyOnly && !it.c.custom).map(it => drCardTile(it.x));
+    if(g.key === "energy") tiles.push(...be.filter(([t]) => energyScanId(t)).map(([t, v]) => drCardTile({ id: energyScanId(t), n: typeof v === "number" ? v : 1 })));
+    if(!tiles.length) return "";
+    const parts = [...g.subs.filter(x => x.label).map(x => `${x.n} ${x.label}`), ...(g.key === "energy" && be.length ? [beNum ? `${beNum}${g.plus ? "+" : ""} Basic` : "Basic"] : [])];
+    return `<p class="dr-tl"><b>${g.title} · ${g.n}${g.plus ? "+" : ""}</b>${parts.length ? ` <span>${parts.map(p => `<span>${p}</span>`).join(" · ")}</span>` : ""}</p>${tiles.join("")}`;
+  }).join("");
 }
 // a link straight to one deck: #draft/<date>/<player slug> (the slug is made from the "Tom F." name the site shows).
 // Phones get the share sheet; elsewhere (or if sharing isn't there) the link is copied, and the button says so.
@@ -5846,7 +5877,7 @@ function drDeckBlock(e, s, open){
   const notes = hasList ? [`${list.total} cards listed${e.deckSize ? ` of ${e.deckSize}` : ""}`,
     lows ? `${plural(lows, "card")} faded with a “?” ${lows === 1 ? "is a best guess" : "are best guesses"} from the photo` : "",
     s.unidentified ? `${plural(s.unidentified, "card")} couldn’t be read` : ""].filter(Boolean) : [];
-  const tiles = hasList ? `<div class="dr-tile-view"><div class="dr-cards">${drKeyCards(s).map(c => drCardTile(c)).join("")}${Object.entries(s.basicEnergy || {}).filter(([t]) => energyScanId(t)).map(([t, v]) => drCardTile({ id: energyScanId(t), n: typeof v === "number" ? v : 1 })).join("")}</div>${(s.basicEnergy && Object.keys(s.basicEnergy).length) || s.freeEnergy?.length ? `<p class="dr-note">Plus from the free pile: ${[...Object.keys(s.basicEnergy || {}).map(t => `${escHtml(TYPE_LABEL[t] || t)} Energy`), ...(s.freeEnergy || []).map(f => escHtml(f.name))].join(", ")}.</p>` : ""}</div>` : "";
+  const tiles = hasList ? `<div class="dr-tile-view"><div class="dr-cards">${drDeckTiles(s)}</div>${(s.basicEnergy && Object.keys(s.basicEnergy).length) || s.freeEnergy?.length ? `<p class="dr-note">Plus from the free pile: ${[...Object.keys(s.basicEnergy || {}).map(t => `${escHtml(TYPE_LABEL[t] || t)} Energy`), ...(s.freeEnergy || []).map(f => escHtml(f.name))].join(", ")}.</p>` : ""}</div>` : "";
   return `<details class="dr-deck" id="dr-deck-${s.slug}"${open ? " open" : ""}>
     <summary>${drPlace(s.place)}<span class="dr-dsum"><span><b>${escHtml(s.player)}</b> ${drDeckName(s)} ${drIcons(s.types)} ${s.trophy ? drTrophy(s.trophy) : ""}</span>
       <span class="dr-dmeta">${escHtml(recordText(s))}${list ? ` · ${list.counts.map(([n, l]) => `${n} ${l}`).join(" · ")}` : s.listed ? "" : " · photo only"}</span></span></summary>
