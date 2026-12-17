@@ -829,7 +829,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 }
 .st-how2 p{font-size:.9rem;color:var(--ink-2);margin:.4em 0}
 /* Type Tier List: the All / Main / Support / Tech / Focused switch (same look as the deck view's List / Cards switch), the chosen
-   role's one-line meaning, small-sample tiles (fewer than TR_FEW decks: dashed, faded score, "n<5"), retired tags and the
+   role's one-line meaning, small-sample tiles (fewer than TR_FEW decks: dashed, faded score, "n<5"), the
    Focused tab's group badge and best finishes, and the Tech tab's top tech cards (scan tiles like Cards that win; phones
    show 8 in two columns) */
 .st-rolebar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px}
@@ -841,13 +841,15 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .st-ask{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
 .st-ask > .ti,.st-ask > .st-fic{flex:none;margin-top:2px}
 .st-askq{margin:0;font:900 1.08rem/1.3 var(--font-display);color:var(--ink)}
-.st-askhow{display:inline-grid;place-items:center;width:32px;height:32px;margin:-6px 0 -6px 2px;border:0;border-radius:50%;background:transparent;color:var(--route);font:800 1rem var(--font-display);vertical-align:middle;cursor:pointer}
+.st-askhow{position:relative;display:inline-grid;place-items:center;width:32px;height:32px;margin:-6px 0 -6px 2px;border:0;border-radius:50%;background:transparent;color:var(--route);font:800 1rem var(--font-display);vertical-align:middle;cursor:pointer}
+.st-askhow::before{content:"";position:absolute;inset:-6px}   /* 44px tap area, like the camera */
 .st-askhow:hover{background:var(--paper-2)} .st-askhow:focus-visible{outline:3px solid var(--route);outline-offset:1px}
+/* the ⓘ jumps here: land below the sticky top bar and chip strip, like the sections do */
+#stRolesHow,#stScoresHow{scroll-margin-top:calc(var(--chrome-top) + 70px)}
 .st-ask .st-tyverdict{display:block;margin:2px 0 0;font-size:.95rem;font-weight:600;color:var(--ink-2);line-height:1.35}
 .st-scale{margin:0 0 8px;font-size:.85rem;font-weight:700;color:var(--ink-3)}
 .st-ty.st-tyfew{border-style:dashed;box-shadow:none;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tc) 9%,var(--paper)) 0 6px,var(--paper) 6px 12px)}
 .st-ty.st-tyfew .st-tysc{color:var(--ink-3)}
-.st-tyret{display:inline-block;padding:0 5px;border-radius:6px;border:1.5px dashed var(--ink-3);font:800 .7rem/1.5 var(--font-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);vertical-align:2px}
 .st-tyn{font-size:.78rem;vertical-align:1px}
 .st-tyout{margin-top:8px}
 .st-take{margin:0 0 4px;font-size:.95rem;color:var(--ink);line-height:1.35}
@@ -870,7 +872,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 @media (max-width:640px){
   .st-rolebar{flex-direction:column;align-items:stretch;gap:6px}
   .st-roleseg{display:flex}
-  .st-roleseg button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.88rem}
+  .st-roleseg button{flex:1 1 auto;min-width:44px;padding:0 6px;font-size:.88rem}
   .st-ops.st-techs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
   .st-ops.st-techs .st-op:nth-child(n+9){display:none}
 }
@@ -920,12 +922,11 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 /* Best in class: the same tiles as Cards that win, a category label in place of the rank */
 .st-bgrp{margin:6px 0 10px;font:800 .87rem var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .st-bgrp ~ .st-bgrp{margin-top:18px}
-/* Role chips (.tr-role) under the Type Tier List switch: Main solid, Support light, Tech striped, Focused outlined */
+/* Role chips (.tr-role: the All tab's legend and the Drafts role line): Main solid, Support light, Tech striped */
 .tr-role{display:inline-block;padding:0 6px;border-radius:6px;border:1.5px solid var(--ink-2);font:800 .78rem/1.6 var(--font-display);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--ink)}
 .tr-role.r-main{background:var(--ink-2);color:var(--paper)}
 .tr-role.r-support{background:color-mix(in srgb,var(--ink-2) 30%,var(--paper))}
 .tr-role.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink-2) 25%,var(--paper)) 0 3px,var(--paper) 3px 6px)}
-.tr-role.r-focus{background:var(--paper);border-color:var(--route);color:var(--route)}
 .tr-n{font-weight:800;color:var(--warn)}
 /* All tab (stMixBody): the role mix per type, one row per type: label · stacked bar · decks */
 .tr-rows{list-style:none;margin:0 0 6px;padding:0}
@@ -940,6 +941,8 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .tr-seg{display:grid;place-items:center;min-width:3px;border-radius:4px;font:800 .78rem var(--font-display);font-style:normal;color:var(--ink);overflow:hidden}
 .tr-seg.r-main{background:var(--tc);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
 .tr-mixrow:is([data-t="colorless"],[data-t="lightning"]) .tr-seg.r-main{color:#1d1d1d;text-shadow:none}
+/* Grass and Fire are just under 4.5:1 with white text: a touch darker keeps the count readable (WCAG AA) */
+.tr-mixrow:is([data-t="grass"],[data-t="fire"]) .tr-seg.r-main{background:color-mix(in srgb,var(--tc) 88%,#000)}
 .tr-seg.r-support{background:color-mix(in srgb,var(--tc) 38%,var(--paper))}
 .tr-seg.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tc) 28%,var(--paper)) 0 3px,var(--paper) 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 45%,var(--paper))}
 .tr-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px;font-size:.87rem;color:var(--ink-3)}
@@ -1220,7 +1223,8 @@ table.dr-st .dr-dbar i.up{left:50%;max-width:50%;background:var(--good)} table.d
 .dr-rlt small{font-weight:600;color:var(--ink-3);font-size:.8rem}
 .dr-rlt:focus-visible,.dr-rlhow:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 .dr-rlt.is-tech{min-width:24px;min-height:24px;justify-content:center}
-.dr-rlhow{display:inline-grid;place-items:center;min-width:32px;min-height:32px;margin-left:auto;border-radius:50%;color:var(--route);font-weight:800;font-size:1.05rem;text-decoration:none}
+.dr-rlhow{position:relative;display:inline-grid;place-items:center;min-width:32px;min-height:32px;margin-left:auto;border-radius:50%;color:var(--route);font-weight:800;font-size:1.05rem;text-decoration:none}
+.dr-rlhow::before{content:"";position:absolute;inset:-6px}   /* 44px tap area without growing the line */
 .dr-rlhow:hover{background:var(--paper)}
 .dr-dsum{display:grid;gap:2px;min-width:0;flex:1}
 .dr-dmeta{font-size:.82rem;color:var(--ink-3);font-weight:700;font-variant-numeric:tabular-nums}
@@ -4527,7 +4531,7 @@ const stRoleName = r => (ST_VIEWS.find(x => x[0] === r) || ST_VIEWS[0])[1];
 // the top of each tab: one everyday question, then one short line with the answer so far (the ⓘ opens the explainers)
 const ST_ASK = {
   all:"How is each type usually played?",
-  main:"Which type wins most as a deck's main type?",
+  main:"Which type wins most as a deck's Main type?",
   support:"Which type makes the best partner?",
   tech:"Which type is the best splash of a card or two?",
   focus:"Do decks with fewer extra types win more?" };
@@ -4539,12 +4543,12 @@ function stTypeLine(M, role){
   const ok = M.filter(x => x.decks >= WIN_MIN); if(!ok.length) return { s:"Too few decks to tell yet." };
   const top = ok[0], next = ok[1], pods = x => x.golds + x.silvers + x.bronzes, few = x => x.decks < TR_FEW ? ` (only ${plural(x.decks, "deck")} so far)` : "";
   const rec = x => `${x.golds ? plural(x.golds, "win") : "no wins"}${pods(x) > x.golds ? ` and ${plural(pods(x), "podium")}` : ""} from ${plural(x.decks, "deck")}`;
-  const noun = { main:"as a main type", support:"as a partner", tech:"as a splash" }[role];
+  const noun = { main:"as a Main type", support:"as a partner", tech:"as a splash" }[role];
   let s;
   const bestMain = role === "support" ? stTypeModel("main").find(x => x.decks >= WIN_MIN) : null;
   const winners = ok.filter(x => x.w > 50);
   if(next && top.w - next.w <= 1) s = `${top.label} (${top.w}) and ${next.label} (${next.w}) are neck and neck at the top${top.golds && top.golds === next.golds ? `, ${plural(top.golds, "win")} each` : top.golds || next.golds ? `, with ${top.golds} and ${next.golds} wins` : ""}.`;
-  else if(bestMain && top.w > bestMain.w) s = `Surprise: ${top.label} ${noun} scores ${top.w}, more than any main type${few(top)}.`;
+  else if(bestMain && top.w > bestMain.w) s = `Surprise: ${top.label} ${noun} scores ${top.w}, more than any Main type${few(top)}.`;
   else if(role === "tech" && winners.length === 1 && ok.length > 2) s = `${top.label} is the only splash that pays: ${top.w} from ${plural(top.decks, "deck")}${few(top) ? few(top) : ""}.`;
   else s = `${top.label} ${{ main:"leads the pack", support:"is the best partner", tech:"is the best splash" }[role]}: ${rec(top)}${few(top)}.`;
   const dry = ok.filter(x => x !== top && !x.golds && x.decks >= 8).sort((a, b) => b.decks - a.decks)[0];
@@ -4585,7 +4589,7 @@ function stTypeSpark(x){
 const ST_CAM = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 function stBestFinishes(x, n = 4){
   const best = [...x.rows].sort((a, b) => a.place - b.place || b.n - a.n).slice(0, n);
-  const cam = s => s.photoFile ? `<button type="button" class="st-fcam" data-dr-photo="${escHtml(s.photoFile)}" data-dr-title="${escHtml(`${s.player} · ${s.deck || "deck"} · ${fmtDate(s.date)}`)}" aria-label="View the deck photo" data-tip="View the deck photo">${ST_CAM}</button>` : "";
+  const cam = s => s.photoFile ? `<button type="button" class="st-fcam" data-dr-photo="${escHtml(s.photoFile)}" data-dr-title="${escHtml(`${s.player} · ${s.deck || "deck"} · ${fmtDate(s.date)}`)}" aria-label="${escHtml(`View the deck photo: ${s.player}, ${fmtDate(s.date)}`)}" data-tip="View the deck photo">${ST_CAM}</button>` : "";
   return `<h4 class="st-tyh">Its best finishes</h4><ul class="st-fdecks">${best.map(s => `<li><span class="st-fpl">${s.place <= 3 ? drMedal(s.place, 20) : ordinal(s.place)}</span><span class="st-fwho"><a href="#draft/${s.date}/${s.slug}">${escHtml(s.player)}${s.deck ? ` · “${escHtml(s.deck)}”` : ""}</a> <span class="muted">${escHtml(fmtDate(s.date))}, ${ordinal(s.place)} of ${EVENTS[s.n - 1].players}</span></span>${cam(s)}</li>`).join("")}</ul>`;
 }
 function stTypeDetail(x){
@@ -4697,7 +4701,7 @@ function stTypesHow(){
   <p><b>What changed:</b> a deck's Main type used to come from its name and Basic Energy, and now comes from the Pokémon it actually plays. ${escHtml(stTypeMoved(stTypeModel("main")))}</p>
   <p>Every deck gets a score from where it finished: 1st place scores 100, last place scores 0, and the places in between are spread evenly (5th of 9 scores 50). A type's (or group's) score is the average of its decks with three middling (50) decks added in, so small samples sit close to 50.</p>
   <p><b>Could it be luck?</b> With only a handful of decks, a score can end up well above or below 50 just from good or bad draws. For each one we work out how far from 50 luck alone usually gets with that many decks (8 times in 10). Only a score past that is called Overpowered or Underpowered; inside it, a type ahead is Strong and one behind is Struggling. A tile from fewer than ${TR_FEW} decks is faded and marked n&lt;${TR_FEW}.</p>
-  <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
+  <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024; Fairy has gone too) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
 }
 function stTypesHtml(){
   const head = signHeading("Type Tier List", { plain:"How each type does" });
@@ -4715,8 +4719,8 @@ function stTypesHtml(){
      Tech    = any other type with a Pokémon in the deck
    A Pokémon counts once, for its type and stage in the cube list (cardOf): dual types count once, babies are Basics, and
    rule-box, Restored, Mega, Radiant, Prism and Shining cards use the type/stage enrich_from_cardtext.py set. Only decks with
-   a deck list count. This is the organiser's "points rule" (the recommended rule set of the type-roles analysis); Overpowered
-   types uses it for its Main / Support / Tech / Focused switch and the Tech tab's top tech cards (stTechCards). It is not
+   a deck list count. This is the organiser's "points rule" (the recommended rule set of the type-roles analysis); the Type
+   Tier List uses it for its Main / Support / Tech / Focused switch and the Tech tab's top tech cards (stTechCards). It is not
    the deck's own types (s.types, from the deck name and Basic Energy), which the rest of the site keeps using.
    Win scores are the site's usual ones (shrink + winScore); TR_FEW marks small samples (faded, striped, "n<5"). */
 const TR_PTS = { basic:1, stage1:2, stage2:3, break:2, levelx:2 };
@@ -4755,7 +4759,7 @@ function stTechCards(){
   const list = trModel().tech.filter(x => { const c = cardOf(x.id); return !c.custom && !c.unknown; }).slice(0, 12);
   if(!list.length) return "";
   const top = list[0], best = list.filter(x => x.n >= TR_FEW).sort((a, b) => b.w - a.w || b.n - a.n)[0], nm = x => stCardName(cardOf(x.id));
-  const take = `<p class="st-take"><b>${escHtml(nm(top))} is the go-to tech card</b> (Tech in ${plural(top.n, "deck")}).${best && best.id !== top.id ? ` Of those in ${TR_FEW}+ decks, decks with ${escHtml(nm(best))} did best (${best.w}).` : ""}</p>`;
+  const take = `<p class="st-take"><b>${escHtml(nm(top))} is the go-to tech card</b> (${plural(top.n, "tech play")}).${best && best.id !== top.id ? ` Of those in ${TR_FEW}+ decks, decks with ${escHtml(nm(best))} did best (${best.w}).` : ""}</p>`;
   const tiles = list.map((x, i) => { const few = x.n < TR_FEW;
     return `<a class="st-op st-techc${few ? " st-techfew" : ""}" href="#card/${encodeURIComponent(x.id)}"><span class="st-oprk">#${i + 1}</span>${cardImg(x.id, { size:"fluid", alt:nm(x) })}<b>${escHtml(nm(x))}</b>
       <span class="st-opn"><span class="st-oppw">${plural(x.n, "tech play")}</span><br>win score ${x.w}${few ? ` <span class="tr-n">n&lt;${TR_FEW}</span>` : ""}</span></a>`; }).join("");
@@ -6005,7 +6009,7 @@ function drRoleLine(s){
   const line = x => `${x.b}-${x.s1}-${x.s2}${x.x ? ` +${x.x}` : ""}`;
   const why = (t, L) => `${TYPE_LABEL[t]} (${L}): ${plural(p[t].b, "Basic")}, ${p[t].s1} Stage 1, ${p[t].s2} Stage 2${p[t].x ? `, ${p[t].x} BREAK/LV.X` : ""} · ${plural(p[t].pts, "point")}`;
   return `<p class="dr-rl">${groups.map(([r, L, ts]) => `<span class="dr-rlg"><b class="tr-role r-${r}">${L}</b>${ts.map(t =>
-    `<span class="dr-rlt${r === "tech" ? " is-tech" : ""}" tabindex="0" data-tip="${escHtml(why(t, L))}" aria-label="${escHtml(why(t, L))}">${typeIcon(t, { size:16, label:false })}${r === "tech" ? "" : `<span>${TYPE_LABEL[t]}</span><small>${line(p[t])} · ${p[t].pts} pts</small>`}</span>`).join("")}</span>`).join("")}<a class="dr-rlhow" href="#stats/cards" aria-label="How are Main, Support and Tech worked out?" data-tip="How are Main, Support and Tech worked out?">ⓘ</a></p>`;
+    `<span class="dr-rlt${r === "tech" ? " is-tech" : ""}" tabindex="0" role="img" data-tip="${escHtml(why(t, L))}" aria-label="${escHtml(why(t, L))}">${typeIcon(t, { size:16, label:false })}${r === "tech" ? "" : `<span>${TYPE_LABEL[t]}</span><small>${line(p[t])} · ${p[t].pts} pts</small>`}</span>`).join("")}</span>`).join("")}<a class="dr-rlhow" href="#stats/cards" aria-label="How are Main, Support and Tech worked out?" data-tip="How are Main, Support and Tech worked out?">ⓘ</a></p>`;
 }
 document.addEventListener("click", e => { if(e.target.closest?.("a.dr-rlhow")) ST.openHow = true; });
 function drDeckBlock(e, s, open){

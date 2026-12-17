@@ -428,7 +428,7 @@ try {
       const cam = document.querySelector("#stTyD-f0 .st-fcam"); if(!cam) return { cam: false };
       const r = cam.getBoundingClientRect(), row = cam.closest("li").getBoundingClientRect(); cam.click(); await new Promise(r => setTimeout(r, 600));
       return { cam: true, label: cam.getAttribute("aria-label"), hit: Math.round(r.width + 12), rowH: Math.round(row.height), open: !document.getElementById("sheetBack").hidden, zoom: !!document.querySelector("#sheet #drZoom img") && !!document.querySelector("#sheet .dr-zoom-tools"), still: tile.getAttribute("aria-expanded") === "true", hash: location.hash }; })()`);
-    if (!p.cam || p.label !== "View the deck photo" || p.hit < 44 || p.rowH > 40) fails.push(`${tag}: best finishes should have a camera button (aria-label, 44px tap area, no taller row) (${JSON.stringify(p)})`);
+    if (!p.cam || !/^View the deck photo: \S/.test(p.label || "") || p.hit < 44 || p.rowH > 40) fails.push(`${tag}: best finishes should have a camera button (aria-label, 44px tap area, no taller row) (${JSON.stringify(p)})`);
     if (p.cam && (!p.open || !p.zoom || !p.still || !/^#stats/.test(p.hash))) fails.push(`${tag}: the camera should open the deck photo popup in place (${JSON.stringify(p)})`);
     if (p.open) { await b.eval(`document.querySelector("#sheet [data-close]").click()`); await new Promise((ok) => setTimeout(ok, 400)); }
     await b.eval(`localStorage.removeItem("fc-st-role")`);
