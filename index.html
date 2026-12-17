@@ -2075,7 +2075,7 @@ details.rl-rule > .rl-body{padding:0 14px 14px 68px}
 .ld-mine b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.8rem}
 .ld-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* pause (solo): a button by the clock; while paused the pack is hidden under a "Paused – tap to resume" cover */
-.ld-pause{min-width:var(--tap);min-height:var(--tap);padding:0 12px}
+.btn.ld-pause{min-width:var(--tap);min-height:var(--tap);padding:0 12px}
 .ld-picon{position:relative;display:inline-block;width:12px;height:14px;flex:none}
 .ld-picon::before,.ld-picon::after{content:"";position:absolute;top:0;bottom:0;width:4px;border-radius:1px;background:currentColor}
 .ld-picon::before{left:1px}
@@ -2135,7 +2135,7 @@ details.rl-rule > .rl-body{padding:0 14px 14px 68px}
 .ld-cap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0;width:100%}
 .ld-cap .pk-capbtn{display:block;min-height:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ld-cap .ld-qpick{margin-top:auto}
-.ld-qpick{min-height:34px;padding:0 14px;width:100%;max-width:120px}
+.btn.ld-qpick{min-height:var(--tap);padding:0 14px;width:100%;max-width:120px}
 .ld-qpick:hover,.ld-qpick:focus-visible{background:var(--route);border-color:var(--route);color:var(--route-ink)}
 .pk-table.ld-in .pk-slot{animation:ldIn .42s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i) * 22ms)}
 .pk-table.ld-in.d-right .pk-slot{animation-name:ldInR}
@@ -2263,7 +2263,7 @@ body[data-screen="live"]:has(#screen-live .ld) :is(.j-scape,.j-grass,.j-walker,#
   .ld-timer{font-size:1.1rem}
   .ld-dsum{display:none}
   #ldBar .ld-mine{display:none}   /* phones: My picks is in the dock at the bottom */
-  .ld-pause{padding:0 10px}
+  .btn.ld-pause{padding:0 10px}
   .ld-dock .btn{flex:1 1 0;padding:0 10px}
   .ld-dock .ld-mine-dock:only-child{flex:0 1 auto;margin-left:auto}
   .ld-psort .ld-segs{flex:1 1 auto}
