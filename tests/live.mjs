@@ -348,11 +348,11 @@ try {
   ok(r === deckBefore, "the share link reopens the same picks and deck");
   ok(await b.eval(`FC.ld.draft.shared && localStorage.getItem("fc-live-draft") === null && document.querySelector(".ld-ctr b").textContent === "69"`), "a shared deck opens without saving over your own draft");
 
-  // the draft page: Basic Energy lines, the image view and the free pile use the scans too
+  // the draft page: Basic Energy lines and free pile chips show the type icon and link to the scan; the image view shows the scans
   await load("#draft/2024-12-08", 3000);
-  r = await b.eval(`({ lines: [...document.querySelectorAll(".dr-deck .dr-grp li .ethumb img")].length, tiles: [...document.querySelectorAll(".dr-deck .dr-cards a[href^='#card/basic-energy-'] img")].length,
-    chips: [...document.querySelectorAll(".dr-free .chip .ethumb img")].length, remote: [...document.querySelectorAll("img")].filter(i => /basic-energy|energy\.jpg/i.test(i.getAttribute("src") || "") && /pkmncards/.test(i.getAttribute("src") || "")).length })`);
-  ok(r.lines > 0 && r.tiles > 0 && r.chips > 0 && r.remote === 0, `the draft page shows basic Energy scans in deck lists, tiles and the free pile, all local: ${JSON.stringify(r)}`);
+  r = await b.eval(`({ lines: [...document.querySelectorAll(".dr-deck .dr-grp li")].filter(li => li.querySelector("svg.ti") && li.querySelector("a.cl[data-card^='basic-energy-']") && !li.querySelector(".ethumb")).length, tiles: [...document.querySelectorAll(".dr-deck .dr-cards a[href^='#card/basic-energy-'] img")].length,
+    chips: [...document.querySelectorAll(".dr-free .chip")].filter(c => c.querySelector("svg.ti") && c.querySelector("a.cl[data-card^='basic-energy-']")).length, remote: [...document.querySelectorAll("img")].filter(i => /basic-energy|energy\.jpg/i.test(i.getAttribute("src") || "") && /pkmncards/.test(i.getAttribute("src") || "")).length })`);
+  ok(r.lines > 0 && r.tiles > 0 && r.chips > 0 && r.remote === 0, `the draft page links basic Energy to its scan in deck lists and the free pile (with the type icon) and shows the scans in tiles, all local: ${JSON.stringify(r)}`);
 
   // 8. abandon (with a confirm), and the real data is untouched
   await startDraft("gone1");

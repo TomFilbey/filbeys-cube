@@ -6,6 +6,10 @@
 <title>Filbey's Cube · ratings, decks and stats</title>
 <meta name="description" content="Ratings, decks and stats for Filbey's Cube, a Pokémon TCG cube drafted by friends since 2022.">
 <meta name="theme-color" content="#fffaf0">
+<script>/* day / night before the first paint, so a night visitor never sees a flash of the parchment day page while the data
+   loads. Same rule as applyTheme() in the main script (which runs again once the data is in): fc-theme, else the system. */
+try{ let t = JSON.parse(localStorage.getItem("fc-theme")); if(t !== "day" && t !== "night") t = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+  document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === "night" ? "#15303e" : "#fffaf0"; }catch{}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -66,7 +70,7 @@
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 html{scroll-padding-top:calc(var(--chrome-top) + 16px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:100vh;min-height:100dvh;overflow-x:hidden;
   display:flex;flex-direction:column}
@@ -167,6 +171,11 @@ body:not([data-screen="stats"]) .hero{display:none}
 .btn.small{min-height:var(--tap-sm);padding:0 14px;font-size:max(13px,.85rem);border-radius:10px}
 main{max-width:1140px;margin:0 auto;padding:18px max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
 .screen[hidden]{display:none}
+/* boot placeholder: two blank panels in the page's own colours while the data loads, gone once a screen draws */
+.boot{display:grid;gap:20px}
+.boot i{display:block;height:140px;border-radius:var(--radius);border:2px solid var(--line);background:var(--paper);opacity:.6}
+.boot i + i{height:320px}
+main:has(> .screen:not([hidden])) > .boot,#dataNotice:not(:empty) ~ .boot{display:none}
 .panel{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:0 0 20px}
 .panel > h2:first-child{display:flex;align-items:center;gap:8px}
 .grid{display:grid;gap:12px}
@@ -660,7 +669,7 @@ a.st-f:hover{border-color:var(--ink)}
 a.st-f.pod:hover .dr-medal{transform:translateY(-1px)}
 @media (max-width:900px){ .st-board{--st-cols:30px minmax(120px,170px) 30px minmax(90px,1fr) 136px 52px 60px} .st-rrow .st-rbdg .rank{font-size:0;gap:0} .st-rhd .st-rbdg{font-size:0} }
 @media (max-width:640px){
-  .st-board{--st-cols:24px minmax(0,1fr) 50px 58px;--st-areas:"pos who rt d" "pos tr form form"}
+  .st-board{--st-cols:24px minmax(0,1fr) 48px 54px;--st-areas:"pos who rt d" "pos tr form form"}
   .st-rrow{gap:0 8px;padding:6px 0 4px;min-height:0}
   .st-rrow .st-rbdg{display:none}
   .st-rrow .st-rwho{display:flex;align-items:center;gap:4px}
@@ -1059,6 +1068,10 @@ table.dr-st .dr-dbar i.up{left:50%;max-width:50%;background:var(--good)} table.d
 .dr-seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .dr-decks[data-view="tiles"] .dr-list-view,.dr-decks[data-view="list"] .dr-tile-view{display:none}
 details.dr-deck{border:2px solid var(--line);border-radius:12px;margin:0 0 8px;background:var(--paper);scroll-margin-top:80px}
+details.dr-deck.dr-hl{animation:dr-hl 2.4s ease-out}
+@keyframes dr-hl{0%,45%{border-color:var(--route);box-shadow:0 0 0 4px color-mix(in srgb,var(--route) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){details.dr-deck.dr-hl{animation:none;border-color:var(--route)}}
+.dr-share{margin-top:8px}
 details.dr-deck > summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:52px;padding:8px 12px;cursor:pointer;list-style:none}
 details.dr-deck > summary::-webkit-details-marker{display:none}
 details.dr-deck > summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .2s}
@@ -1090,6 +1103,11 @@ li.dr-cm a.cl{border-bottom-style:dashed}
 .dr-zoom-tools{display:flex;gap:6px;align-items:center;margin:0 0 8px}
 .dr-zoom{height:min(70vh,640px);overflow:hidden;display:flex;background:var(--bg-2);border-radius:10px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .dr-zoom img{margin:auto;display:block;flex:none;max-width:none;pointer-events:none}
+/* the photo sheet never scrolls: title, zoom buttons and hint stay put and the photo box takes the room left. On phones
+   70vh is the screen without the browser bar, so a fixed-height box made the sheet scroll and the buttons slid away. */
+.sheet:has(> .dr-zoom){display:flex;flex-direction:column;overflow:hidden}
+.sheet:has(> .dr-zoom) > *{flex:none}
+.sheet:has(> .dr-zoom) > .dr-zoom{flex:0 1 640px;height:auto;min-height:160px}
 
 /* #player/<slug>: the trainer passport */
 .dr-pass{padding:0;overflow:hidden}
@@ -2236,6 +2254,7 @@ body[data-screen="live"]:has(#screen-live .ld) :is(.j-scape,.j-grass,.j-walker,#
 </section>
 <main id="main" tabindex="-1">
   <div id="dataNotice"></div>
+  <div class="boot" aria-hidden="true"><i></i><i></i></div>
   <!-- ======================= STATS (owner: stats) ======================= -->
   <section class="screen" id="screen-stats" data-screen="stats" hidden></section>
   <!-- ======================= /STATS ======================= -->
@@ -3908,7 +3927,7 @@ if(stArt){
   stArt.addEventListener("contextmenu", e => { if(townOf(e) && (lpT || lpFired)) e.preventDefault(); });
 }
 stHeroMap(true);
-stPhoneMq.addEventListener?.("change", () => stHeroMap());
+stPhoneMq.addEventListener?.("change", () => { stHeroMap(); stRoad(); });
 
 /* ---------- "This is me" in the top bar (#meBtn, #meMenu; FOUNDATION markup, wired here for every screen) ---------- */
 const stIni = name => { const w = String(name || "").replace(/\./g, "").trim().split(/\s+/).filter(Boolean); return ((w[0]?.[0] || "") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); };
@@ -3991,7 +4010,7 @@ function stRoadHtml(){
   return stSec("st-road", "forest", signHeading("Victory Road", { plain:"Standings" }),
     `<div class="panel">${replayControls("Replay", { what:"standings" })}
     ${chartBlock("stRoadBlock", `<div class="st-board" id="stRoadWrap"><ol class="st-road" id="stRoad"></ol></div><div class="st-roadfoot" id="stRoadFoot"></div>
-      <p class="st-legend"><b>Change</b>: rating change at the draft shown (– = didn't play it). <b>Last 5</b>: finishing place at their last five drafts, newest on the right: <span class="st-f pod">${drMedal(1, 20, false)}</span> won, <span class="st-f pod">${drMedal(2, 20, false)}</span> 2nd, <span class="st-f pod">${drMedal(3, 20, false)}</span> 3rd, <span class="st-f">5</span> any other place. The shaded bands behind the trails are the ranks.</p>`,
+      <p class="st-legend"><b>Change</b>: rating change at the draft shown (– = didn't play it). <b>Last ${stFormMax()}</b>: finishing place at their last ${stFormMax() === 3 ? "three" : "five"} drafts, newest on the right: <span class="st-f pod">${drMedal(1, 20, false)}</span> won, <span class="st-f pod">${drMedal(2, 20, false)}</span> 2nd, <span class="st-f pod">${drMedal(3, 20, false)}</span> 3rd, <span class="st-f">5</span> any other place. The shaded bands behind the trails are the ranks.</p>`,
       `<div id="stRoadTable"></div>`)}${stHowHtml()}</div>`);
 }
 // rank bands for the moment shown: Youngster · Ace Trainer 11 · Gym Leader 14 · Elite Four (from the 5th ranked rating)
@@ -4013,21 +4032,23 @@ function stRoadHead(k){
   const scale = zs.map(x => { const mid = (x.a + x.b) / 2;
     return `${x.a > 0.5 ? `<i style="left:${x.a.toFixed(1)}%"></i>` : ""}<span data-a="${x.a.toFixed(1)}" data-b="${x.b.toFixed(1)}" data-full="${escHtml(x.n)}" style="left:${Math.min(96, Math.max(4, mid)).toFixed(1)}%" title="${escHtml(x.n)} from ${fmtRating(x.va)}">${escHtml(x.n)}</span>`; }).join("");
   return `<li class="st-rrow st-rhd" aria-hidden="true"><span class="st-rpos">#</span><span class="st-rwho">Trainer</span><span class="st-rbdg">Rank</span>
-    <div class="st-rtrail st-scale">${scale}</div><span class="st-rform">Last 5</span><span class="st-rrt">Rating</span><span class="st-rd">Change</span></li>`;
+    <div class="st-rtrail st-scale">${scale}</div><span class="st-rform">Last ${stFormMax()}</span><span class="st-rrt">Rating</span><span class="st-rd">Change</span></li>`;
 }
 // band labels in the header: the full name if it fits its band, else a short one, else none (the Champion keeps its star)
 function stFitScale(ol){
   const sc = $(".st-scale", ol); if(!sc || !sc.clientWidth) return; const W = sc.clientWidth;
-  $$("span[data-full]", sc).forEach(sp => { const room = (+sp.dataset.b - +sp.dataset.a) / 100 * W + 8, full = sp.dataset.full;
+  $$("span[data-full]", sc).forEach(sp => { const room = (+sp.dataset.b - +sp.dataset.a) / 100 * W + (stPhoneMq.matches ? 0 : 8), full = sp.dataset.full;
     sp.hidden = false; sp.textContent = full;
     if(sp.offsetWidth > room){ sp.textContent = ST_ZSHORT[full]; if(sp.offsetWidth > room && full !== "Champion") sp.hidden = true; } });
 }
 // last-5 form, the ONE component for Victory Road's "Last 5" and the passport "Form" (popup and page): the finishing place
 // at the trainer's last five drafts up to draft k, oldest on the left, newest on the right. A podium place is its podium
 // medal, any other place a numbered tile. link: each chip opens that draft's deck (the passport).
-const stFormLen = (sl, k) => Math.min(5, (stModel().hist.get(sl) || []).filter(x => x.n <= k).length);
+// Phones show the last 3 (five medals crowd a 360–412 px row); the passport follows, so the two always match.
+const stFormMax = () => stPhoneMq.matches ? 3 : 5;
+const stFormLen = (sl, k) => Math.min(stFormMax(), (stModel().hist.get(sl) || []).filter(x => x.n <= k).length);
 function stForm(sl, k, { link = false } = {}){
-  const h = (stModel().hist.get(sl) || []).filter(x => x.n <= k).slice(-5);
+  const h = (stModel().hist.get(sl) || []).filter(x => x.n <= k).slice(-stFormMax());
   if(!h.length) return "";
   const lbl = h.map(x => ordinal(x.place)).join(", ");
   const chip = x => { const d = EVENTS[x.n - 1].date, tip = escHtml(`Draft ${x.n} · ${fmtDate(d)}: ${ordinal(x.place)} of ${x.players}`);
@@ -4990,6 +5011,7 @@ function drOpenPhoto(src, title){
     box.scrollTop += (r2.top + py * r2.height) - (b.top + cy);
   };
   img.complete ? fit() : img.addEventListener("load", fit, { once:true });
+  new ResizeObserver(() => { if(scale === 1) fit(); }).observe(box);   // the box follows the screen (browser bar, rotation)
   $$("[data-z]", $("#sheet")).forEach(btn => btn.addEventListener("click", () => {
     const z = btn.dataset.z; if(z === "fit"){ scale = 1; fit(); } else zoomTo(scale * (z === "in" ? 1.5 : 1/1.5));
   }));
@@ -5185,6 +5207,19 @@ function drDeckList(s){
   return { html:`<div class="dr-cols">${cols.join("")}</div>`, total: sum(s.cards.map(drCount)) + beNum,
     counts:[[cnt(pokeAll), "Pokémon"], [cnt(trAll), "Trainers"], [cnt(special) + beNum, "Energy"]].filter(x => x[0]) };
 }
+// a link straight to one deck: #draft/<date>/<player slug> (the slug is made from the "Tom F." name the site shows).
+// Phones get the share sheet; elsewhere (or if sharing isn't there) the link is copied, and the button says so.
+const drCanShare = () => typeof navigator.share === "function" && matchMedia("(pointer:coarse)").matches;
+async function drShare(btn){
+  const url = location.href.split("#")[0] + "#draft/" + btn.dataset.drShare, was = btn.textContent;
+  if(drCanShare()){ try { await navigator.share({ title:btn.dataset.drTitle, url }); return; } catch(err){ if(err?.name === "AbortError") return; } }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; }
+  catch { const ta = document.createElement("textarea"); ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch {} ta.remove(); }
+  btn.textContent = ok ? "✓ Link copied" : "Couldn't copy the link"; setTimeout(() => { if(btn.isConnected) btn.textContent = was; }, 1800);
+}
+// a deck someone linked to (or a "see the deck" tap) lights up for a moment so the eye finds it
+function drFlash(d){ d.classList.remove("dr-hl"); void d.offsetWidth; d.classList.add("dr-hl"); setTimeout(() => d.classList.remove("dr-hl"), 2600); }
 function drDeckBlock(e, s, open){
   const hasList = s.listed && s.cards.length;
   const list = hasList ? drDeckList(s) : null;
@@ -5198,7 +5233,8 @@ function drDeckBlock(e, s, open){
   return `<details class="dr-deck" id="dr-deck-${s.slug}"${open ? " open" : ""}>
     <summary>${drPlace(s.place)}<span class="dr-dsum"><span><b>${escHtml(s.player)}</b> ${drDeckName(s)} ${drIcons(s.types)} ${s.trophy ? drTrophy(s.trophy) : ""}</span>
       <span class="dr-dmeta">${escHtml(recordText(s))}${list ? ` · ${list.counts.map(([n, l]) => `${n} ${l}`).join(" · ")}` : s.listed ? "" : " · photo only"}</span></span></summary>
-    <div class="dr-deck-body"><div>${photo}<p class="small" style="margin:6px 0 0">${playerLink(s.player, s.slug)} · ${ordinal(s.place)} · ${escHtml(recordText(s))}</p></div>
+    <div class="dr-deck-body"><div>${photo}<p class="small" style="margin:6px 0 0">${playerLink(s.player, s.slug)} · ${ordinal(s.place)} · ${escHtml(recordText(s))}</p>
+      <button type="button" class="btn ghost small dr-share" data-dr-share="${e.date}/${s.slug}" data-dr-title="${escHtml(title)}">${drCanShare() ? "Share this deck" : "Copy link to this deck"}</button></div>
       <div>${hasList ? `${tiles}<div class="dr-list-view">${list.html}</div><p class="dr-note">${notes.join(" · ")}</p>` : `<div class="dr-nolist">Deck list not written up yet. The photo shows the whole deck.</div>`}</div></div>
   </details>`;
 }
@@ -5255,6 +5291,9 @@ function drTownNav(e){
     const a = $(`#screen-draft [data-dr-swipe="${dx < 0 ? "n" : "p"}"]`); if(a) location.hash = a.getAttribute("href");
   }, { passive:true });
 }
+// List or Cards for the town page's decks: the one picked on this browser (fc-deck-view), else the list on phones
+// (card scans fill a narrow screen fast) and the cards on wider screens
+const drDeckView = () => { const v = store.get("deck-view"); return v === "list" || v === "tiles" ? v : matchMedia("(max-width:640px)").matches ? "list" : "tiles"; };
 SCREENS.draft = arg => {
   const [date, focus] = String(arg || "").split("/");
   const el = $("#screen-draft"), e = EVENT_BY_DATE.get(date);
@@ -5273,7 +5312,7 @@ SCREENS.draft = arg => {
   }).join("");
   const changes = DATA.cube.changes.filter(c => c.afterEvent === e.n);
   const nameList = names => names.map(nm => { const id = cardIdByName(nm); return `<li>${id ? cardLink(id) : escHtml(nm)}</li>`; }).join("");
-  const shot = e.standingsPhotoFile, view = store.get("deck-view") === "list" ? "list" : "tiles";
+  const shot = e.standingsPhotoFile, view = drDeckView();
   const pn = `<nav class="dr-pn" aria-label="Other drafts">${prev ? `<a href="#draft/${prev.date}"><small>‹ Town ${prev.n}</small>${fmtDate(prev.date)}</a>` : `<span></span>`}${next ? `<a class="nx" href="#draft/${next.date}"><small>Town ${next.n} ›</small>${fmtDate(next.date)}</a>` : `<span></span>`}</nav>`;
   el.innerHTML = `
     <div class="dr-crumbs"><a href="#drafts">← All drafts</a>${drTownNav(e)}</div>
@@ -5310,8 +5349,9 @@ SCREENS.draft = arg => {
     const v = b.dataset.drView; store.set("deck-view", v); $("#drDecks").dataset.view = v;
     $$("[data-dr-view]", el).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.drView === v)));
   }));
-  $$("[data-dr-deck]", el).forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const d = $(`#dr-deck-${a.dataset.drDeck}`); if(d){ d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" }); } }));
-  if(focus){ const d = $(`#dr-deck-${focus}`); if(d) setTimeout(() => d.scrollIntoView({ block:"start" }), 30); }
+  $$("[data-dr-deck]", el).forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const d = $(`#dr-deck-${a.dataset.drDeck}`); if(d){ d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block:"start" }); drFlash(d); } }));
+  $$("[data-dr-share]", el).forEach(b => b.addEventListener("click", () => drShare(b)));
+  if(focus){ const d = document.getElementById(`dr-deck-${focus}`); if(d) setTimeout(() => { d.scrollIntoView({ block:"start" }); drFlash(d); }, 30); }
 };
 
 /* ---------- #player/<slug>: the trainer passport ---------- */

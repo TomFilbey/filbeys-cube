@@ -142,9 +142,40 @@ try {
     if (!(nBreak > 0) || !(nLvx > 0) || want !== nLvx) fails.push(`cube @${w}: BREAK and LV.X (with retired) should each find cards (BREAK ${nBreak}, LV.X ${nLvx}, tiles ${want})`);
     await b.eval(`localStorage.removeItem("fc-cube-filters")`);
   }
+  // Town page decks: List by default on phones and Cards on desktop, until a pick (remembered in fc-deck-view);
+  // #draft/<date>/<slug> opens that deck, scrolls to it and lights it up, and its button copies that same link;
+  // the deck photo popup never scrolls, so its zoom buttons stay in view
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats", 1500);
+    await b.eval(`localStorage.removeItem("fc-deck-view")`);
+    await b.eval(`location.hash = "#draft/2024-12-08/eric-g"`);
+    await new Promise((ok) => setTimeout(ok, 700));
+    const d = await b.eval(`(() => { const d = document.getElementById("dr-deck-eric-g"), r = d.getBoundingClientRect();
+      return { view: document.getElementById("drDecks").dataset.view, open: d.open, hl: d.classList.contains("dr-hl"), inView: r.top >= 0 && r.top < innerHeight / 2, others: document.querySelectorAll("details.dr-deck[open]").length }; })()`);
+    const want = w <= 640 ? "list" : "tiles";
+    if (d.view !== want) fails.push(`draft @${w}: decks should default to ${want} (got ${d.view})`);
+    if (!d.open || !d.hl || !d.inView || d.others !== 1) fails.push(`draft @${w}: #draft/<date>/<slug> should open, show and highlight just that deck (${JSON.stringify(d)})`);
+    await b.eval(`window.__fcCopied = null; navigator.clipboard.writeText = t => { window.__fcCopied = t; return Promise.resolve(); }; delete navigator.share; document.querySelector("#dr-deck-eric-g [data-dr-share]").click()`);
+    await new Promise((ok) => setTimeout(ok, 200));
+    const c = await b.eval(`({ url: window.__fcCopied, btn: document.querySelector("#dr-deck-eric-g [data-dr-share]").textContent })`);
+    if (!/#draft\/2024-12-08\/eric-g$/.test(c.url || "") || !/Link copied/.test(c.btn)) fails.push(`draft @${w}: the deck's link button should copy #draft/2024-12-08/eric-g and say so (${JSON.stringify(c)})`);
+    await b.eval(`document.querySelector('#drDecks [data-dr-view="${want === "list" ? "tiles" : "list"}"]').click(); location.hash = "#draft/2024-12-08"`);
+    await new Promise((ok) => setTimeout(ok, 600));
+    const kept = await b.eval(`document.getElementById("drDecks").dataset.view`);
+    if (kept === want) fails.push(`draft @${w}: a picked deck view should be remembered (still ${kept})`);
+    await b.eval(`localStorage.removeItem("fc-deck-view"); document.querySelector("#dr-deck-tom-f").open = true; document.querySelector("#dr-deck-tom-f [data-dr-photo]").click()`);
+    await new Promise((ok) => setTimeout(ok, 900));
+    const z = await b.eval(`(() => { const s = document.getElementById("sheet"), t = s.querySelector(".dr-zoom-tools").getBoundingClientRect();
+      return { scrolls: s.scrollHeight > s.clientHeight + 1, toolsTop: Math.round(t.top), toolsBottom: Math.round(t.bottom), vh: innerHeight }; })()`);
+    if (z.scrolls || z.toolsTop < 0 || z.toolsBottom > z.vh) fails.push(`draft @${w}: the photo popup's zoom buttons should be on screen without scrolling (${JSON.stringify(z)})`);
+    await b.eval(`document.querySelector("#sheet [data-close]").click()`);
+    await new Promise((ok) => setTimeout(ok, 400));
+  }
 } finally {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards and the Cube filter panel (one type selector, BREAK / LV.X under Rule box)`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), and the town page decks (default view, deck links, photo popup)`);
 process.exit(fails.length ? 1 : 0);

@@ -14,7 +14,7 @@
 //
 // Changed the list of files below? Bump VERSION so old copies are cleared.
 const PREFIX = "fc-";
-const VERSION = PREFIX + "v8";
+const VERSION = PREFIX + "v9";
 const IMG_CACHE = PREFIX + "img-v1";
 const IMG_MAX = 2600;   // ~1,030 cards × 2 sizes today, with room to grow
 const CORE = [
