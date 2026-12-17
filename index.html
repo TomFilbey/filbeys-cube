@@ -8032,7 +8032,10 @@ function ldBotChoice(S, s, why){
   if(L.hate && ids.length <= L.hateAt){ const n = S.base.st.players, q = ldPlan(S, ((s + S.dir) % n + n) % n, L); if(q.committed && q.main !== P.main) next = q.main; }
   // denying the human (seat 1, whose picks every seat can see, as at a real table): a strong card of its main type is worth
   // taking away from it at any pick
-  const you = L.deny && s !== 0 ? ldPlan(S, 0, L) : null, yours = you?.committed ? you.main : null;
+  // (seat 1's picks as they were before this pick step: in a live draft the computers may pick before you do, and a share
+  // link replays your pick first, so reading your newest card would make the two disagree)
+  const youS = S.done.has(0) ? { ...S, picked: [S.picked[0].slice(0, -1), ...S.picked.slice(1)] } : S;
+  const you = L.deny && s !== 0 ? ldPlan(youS, 0, L) : null, yours = you?.committed ? you.main : null;
   // denying your staples (Champion): when this pack reaches seat 1 next (full weight) or one seat later (40%), a staple you're
   // short of is worth taking: Pokémon search (under 2), hand refresh (under 3), a draw engine of your type (none yet), an OP
   // card (under 2). Bounded by `denyStaple`, so its own deck still comes first
