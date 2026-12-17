@@ -1090,6 +1090,11 @@ li.dr-cm a.cl{border-bottom-style:dashed}
 .dr-zoom-tools{display:flex;gap:6px;align-items:center;margin:0 0 8px}
 .dr-zoom{height:min(70vh,640px);overflow:hidden;display:flex;background:var(--bg-2);border-radius:10px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .dr-zoom img{margin:auto;display:block;flex:none;max-width:none;pointer-events:none}
+/* the photo sheet never scrolls: title, zoom buttons and hint stay put and the photo box takes the room left. On phones
+   70vh is the screen without the browser bar, so a fixed-height box made the sheet scroll and the buttons slid away. */
+.sheet:has(> .dr-zoom){display:flex;flex-direction:column;overflow:hidden}
+.sheet:has(> .dr-zoom) > *{flex:none}
+.sheet:has(> .dr-zoom) > .dr-zoom{flex:0 1 640px;height:auto;min-height:160px}
 
 /* #player/<slug>: the trainer passport */
 .dr-pass{padding:0;overflow:hidden}
@@ -4990,6 +4995,7 @@ function drOpenPhoto(src, title){
     box.scrollTop += (r2.top + py * r2.height) - (b.top + cy);
   };
   img.complete ? fit() : img.addEventListener("load", fit, { once:true });
+  new ResizeObserver(() => { if(scale === 1) fit(); }).observe(box);   // the box follows the screen (browser bar, rotation)
   $$("[data-z]", $("#sheet")).forEach(btn => btn.addEventListener("click", () => {
     const z = btn.dataset.z; if(z === "fit"){ scale = 1; fit(); } else zoomTo(scale * (z === "in" ? 1.5 : 1/1.5));
   }));
