@@ -338,7 +338,7 @@ try {
   }
   // Type Tier List (was Overpowered types): an All / Main / Support / Tech / Focused switch over one tier list. Main opens first; the type views use
   // the points rule (tile scores match FC.trModel) and leave retired types (Dragon, Fairy) out with a note; Tech adds the
-  // top tech cards as scan tiles; Focused tiers decks by how many types of Pokémon they play (Main, Support and Tech all count), with deck links in the details.
+  // top tech cards as scan tiles; Focused tiers decks by their extra types (Support + Tech beyond Main: 0–2, 3+), with deck links in the details.
   // The choice is saved in fc-st-role. Known decks classify by the points rule (Adam K. 18 Aug 2024: Water Main,
   // Lightning 2-2-1 = 9 points Support; Tom F.: Water and Colorless 4-3-1 = 13 points both Main, Lightning Tech).
   const VIEWS = ["all", "main", "support", "tech", "focus"];
@@ -382,11 +382,13 @@ try {
       }
       if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
       if (role === "focus") {
-        if (v.tiles.map((x) => x.t).sort().join() !== "f2,f3,f4,f5" || !/^(Focused decks win more|Mixing pays|The number of types barely matters|Too few)/.test(v.verdict)) fails.push(`${tag} focus: expected 1–2 / 3 / 4 / 5+ type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
-        const cnt = await b.eval(`(() => { const n = d => Object.keys(d.prof).length, D = FC.trModel().decks; return { f2: D.filter(d => n(d) <= 2).length, f3: D.filter(d => n(d) === 3).length, f4: D.filter(d => n(d) === 4).length, f5: D.filter(d => n(d) >= 5).length }; })()`);
+        if (v.tiles.map((x) => x.t).sort().join() !== "f0,f3" || !/^(Focused decks win more|Mixing pays|Extra types barely matter|Too few)/.test(v.verdict)) fails.push(`${tag} focus: expected 0–2 / 3+ extra-type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
+        const cnt = await b.eval(`(() => { const n = d => Object.values(d.prof).filter(p => p.role !== "main").length, D = FC.trModel().decks; return { f0: D.filter(d => n(d) <= 2).length, f3: D.filter(d => n(d) >= 3).length }; })()`);
         const badN = v.tiles.filter((x) => !new RegExp(`\\b${cnt[x.t]} decks?\\b`).test(x.label));
-        if (badN.length) fails.push(`${tag} focus: each group should count every type in the deck, Support included (${JSON.stringify(cnt)}, ${JSON.stringify(badN.map((x) => x.label))})`);
-        const d = await b.eval(`(() => { document.querySelector('#st-types [data-st-type="f2"]').click(); return [...document.querySelectorAll("#stTyD-f2 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
+        if (badN.length) fails.push(`${tag} focus: each group should count the Support and Tech types beyond Main (${JSON.stringify(cnt)}, ${JSON.stringify(badN.map((x) => x.label))})`);
+        const mono = await b.eval(`(() => { const d = FC.trModel().decks.find(d => d.s.slug === "thane-c" && d.s.date === "2024-08-18"); document.querySelector('#st-types [data-st-type="f0"]').click(); return { types: d ? Object.keys(d.prof) : null, inside: document.querySelector("#stTyD-f0")?.textContent.match(/In this group\\s*([^\\n]*?mono-type)/)?.[1] || "" }; })()`);
+        if (mono.types?.join() !== "psychic" || !/\d+ mono-type/.test(mono.inside)) fails.push(`${tag} focus: Thane C.'s 2024-08-18 deck should be mono-type (Psychic only) and the 0–2 group should say it holds mono-type decks (${JSON.stringify(mono)})`);
+        const d = await b.eval(`(() => { return [...document.querySelectorAll("#stTyD-f0 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
         if (!d.length || d.some((x) => !/^#draft\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\|[^|]+ [A-Z]\./.test(x))) fails.push(`${tag} focus: the details should list example decks as "First L." linking to #draft/<date>/<slug> (${JSON.stringify(d.slice(0, 2))})`);
       } else {
         const off = v.tiles.filter((x) => !x.label.includes(` as ${R}:`) || x.w !== v.roles[role][x.t][0] || x.few !== (v.roles[role][x.t][1] < 5));
@@ -422,8 +424,8 @@ try {
       const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.firstChild?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain") || /be luck/.test([sec.querySelector(".st-ask"), ...sec.querySelectorAll(".st-tll span")].map(e => e?.textContent || "").join(" ")), head: /Type Tier List/.test(sec.textContent) && !/Overpowered types/i.test(sec.querySelector("h2")?.textContent || ""), how: !!sec.querySelector(".st-askq [data-st-how]") }; })()`);
       if (!/\?$/.test(t.q || "") || !t.line || t.line.length > 160 || t.old || !t.how || !t.head) fails.push(`${tag} ${role}: the top should be one question with an ⓘ and one short line (${JSON.stringify(t)})`);
     }
-    const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f2"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
-      const cam = document.querySelector("#stTyD-f2 .st-fcam"); if(!cam) return { cam: false };
+    const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f0"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
+      const cam = document.querySelector("#stTyD-f0 .st-fcam"); if(!cam) return { cam: false };
       const r = cam.getBoundingClientRect(), row = cam.closest("li").getBoundingClientRect(); cam.click(); await new Promise(r => setTimeout(r, 600));
       return { cam: true, label: cam.getAttribute("aria-label"), hit: Math.round(r.width + 12), rowH: Math.round(row.height), open: !document.getElementById("sheetBack").hidden, zoom: !!document.querySelector("#sheet #drZoom img") && !!document.querySelector("#sheet .dr-zoom-tools"), still: tile.getAttribute("aria-expanded") === "true", hash: location.hash }; })()`);
     if (!p.cam || p.label !== "View the deck photo" || p.hit < 44 || p.rowH > 40) fails.push(`${tag}: best finishes should have a camera button (aria-label, 44px tap area, no taller row) (${JSON.stringify(p)})`);
