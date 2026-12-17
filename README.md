@@ -74,7 +74,7 @@ up the new list, change log, ban list and watch list. **Results move to the app*
 | `category` | `pokemon`, `supporter`, `item`, `stadium`, `tool`, `special-energy`, `ace-spec` |
 | `type` | Pokémon only: `grass`…`colorless` (the sheet's columns). `null` for rule-box cards |
 | `stage` | `basic`, `stage1`, `stage2` |
-| `rulebox` | `EX`, `BREAK`, `GX`, `V`, `ex` (the sheet's multi-prize columns) |
+| `rulebox` | `EX`, `BREAK`, `GX`, `V`, `ex` (the sheet's multi-prize columns). Only cards filed in those columns have it; the Cube tab's Rule box filter also reads the card text (`is`, stage, rarity) and the name, so Radiant, Prism Star and the rest are found wherever the card is filed |
 | `status` | `owned`, or `considering` (pink in the sheet: "considering changing with the next set"). Red ("proxied") is supported, but no card uses it today. |
 | `url` | The pkmncards link from the sheet (used for the link; an image link is also the scan's source, see `data/images.json`) |
 

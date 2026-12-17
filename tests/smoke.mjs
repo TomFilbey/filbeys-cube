@@ -224,6 +224,76 @@ try {
       if (ov.wide || ov.sticky !== "sticky" || st.top < st.under - 1 || st.top > st.under + 8) fails.push(`${tag}: with a search the page shouldn't scroll sideways, and the search bar should stick just under the top bar (${JSON.stringify({ ...ov, ...st })})`);
     }
   }
+  // Cube filters, part 2: Rule box & special chips come from the cards in scope (each card read from its sheet field, stage,
+  // printed tags, rarity and name), so Radiant and Prism Star stay with retired cards excluded and find Radiant Charizard and
+  // Diancie ◇; the Ability umbrella and Retreat cost chips filter and combine; retreat:0 / retreat<=1 / "free retreat"
+  // search; an old saved state without the new keys still loads; phone chips are 44px tall
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats", 1500);
+    await b.eval(`localStorage.setItem("fc-cube-filters", JSON.stringify({ q:"", type:["fire"], rb:[], flag:[], retired:false, sort:"name", view:"tiles" }))`);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#cube", 1800);
+    const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const count = () => b.eval(`+document.querySelector("#cbBar .cb-count b").textContent`);
+    const ids = () => b.eval(`[...document.querySelectorAll("#cbResults a[href^='#card/']")].map(a => decodeURIComponent(a.getAttribute("href").slice(6)))`);
+    const old = await b.eval(`({ n: +document.querySelector("#cbBar .cb-count b").textContent, chips: document.querySelectorAll("#cbBar [data-cbrm]").length })`);
+    if (!(old.n > 0) || old.chips !== 1) fails.push(`cube @${w}: an old saved state (no abil/rc keys) should still load and filter (${JSON.stringify(old)})`);
+    await b.eval(`document.querySelector("#cbBar [data-cbclear], #cbBar [data-cbrm]").click()`); await sleep(300);
+    await b.eval(`document.querySelector("#cbBar .cb-fbtn").click()`); await sleep(500);
+    const rbChips = () => b.eval(`[...document.querySelectorAll("#cbFp [data-cbf^='rb:']")].map(x => x.dataset.cbf.slice(3))`);
+    const rbOff = await rbChips();
+    await b.eval(`document.getElementById("cbRet").click()`); await sleep(400);
+    const rbOn = await rbChips();
+    await b.eval(`document.getElementById("cbRet").click()`); await sleep(400);
+    if (w === SIZES[0][0]) console.log(`cube Rule box & special options, retired excluded: ${rbOff.join(" / ")}\ncube Rule box & special options, retired included: ${rbOn.join(" / ")}`);
+    for (const r of ["Radiant", "Prism", "ex", "EX", "GX", "V", "BREAK", "Star", "Prime", "Shining", "Amazing"]) if (!rbOff.includes(r)) fails.push(`cube @${w}: Rule box "${r}" should be offered with retired cards excluded (got ${rbOff.join(" / ")})`);
+    if (!rbOn.includes("LV.X") || rbOff.includes("LV.X")) fails.push(`cube @${w}: LV.X (all retired) should be offered only with retired cards included`);
+    if (rbOff.some(r => !rbOn.includes(r))) fails.push(`cube @${w}: including retired cards should only add options (${rbOff.join("/")} vs ${rbOn.join("/")})`);
+    for (const [r, id] of [["Radiant", "radiant-charizard"], ["Prism", "diancie-prism-fli-74"]]) {
+      await b.eval(`document.querySelector('#cbFp [data-cbf="rb:${r}"]').click()`); await sleep(350);
+      const got = await ids();
+      if (!got.includes(id) || got.includes("radiant-eevee") || got.includes("xerneas-lot-144")) fails.push(`cube @${w}: Rule box ${r} with retired excluded should list ${id} (got ${got.length}: ${got.slice(0, 6).join(", ")})`);
+      await b.eval(`document.querySelector('#cbFp [data-cbf="rb:${r}"]').click()`); await sleep(300);
+    }
+    // the Ability umbrella, one of its kinds, and the combination with Retreat cost
+    const abil = await b.eval(`[...document.querySelectorAll("#cbFp [data-cbf^='abil:']")].map(x => x.dataset.cbf.slice(5))`);
+    if (!["any", "Ability", "Poké-POWER", "Poké-BODY", "none"].every(k => abil.includes(k))) fails.push(`cube @${w}: Ability chips missing (got ${abil.join(" / ")})`);
+    const all = await count();
+    await b.eval(`document.querySelector('#cbFp [data-cbf="abil:any"]').click()`); await sleep(350);
+    const nAny = await count();
+    await b.eval(`document.querySelector('#cbFp [data-cbf="abil:any"]').click()`); await sleep(250);
+    await b.eval(`document.querySelector('#cbFp [data-cbf="abil:Poké-BODY"]').click()`); await sleep(350);
+    const nBody = await count();
+    await b.eval(`document.querySelector('#cbFp [data-cbf="abil:Poké-BODY"]').click()`); await sleep(250);
+    if (!(nAny > nBody && nBody > 0 && nAny < all)) fails.push(`cube @${w}: Ability filter counts look wrong (all ${all}, any ${nAny}, Poké-Body ${nBody})`);
+    const rc = await b.eval(`[...document.querySelectorAll("#cbFp [data-cbf^='rc:']")].map(x => x.dataset.cbf.slice(3))`);
+    if (!["0", "1", "2", "3", "4+"].every(k => rc.includes(k))) fails.push(`cube @${w}: Retreat cost chips should offer 0 / 1 / 2 / 3 / 4+ (got ${rc.join(" / ")})`);
+    await b.eval(`document.querySelector('#cbFp [data-cbf="rc:0"]').click()`); await sleep(350);
+    const nR0 = await count();
+    await b.eval(`document.querySelector('#cbFp [data-cbf="abil:any"]').click()`); await sleep(350);
+    const nR0A = await count(), act = await b.eval(`[...document.querySelectorAll("#cbBar [data-cbrm]")].map(x => x.dataset.cbrm)`);
+    if (!(nR0 > 0 && nR0A > 0 && nR0A < nR0) || !act.includes("rc:0") || !act.includes("abil:any")) fails.push(`cube @${w}: Retreat 0 + Ability should narrow the list and show both as removable chips (${nR0} → ${nR0A}, ${act.join(", ")})`);
+    const saved = await b.eval(`JSON.parse(localStorage.getItem("fc-cube-filters"))`);
+    if (saved.rc?.join() !== "0" || saved.abil?.join() !== "any") fails.push(`cube @${w}: Ability / Retreat picks should be saved in fc-cube-filters (${JSON.stringify(saved)})`);
+    if (mobile) {
+      const tap = await b.eval(`Math.min(...[...document.querySelectorAll("#cbFp .cb-chip")].map(x => x.getBoundingClientRect().height))`);
+      if (tap < 44) fails.push(`cube @${w}: filter chips in the phone sheet should be at least 44px tall (got ${tap})`);
+    }
+    await b.eval(`document.querySelector('#cbBar [data-cbrm="rc:0"]').click()`); await sleep(350);
+    if ((await count()) !== nAny) fails.push(`cube @${w}: removing the Retreat chip from the bar should leave just the Ability filter`);
+    await b.eval(`document.querySelector("#cbBar [data-cbclear], #cbBar [data-cbrm]").click()`); await sleep(300);
+    // the search syntax
+    const search = async (q) => { await b.eval(`(() => { const i = document.getElementById("cbQ"); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event("input", { bubbles:true })); })()`); await sleep(400);
+      return b.eval(`({ n: +document.querySelector("#cbBar .cb-count b").textContent, bad: !!document.querySelector(".cb-bad") })`); };
+    const s0 = await search("retreat:0"), sFree = await search("free retreat"), sLe1 = await search("retreat<=1"), s1 = await search("retreat:1"), sAb = await search("has:ability"), sBad = await search("retreat:x");
+    if (s0.bad || !(s0.n > 0) || sFree.n !== s0.n || sLe1.n !== s0.n + s1.n || sAb.n !== nAny || !sBad.bad) fails.push(`cube @${w}: retreat / ability search (retreat:0 ${s0.n}, free retreat ${sFree.n}, retreat<=1 ${sLe1.n}, retreat:1 ${s1.n}, has:ability ${sAb.n} vs chip ${nAny}, retreat:x flagged ${sBad.bad})`);
+    const sRad = await search("is:radiant name:charizard");
+    if (sRad.n !== 1) fails.push(`cube @${w}: is:radiant name:charizard should find Radiant Charizard with retired excluded (got ${sRad.n})`);
+    await search("");
+    await b.eval(`localStorage.removeItem("fc-cube-filters")`);
+  }
   // Town page decks: List by default on phones and Cards on desktop, until a pick (remembered in fc-deck-view);
   // #draft/<date>/<slug> opens that deck, scrolls to it and lights it up, and its button copies that same link;
   // the deck photo popup never scrolls, so its zoom buttons stay in view
@@ -279,5 +349,5 @@ try {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup) and the Types by role section`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup) and the Types by role section`);
 process.exit(fails.length ? 1 : 0);
