@@ -20,7 +20,8 @@ const base = `http://127.0.0.1:${port}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fails = [], ok = (c, msg) => { if (!c) fails.push(msg); };
 let v = 0;
-const load = async (hash, wait = 2500) => { await b.goto(`${base}?v=${++v}${hash}`, wait); await b.eval(`FC.ld.fast = true`); };
+// leaving the page mid-pick pauses the clock (and a reload comes back paused); keepPause leaves it paused, otherwise it resumes
+const load = async (hash, wait = 2500, keepPause = false) => { await b.goto(`${base}?v=${++v}${hash}`, wait); await b.eval(`FC.ld.fast = true; ${keepPause ? "" : `if(FC.ld.paused) document.querySelector("#screen-live .ld-cover")?.click();`}`); };
 const until = async (expr, ms = 4000) => { for (let t = 0; t < ms; t += 50) { if (await b.eval(expr)) return true; await sleep(50); } return false; };
 // screenshots wait until the card scans on screen have loaded (the fast autoplay queues a lot of them)
 const settle = () => until(`[...document.querySelectorAll("#screen-live img[data-cimg], #sheet img[data-cimg]")].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; }).every(i => i.complete)`, 15000);
@@ -42,6 +43,7 @@ const pickRows = () => b.eval(`(() => { const rows = new Map(); document.querySe
 // pick (or flip, then pick) until the condition holds; quick-pick buttons only, so every pick goes through the page
 const playUntil = (cond, max = 800) => b.eval(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
   for(let k = 0; k < ${max} && !(${cond}); k++){
+    if(FC.ld.paused) document.querySelector("#screen-live .ld-cover")?.click();   // leaving the page mid-pick pauses the clock
     const q = document.querySelector("#screen-live .ld-qpick"), f = document.querySelector("#screen-live [data-ld-flip]");
     if(q) q.click(); else if(f) f.click(); await w(15);
   } return ${cond}; })()`);
@@ -61,7 +63,9 @@ async function startDraft(seed, { timer = 30, players = 8 } = {}) {
 try {
   await b.viewport(390, 844, true);
   await b.goto(base + "#stats", 6000);   // first load warms the cache
-  const realKeys = await b.eval(`JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("fc-") && !/^fc-live-|^fc-theme$/.test(k)).sort().map(k => [k, localStorage.getItem(k)]))`);
+  const otherKeys = await b.eval(`Object.keys(localStorage).filter(k => !k.startsWith("fc-"))`);
+  const realKeys = await b.eval(`JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("fc-") && !/^fc-live-|^fc-ld-|^fc-theme$/.test(k)).sort().map(k => [k, localStorage.getItem(k)]))`);
+  await b.eval(`localStorage.removeItem("fc-ld-pack-sort"); localStorage.removeItem("fc-ld-picks-sort")`);
 
   // 1. the engine: determinism, the whole cube dealt once, passing direction, the mulligan rules
   let r = await b.eval(`(() => { const L = FC.ld, pool = L.poolNow(), st = L.clean({}), base = { seed:"det42", st, pool };
@@ -237,6 +241,81 @@ try {
   ok(r.open && r.title === `My picks (${r.n})` && st1.line && st1.line.startsWith(st1.want), `an open My picks updates as picks come in: ${JSON.stringify({ ...r, ...st1 })}`);
   await b.eval(`document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape", bubbles:true }))`); await sleep(500);
 
+  // 4b. phones: My picks in the bottom dock; My picks' big bottom button closes it (right thumb), and so does Back
+  const myTurn = `FC.ld.state.need.has(0) && !FC.ld.state.done.has(0) && !!document.querySelector("#screen-live .ld-qpick")`;
+  await until(myTurn);
+  r = await b.eval(`(() => { const top = document.querySelector("#ldBar .ld-mine"), dock = document.querySelector("#screen-live .ld-dock .ld-mine-dock"), d = dock?.getBoundingClientRect();
+    return { top: top && getComputedStyle(top).display, h: d?.height, inView: !!d && d.bottom <= innerHeight && d.top > innerHeight / 2, right: !!d && d.right > innerWidth / 2 }; })()`);
+  ok(r.top === "none" && r.h >= 44 && r.inView && r.right, `phones: My picks sits in the bottom dock, in thumb reach (top bar copy hidden): ${JSON.stringify(r)}`);
+  const openMine = () => b.eval(`document.querySelector("#screen-live .ld-dock .ld-mine-dock").click()`);
+  await openMine(); await sleep(600);
+  r = await b.eval(`(() => { const x = document.querySelector("#sheet .ld-sheetbar .ld-back"), q = x?.getBoundingClientRect();
+    return { label: x?.textContent, h: q?.height, inView: !!q && q.bottom <= innerHeight + 1 && q.top > innerHeight * .75, right: !!q && q.right > innerWidth * .8,
+      x: !!document.querySelector("#sheet .sheet-head [data-close]"), clock: document.querySelector("#sheet .ld-tmirror")?.textContent || "" }; })()`);
+  ok(r.label === "Back to the pack" && r.h >= 48 && r.inView && r.right && r.x && /\d+s to pick/.test(r.clock), `My picks: a 48px "Back to the pack" at the bottom right, the ✕ kept, and the clock: ${JSON.stringify(r)}`);
+  await b.eval(`document.querySelector("#sheet .ld-back").click()`); await sleep(700);
+  ok(await b.eval(`document.getElementById("sheetBack").hidden`), "the bottom bar's Back to the pack closes My picks");
+  await openMine(); await sleep(600);
+  await b.eval(`history.back()`); await sleep(800);
+  r = await b.eval(`({ hidden: document.getElementById("sheetBack").hidden, hash: location.hash, screen: document.body.dataset.screen })`);
+  ok(r.hidden && r.hash === "#live/ui8x/8-4-18-1-a-10-g" && r.screen === "live", `Back (the phone's back swipe) closes My picks and stays in the draft: ${JSON.stringify(r)}`);
+
+  // 4c. My picks: a summary (types most first, staples) and three sorts, By type first; the choice is remembered (fc-ld-picks-sort)
+  await openMine(); await sleep(600);
+  r = await b.eval(`(() => { const L = FC.ld, cnt = {}; L.state.picked[0].filter(id => L.section(id) === "pokemon").forEach(id => { const t = L.typeKey(id); cnt[t] = (cnt[t] || 0) + 1; });
+    const subs = [...document.querySelectorAll("#sheet .ld-sec-pokemon .ld-grp h4")].map(h => +h.textContent.match(/· (\\d+)/)[1]);
+    const rows = document.querySelectorAll("#sheet .ld-psum .ld-chips"), chips = [...rows[0].querySelectorAll(".chip b")].map(x => +x.textContent);
+    return { pressed: [...document.querySelectorAll('#sheet [data-ld-ssort][aria-pressed="true"]')].map(x => x.dataset.ldSsort).join(), subs, chips, max: Math.max(0, ...Object.values(cnt)),
+      staples: [...rows[1].children].map(x => x.textContent.trim()).join(" "), first: document.querySelector("#sheet .ld-psum") === document.querySelector("#sheet .ld-sheet > *") }; })()`);
+  const desc = (a) => a.length > 0 && a.every((n, i) => !i || a[i - 1] >= n);
+  ok(r.pressed === "type" && desc(r.subs) && r.subs[0] === r.max && desc(r.chips) && r.chips[0] === r.max && /^Staples Search \d+ Draw \d+ Gust \d+ Switch \d+ Energy accel \d+$/.test(r.staples) && r.first,
+    `My picks opens By type: the most-picked type first, a type and staples summary on top: ${JSON.stringify(r)}`);
+  await b.eval(`document.querySelector('#sheet [data-ld-ssort="order"]').click()`); await sleep(200);
+  r = await b.eval(`({ ids: [...document.querySelectorAll("#sheet .ld-order a.ld-mini")].map(a => decodeURIComponent(a.getAttribute("href").slice(6))), nums: [...document.querySelectorAll("#sheet .ld-order .ld-pno")].map(x => +x.textContent),
+    mine: FC.ld.state.picked[0], saved: localStorage.getItem("fc-ld-picks-sort"), focus: document.activeElement?.dataset.ldSsort, pressed: document.querySelector('#sheet [data-ld-ssort="order"]').getAttribute("aria-pressed"),
+    stages: !!document.querySelector("#sheet .ld-psum [data-ld-stages]") })`);
+  ok(r.ids.join() === r.mine.join() && r.nums.join() === r.mine.map((_, i) => i + 1).join() && r.saved === '"order"' && r.focus === "order" && r.pressed === "true" && r.stages,
+    `Pick order lists every pick in the order taken, numbered, and is remembered: ${JSON.stringify({ ...r, ids: r.ids.length, mine: r.mine.length })}`);
+  await b.eval(`document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape", bubbles:true }))`); await sleep(600);
+  await openMine(); await sleep(600);
+  ok(await b.eval(`document.querySelector('#sheet [data-ld-ssort][aria-pressed="true"]')?.dataset.ldSsort === "order" && !!document.querySelector("#sheet .ld-order")`), "My picks reopens with the remembered sort");
+  await b.eval(`document.querySelector('#sheet [data-ld-ssort="kind"]').click()`); await sleep(200);
+  r = await orderOf("#sheet");
+  ok(r && !r.bad.length && r.inOrder && /^Pokémon · \d+$/.test(r.heads[0]), `Card kind is the deck-list order (ldGroups): ${JSON.stringify({ ...r, bad: r?.bad.slice(0, 3) })}`);
+  await b.eval(`document.querySelector('#sheet [data-ld-ssort="type"]').click()`); await sleep(100);
+  await b.eval(`document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape", bubbles:true }))`); await sleep(600);
+
+  // 4d. pause (solo): the clock stops, the pack hides, nothing can be picked (not even by the timer); a reload stays paused;
+  // P resumes; hiding the page pauses and waits for a tap
+  await until(myTurn);
+  const humanN = () => b.eval(`FC.ld.draft.picks.filter(p => p.seat === 1).length`);
+  const h0 = await humanN();
+  await b.eval(`document.querySelector("#ldBar [data-ld-pause]").click()`); await sleep(150);
+  const t0 = await b.eval(`document.querySelector("#ldTimer .ld-tnum").textContent`);
+  await sleep(1600); await b.eval(`FC.ld.expire(); document.querySelector("#screen-live .ld-qpick")?.click()`); await sleep(300);
+  r = await b.eval(`({ t: document.querySelector("#ldTimer .ld-tnum").textContent, paused: FC.ld.paused, pressed: document.querySelector("#ldBar [data-ld-pause]").getAttribute("aria-pressed"),
+    table: getComputedStyle(document.querySelector("#screen-live .pk-table")).visibility, cover: document.querySelector("#screen-live .ld-cover")?.textContent.replace(/\\s+/g, " ").trim(),
+    live: document.getElementById("ldLive")?.textContent, saved: JSON.parse(localStorage.getItem("fc-live-draft")).pause, focus: document.activeElement?.className })`);
+  ok(r.paused && r.t === t0 && r.pressed === "true" && r.table === "hidden" && r.cover === "Paused – tap to resume" && /paused/i.test(r.live) && r.saved?.left > 0 && await humanN() === h0,
+    `Pause freezes the clock, hides the pack, announces it, and blocks picks: ${JSON.stringify(r)}`);
+  await load("#live/ui8x/8-4-18-1-a-10-g", 2500, true);
+  r = await b.eval(`({ paused: FC.ld.paused, cover: !!document.querySelector("#screen-live .ld-cover"), t: document.querySelector("#ldTimer .ld-tnum")?.textContent })`);
+  ok(r.paused && r.cover && r.t === t0, `a reload while paused stays paused with the same time left: ${JSON.stringify(r)} (was ${t0})`);
+  await b.eval(`document.activeElement?.blur()`);
+  await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "p", code: "KeyP", windowsVirtualKeyCode: 80, text: "p" });
+  await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "p", code: "KeyP", windowsVirtualKeyCode: 80 });
+  await sleep(1300);
+  r = await b.eval(`({ paused: FC.ld.paused, cover: !!document.querySelector("#screen-live .ld-cover"), t: +document.querySelector("#ldTimer .ld-tnum").textContent, saved: JSON.parse(localStorage.getItem("fc-live-draft")).pause || null,
+    table: getComputedStyle(document.querySelector("#screen-live .pk-table")).visibility })`);
+  ok(!r.paused && !r.cover && r.t < +t0 && !r.saved && r.table === "visible", `P resumes: the clock runs on from where it was and the pack shows again: ${JSON.stringify(r)} (was ${t0})`);
+  await b.eval(`Object.defineProperty(document, "hidden", { configurable:true, get: () => true }); document.dispatchEvent(new Event("visibilitychange"))`); await sleep(200);
+  r = await b.eval(`({ paused: FC.ld.paused, live: document.getElementById("ldLive")?.textContent })`);
+  await b.eval(`delete document.hidden; document.dispatchEvent(new Event("visibilitychange"))`); await sleep(400);
+  const still = await b.eval(`FC.ld.paused && !!document.querySelector("#screen-live .ld-cover")`);
+  ok(r.paused && /hidden/.test(r.live) && still, `hiding the page pauses the clock, and it stays paused (cover up) until a tap: ${JSON.stringify(r)}, still ${still}`);
+  await b.eval(`document.querySelector("#screen-live .ld-cover").click()`); await sleep(200);
+  ok(await b.eval(`!FC.ld.paused && !!document.querySelector("#screen-live .ld-qpick")`), "tapping the cover resumes");
+
   // keyboard: Enter on a Pick button takes the card, and focus stays in the pack (Esc already closed the popup above)
   const kbN = await b.eval(`FC.ld.state.picked[0].length`);
   await until(`!!document.querySelector("#screen-live .ld-qpick")`);
@@ -257,6 +336,7 @@ try {
   ok(/right/.test(r.dir) && /Round 2/.test(r.round), `round 2 passes right: ${JSON.stringify(r)}`);
   await load("#live", 2500);
   ok(await b.eval(`/Continue the draft/.test(document.querySelector(".ld-resume")?.innerText || "")`), "the Live draft tab offers to continue the draft in progress");
+  ok(await b.eval(`getComputedStyle(document.querySelector(".ld-resume")).position === "static"`), "the setup screen's draft-in-progress panel keeps its layout (the pause cover's CSS stays in the pack)");
 
   // 6. to the end: the summary, every mulligan pack, the computer pools, then the deck builder
   await load("#live/ui8x/8-4-18-1-a-10-g", 2500);
@@ -265,6 +345,9 @@ try {
   r = await b.eval(`({ mine: FC.ld.state.picked[0].length, errors: FC.ld.state.errors.length, seats: document.querySelectorAll("[data-ld-pool]").length, txt: document.querySelector(".ld-end")?.innerText })`);
   ok(r.mine === 72 && !r.errors && r.seats === 7, `the end screen: 72 picks, 7 computer pools: ${JSON.stringify(r)}`);
   await b.eval(`document.querySelector(".ld-end [data-ld-mine]").click()`); await sleep(600);
+  r = await b.eval(`({ bar: document.querySelector("#sheet .ld-back")?.textContent, clock: !!document.querySelector("#sheet .ld-tmirror") })`);
+  ok(r.bar === "Close" && !r.clock, `after the draft, the sheet's bottom button just closes (no clock): ${JSON.stringify(r)}`);
+  await b.eval(`document.querySelector('#sheet [data-ld-ssort="kind"]').click()`); await sleep(200);
   r = await orderOf("#sheet");
   ok(r && r.n === 72 && !r.bad.length && r.inOrder && r.counted && /^Pokémon · \d+$/.test(r.heads[0]), `My picks in deck-list order with counted headings: ${JSON.stringify({ ...r, bad: r?.bad.slice(0, 3) })}`);
   await b.eval(`document.dispatchEvent(new KeyboardEvent("keydown", { key:"Escape", bubbles:true }))`); await sleep(500);
@@ -354,15 +437,61 @@ try {
     chips: [...document.querySelectorAll(".dr-free .chip")].filter(c => c.querySelector("svg.ti") && c.querySelector("a.cl[data-card^='basic-energy-']")).length, remote: [...document.querySelectorAll("img")].filter(i => /basic-energy|energy\.jpg/i.test(i.getAttribute("src") || "") && /pkmncards/.test(i.getAttribute("src") || "")).length })`);
   ok(r.lines > 0 && r.tiles > 0 && r.chips > 0 && r.remote === 0, `the draft page links basic Energy to its scan in deck lists and the free pile (with the type icon) and shows the scans in tiles, all local: ${JSON.stringify(r)}`);
 
+  // 7b. sorting the pack (remembered in fc-ld-pack-sort): a fresh pack keeps its order while cards are face down, then sorts;
+  // Strongest first puts the timer's autopick first; a pick is still the card tapped (by id); and the draft, its replay and its
+  // share link are the same whatever the sort. Pause also hides the mulligan offer.
+  await startDraft("srt5", { timer: 30 });
+  await b.eval(`localStorage.setItem("fc-ld-pack-sort", '"strong"')`);
+  await load("#live/srt5/8-4-18-1-a-30-g", 2500);
+  await b.eval(`document.querySelector("#ldBar [data-ld-pause]").click()`); await sleep(150);
+  r = await b.eval(`({ mull: getComputedStyle(document.getElementById("ldMull")).visibility, sort: getComputedStyle(document.querySelector("#screen-live .ld-psort")).visibility, reveal: document.querySelector("[data-ld-reveal]").disabled })`);
+  ok(r.mull === "hidden" && r.sort === "hidden" && r.reveal, `pausing on a fresh pack hides the mulligan offer too: ${JSON.stringify(r)}`);
+  await b.eval(`document.querySelector("#ldBar [data-ld-pause]").click()`); await sleep(150);
+  r = await b.eval(`({ order: [...document.querySelectorAll("#screen-live [data-ld-flip]")].map(x => +x.dataset.ldFlip), note: !!document.querySelector("#screen-live .ld-sortnote"),
+    pressed: document.querySelector('[data-ld-psort][aria-pressed="true"]')?.dataset.ldPsort })`);
+  ok(r.pressed === "strong" && r.note && r.order.length === 18 && r.order.every((x, i) => x === i), `face-down cards keep the pack order under a sort: ${JSON.stringify(r)}`);
+  const revealAt = await b.eval(`scrollY`);
+  await b.eval(`document.querySelector("[data-ld-reveal]").click()`); await sleep(2400);
+  r = await b.eval(`(() => { const L = FC.ld, ids = [...document.querySelectorAll("#screen-live .ld-qpick")].map(x => x.dataset.ldPick), held = L.held(L.state, 0);
+    return { ids, n: ids.length, first: ids[0] === L.auto(held), desc: ids.every((id, i) => !i || L.power(ids[i - 1]) >= L.power(id)), same: ids.slice().sort().join() === held.slice().sort().join(), y: scrollY }; })()`);
+  ok(r.n === 18 && r.first && r.desc && r.same && r.y === revealAt, `after Reveal all the pack sorts strongest first (the autopick first), same cards, page still: ${JSON.stringify({ ...r, ids: undefined })}`);
+  const third = await b.eval(`document.querySelectorAll("#screen-live .ld-qpick")[2].dataset.ldPick`);
+  await b.eval(`document.querySelectorAll("#screen-live .ld-qpick")[2].click()`); await until(`FC.ld.state.picked[0].length === 1`);
+  r = await b.eval(`({ rec: FC.ld.draft.picks.find(p => p.seat === 1).card, mine: FC.ld.state.picked[0][0] })`);
+  ok(r.rec === third && r.mine === third, `a pick from a sorted pack takes the card tapped (by id): ${JSON.stringify(r)} (tapped ${third})`);
+  await playUntil(`FC.ld.state.picked[0].filter(id => FC.ld.section(id) === "pokemon").length >= 4`, 60);
+  await until(myTurn);
+  await b.eval(`document.querySelector('[data-ld-psort="mine"]').click()`); await sleep(300);
+  r = await b.eval(`(() => { const L = FC.ld, cnt = {}; L.state.picked[0].forEach(id => { const o = L.info(id); if(o.mon){ const t = L.typeKey(id); cnt[t] = (cnt[t] || 0) + 1; } });
+    const fit = id => { const o = L.info(id); return Math.max(0, ...(o.mon ? o.types : o.ttypes).map(t => cnt[t] || 0)); };
+    const ids = [...document.querySelectorAll("#screen-live .ld-qpick")].map(x => x.dataset.ldPick), f = ids.map(fit);
+    return { f, desc: f.every((x, i) => !i || f[i - 1] >= x), saved: localStorage.getItem("fc-ld-pack-sort"), chips: document.querySelectorAll("#screen-live .ld-mytypes .chip").length,
+      focus: document.activeElement?.dataset.ldPsort }; })()`);
+  ok(r.desc && r.saved === '"mine"' && r.chips >= 1 && r.focus === "mine", `My types first: cards of the types you've picked most come first; your top types show as chips: ${JSON.stringify(r)}`);
+  ok(await playUntil(`FC.ld.state.finished`), "a draft with the pack sorted runs to the end");
+  r = await b.eval(`(() => { const L = FC.ld, d = L.draft, base = { seed:d.seed, st:d.st, pool:d.pool }, again = L.replay(base, d.picks), mine = d.picks.filter(p => p.seat === 1).map(p => p.card).join();
+    const dec = L.decode(base, L.encode(base, d.picks));
+    return { replay: JSON.stringify(again.picked) === JSON.stringify(L.state.picked) && !again.errors.length, decode: !!dec && dec.picks.filter(p => p.seat === 1).map(p => p.card).join() === mine, code: L.shareCode() }; })()`);
+  ok(r.replay && r.decode, `with sorting on, the picks replay to the same draft and the share code decodes to the same picks: ${JSON.stringify({ ...r, code: undefined })}`);
+  const sortCode = r.code, sortMine = await b.eval(`JSON.stringify(FC.ld.state.picked[0])`);
+  await b.eval(`localStorage.setItem("fc-ld-pack-sort", '"pack"')`);
+  await load("#live/srt5/8-4-18-1-a-30-g", 2500);
+  ok(await b.eval(`FC.ld.shareCode()`) === sortCode, "the share link is the same whatever the pack sort");
+  await b.eval(`localStorage.removeItem("fc-live-draft")`);
+  await load(`#live/deck/${sortCode}`, 2500);
+  ok(await b.eval(`JSON.stringify(FC.ld.state.picked[0])`) === sortMine, "the share link from a sorted draft reopens the same picks");
+  await b.eval(`localStorage.removeItem("fc-ld-pack-sort"); localStorage.removeItem("fc-ld-picks-sort")`);
+
   // 8. abandon (with a confirm), and the real data is untouched
   await startDraft("gone1");
   await b.eval(`document.querySelector("[data-ld-abandon]").click()`); await sleep(100);
   ok(await b.eval(`localStorage.getItem("fc-live-draft") !== null && !!document.querySelector("[data-ld-abandon-yes]")`), "Abandon asks first");
   await b.eval(`document.querySelector("[data-ld-abandon-yes]").click()`); await sleep(500);
   ok(await b.eval(`localStorage.getItem("fc-live-draft") === null && location.hash === "#live"`), "Abandon deletes the draft");
-  const realAfter = await b.eval(`JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("fc-") && !/^fc-live-|^fc-theme$/.test(k)).sort().map(k => [k, localStorage.getItem(k)]))`);
+  const realAfter = await b.eval(`JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith("fc-") && !/^fc-live-|^fc-ld-|^fc-theme$/.test(k)).sort().map(k => [k, localStorage.getItem(k)]))`);
   ok(realAfter === realKeys, `practice only: no other fc- key changed (${realKeys} → ${realAfter})`);
-  ok(await b.eval(`Object.keys(localStorage).filter(k => /^fc-live-/.test(k)).every(k => ["fc-live-draft", "fc-live-settings"].includes(k))`), "only fc-live-draft and fc-live-settings are used");
+  ok(await b.eval(`Object.keys(localStorage).filter(k => /^fc-live-|^fc-ld-/.test(k)).every(k => ["fc-live-draft", "fc-live-settings", "fc-ld-pack-sort", "fc-ld-picks-sort"].includes(k))`), "only fc-live-draft, fc-live-settings and the two sort choices are used");
+  ok(await b.eval(`Object.keys(localStorage).every(k => k.startsWith("fc-") || ${JSON.stringify(otherKeys)}.includes(k))`), "the live draft writes nothing without the fc- prefix");
 
   // 9. screenshots: setup, the mulligan offer, a pack mid-draft, My picks, the end with the mulligan packs, the deck builder
   if (shots) {
@@ -402,5 +531,5 @@ try {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : "OK: live draft engine (determinism, 720-card deal, passing, mulligan rules, short pools), computer player levels (settings code, determinism, balance, what reaches a greedy human, pick time, the setting, the share link), the page (mulligan, Reveal all, Pick alignment, seat chips, Pick, keyboard, timer autopick, My picks with the stage line kept live), deck-list order, reload, the end screen and mulligan packs, the deck builder (no jumping, Deck / Sideboard panes, free Basic and Blend Energy, basic Energy scans here and on the draft page), the share link, abandon and practice-only storage");
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : "OK: live draft engine (determinism, 720-card deal, passing, mulligan rules, short pools), computer player levels (settings code, determinism, balance, what reaches a greedy human, pick time, the setting, the share link), the page (mulligan, Reveal all, Pick alignment, seat chips, Pick, keyboard, timer autopick, My picks with the stage line kept live, its bottom close bar, Back, summary and three remembered sorts, pause with a hidden pack, P, reload and page-hidden), pack sorting (face-down order, strongest first, my types first, picks by id, replay and share links unchanged), deck-list order, reload, the end screen and mulligan packs, the deck builder (no jumping, Deck / Sideboard panes, free Basic and Blend Energy, basic Energy scans here and on the draft page), the share link, abandon and practice-only storage");
 process.exit(fails.length ? 1 : 0);

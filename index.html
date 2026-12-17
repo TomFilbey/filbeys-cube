@@ -2073,6 +2073,60 @@ details.rl-rule > .rl-body{padding:0 14px 14px 68px}
 .ld-mine{margin-left:auto}
 .ld-timer + .ld-mine{margin-left:0}
 .ld-mine b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.8rem}
+.ld-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* pause (solo): a button by the clock; while paused the pack is hidden under a "Paused – tap to resume" cover */
+.ld-pause{min-width:var(--tap);min-height:var(--tap);padding:0 12px}
+.ld-picon{position:relative;display:inline-block;width:12px;height:14px;flex:none}
+.ld-picon::before,.ld-picon::after{content:"";position:absolute;top:0;bottom:0;width:4px;border-radius:1px;background:currentColor}
+.ld-picon::before{left:1px}
+.ld-picon::after{right:1px}
+.ld-pause[aria-pressed="true"]{background:var(--route);border-color:var(--route);color:var(--route-ink)}
+.ld-pause[aria-pressed="true"] .ld-picon::before{left:2px;width:0;border-radius:0;background:none;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent currentColor}
+.ld-pause[aria-pressed="true"] .ld-picon::after{display:none}
+.ld-pause:disabled{opacity:.45;cursor:default}
+.ld-timer.paused .ld-tnum{opacity:.55}
+.ld-timer.paused .ld-tbar i{background:var(--ink-3)}
+.ld-pack{position:relative}
+.ld-paused :is(.pk-table,.ld-mull,.ld-psort){visibility:hidden}
+.ld-cover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;padding:0;border:0;border-radius:inherit;cursor:pointer;color:var(--ink);
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--paper-2) 92%,transparent) 0 14px,color-mix(in srgb,var(--paper) 92%,transparent) 14px 28px)}
+.ld-cover > span{position:sticky;top:calc(var(--chrome-top) + 90px);display:block;max-width:calc(100% - 24px);margin:96px 12px 24px;padding:14px 22px;border-radius:999px;
+  border:2px solid var(--route);background:var(--paper);font:800 1.05rem var(--font-display);box-shadow:var(--shadow)}
+.ld-cover:focus-visible > span{outline:3px solid var(--route);outline-offset:3px}
+/* sorting (the pack and My picks): a segmented switch; your top types as chips */
+.ld-sortrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.ld-chl{font:800 .78rem var(--font-display);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.ld-segs{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px;padding:2px;gap:2px;background:var(--paper-2)}
+.ld-segs button{min-height:var(--tap);padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ink-2);font:800 .85rem var(--font-display);white-space:nowrap;cursor:pointer}
+.ld-segs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ld-segs button:focus-visible{outline:3px solid var(--route);outline-offset:1px}
+.ld-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.ld-chips .chip b{font-variant-numeric:tabular-nums}
+.ld-chips .chip.ld-zero{opacity:.55}
+.ld-mytypes{margin-left:auto}
+.ld-sortnote{flex-basis:100%}
+.ld-psum{display:grid;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--paper-2);border:2px solid var(--line)}
+.ld-psum .ld-stages{margin:0}
+.ld-psum .ld-chl{min-width:4.6em}
+/* a pack card of your top type (or a Trainer for it) */
+.pk-slot.ld-ontype{border-radius:12px;background:color-mix(in srgb,var(--teal) 16%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--teal) 16%,transparent)}
+.ld-fit{display:inline-flex;vertical-align:-2px;margin-right:3px}
+/* the dock: sticky at the bottom of the pack, above the phone tab bar, in reach of a right thumb */
+.ld-dock{position:sticky;bottom:calc(var(--nav-h) + 8px);z-index:4;display:flex;justify-content:flex-end;gap:8px;margin:12px 0 0;padding:6px;border-radius:14px;
+  background:color-mix(in srgb,var(--paper) 94%,transparent);border:2px solid var(--line);box-shadow:0 10px 22px -12px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.ld-dock .btn{min-height:48px}
+.ld-reveal b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--paper);color:var(--ink);font-size:.8rem}
+.ld-reveal:disabled{opacity:.5;cursor:default}
+@media (min-width:641px){ .ld-mine-dock{display:none} .ld-dock{width:max-content;margin-left:auto} .ld-dock:not(:has(.ld-reveal)){display:none} }
+/* the bottom bar of the live-draft sheets: a big close button on the right, the pick clock on the left */
+.ld-sheetbar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+  margin:12px -18px calc(-18px - env(safe-area-inset-bottom));padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line)}
+.ld-sheetbar .ld-back{min-height:48px;min-width:min(60%,240px)}
+.ld-tmirror{margin-right:auto;font:800 .95rem var(--font-display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ld-tmirror b{font-size:1.2rem;color:var(--ink)}
+/* My picks in pick order: a number on each card */
+.ld-order > li{position:relative}
+.ld-pno{position:absolute;top:-6px;left:-6px;z-index:2;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--paper);font:900 .72rem var(--font-display);font-variant-numeric:tabular-nums}
 .ld-pack{padding:12px}
 .ld-pack:focus{outline:none}
 .ld-pack .pk-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;font-size:.9rem;color:var(--ink-2)}
@@ -2105,8 +2159,6 @@ details.rl-rule > .rl-body{padding:0 14px 14px 68px}
 .ld-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 16px;margin:0 0 10px}
 .ld-topl{flex:1 1 260px;min-width:0}
 .ld-top .pk-status{margin:0;min-height:var(--tap-sm);flex-wrap:nowrap}
-.ld-top .pk-status .btn{flex:none}
-.ld-top .pk-status .btn:disabled{opacity:.45;cursor:default}   /* the same height with or without "Reveal all", so nothing shifts */
 .ld-seats{margin:0;flex:0 1 auto;text-align:right}
 .ld-seats p{margin:0 0 6px}
 .ld-seats ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 6px}
@@ -2210,6 +2262,13 @@ body[data-screen="live"]:has(#screen-live .ld) :is(.j-scape,.j-grass,.j-walker,#
   .ld-mine{padding:0 8px;gap:4px}
   .ld-timer{font-size:1.1rem}
   .ld-dsum{display:none}
+  #ldBar .ld-mine{display:none}   /* phones: My picks is in the dock at the bottom */
+  .ld-pause{padding:0 10px}
+  .ld-dock .btn{flex:1 1 0;padding:0 10px}
+  .ld-dock .ld-mine-dock:only-child{flex:0 1 auto;margin-left:auto}
+  .ld-psort .ld-segs{flex:1 1 auto}
+  .ld-psort .ld-segs button{flex:1 1 auto;padding:0 8px;font-size:.8rem}
+  .ld-mytypes{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){ .ld-dots i,.ld-seat.s-busy span,.ld-timer.low .ld-tnum{animation:none} }
 /* ===== /LIVE DRAFT ===== */
@@ -8362,10 +8421,12 @@ function ldLoad(){
 const ldSave = () => { if(ldD && !ldD.shared) store.set(LD_KEY, ldD); };
 const ldHash = d => `#live/${d.seed}/${ldSetCode(d.st)}`;
 // the UI's timers: computer players' pending picks, the pick clock, the mulligan reveal
-const LD_T = { bots:new Map(), deadline:0, left:0, tick:0, trash:null, trashT:0, fast:false, confirm:"", pane:"side" };
+// paused: the pick clock is paused (solo only, LD_T.left holds the time left); sortT: the re-sort once a fresh pack is all face up
+const LD_T = { bots:new Map(), deadline:0, left:0, tick:0, trash:null, trashT:0, fast:false, confirm:"", pane:"side", paused:false, sortT:0 };
 function ldStop(){
   LD_T.bots.forEach(t => clearTimeout(t)); LD_T.bots.clear();
   clearInterval(LD_T.tick); LD_T.tick = 0; clearTimeout(LD_T.trashT); LD_T.trash = null; LD_T.deadline = 0; LD_T.left = 0;
+  LD_T.paused = false; clearTimeout(LD_T.sortT); LD_T.sortT = 0;
 }
 addEventListener("fc-route", e => { if(e.detail.name !== "live") ldStop(); });
 
@@ -8495,7 +8556,8 @@ const LD_TYPE_ORDER = [...TYPES, "multi"];
 const ldTypeKey = c => cbType(c) || "multi";
 // ldGroups(ids) → [{ key, title, n, subs:[{ key, title, icon, items:[{ id, i }] }] }]: Pokémon has one sub per type, the
 // other sections a single untitled sub. i = the card's index in ids. Names sort alphabetically inside each run.
-function ldGroups(ids){
+// byCount (My picks "By type"): the Pokémon types run most-picked first, so a heavy commitment shows at the top.
+function ldGroups(ids, byCount = false){
   const by = new Map(), byName = (a, b) => cbName(a.c).localeCompare(cbName(b.c));
   ids.forEach((id, i) => { const c = cardOf(id), k = ldSection(c); if(!by.has(k)) by.set(k, []); by.get(k).push({ id, i, c }); });
   return LD_SECTIONS.filter(([k]) => by.has(k)).map(([k, title]) => {
@@ -8503,6 +8565,7 @@ function ldGroups(ids){
     if(k !== "pokemon") return { key:k, title, n:items.length, subs:[{ key:k, title:"", icon:"", items: items.sort(byName) }] };
     const subs = LD_TYPE_ORDER.filter(t => items.some(x => ldTypeKey(x.c) === t)).map(t => ({ key:"t-" + t, title: TYPE_LABEL[t] || "No type", icon: typeIcon(t, { size:18, label:false }),
       items: items.filter(x => ldTypeKey(x.c) === t).sort((a, b) => ldStageRank(a.c) - ldStageRank(b.c) || byName(a, b)) }));
+    if(byCount) subs.sort((a, b) => b.items.length - a.items.length);   // a stable sort: ties keep the usual type order
     return { key:k, title, n:items.length, subs };
   });
 }
@@ -8525,24 +8588,67 @@ function ldTypeStages(items){
 }
 const ldGroupsMarkup = (groups, tile, cls = "ld-minis", extra = "") => `<div class="ld-secs">${groups.map(g => `<section class="ld-sec ld-sec-${g.key}"><h3 class="ld-sech">${escHtml(g.title)} <span class="muted">· ${g.n}</span></h3>
   ${g.key === "pokemon" ? ldStageLine(ldFlat([g])) : ""}<div class="ld-grps">${g.subs.map(x => `<div class="ld-grp">${x.title ? `<h4>${x.icon}${escHtml(x.title)} <span class="muted">· ${x.items.length}</span></h4>${g.key === "pokemon" ? ldTypeStages(x.items) : ""}` : ""}<ul class="${cls}">${x.items.map(tile).join("")}</ul></div>`).join("")}</div></section>`).join("")}${extra}</div>`;
-const ldMini = id => `<li><a class="ld-mini" href="#card/${encodeURIComponent(id)}" aria-label="${escHtml(cbName(cardOf(id)))}: show the card">${cardImg(id, { size:"fluid", alt:cbName(cardOf(id)) })}</a></li>`;
+const ldMiniA = id => `<a class="ld-mini" href="#card/${encodeURIComponent(id)}" aria-label="${escHtml(cbName(cardOf(id)))}: show the card">${cardImg(id, { size:"fluid", alt:cbName(cardOf(id)) })}</a>`;
+const ldMini = id => `<li>${ldMiniA(id)}</li>`;
 const ldGroupsHtml = (ids, empty = "No cards yet.") => ids.length ? ldGroupsMarkup(ldGroups(ids), x => ldMini(x.id)) : `<p class="muted">${empty}</p>`;
+// ---- My picks: a summary (types, staples), three sorts (remembered in fc-ld-picks-sort) and a close bar in thumb reach ----
+const LD_PICK_SORTS = { type:"By type", order:"Pick order", kind:"Card kind" };
+const LD_PACK_SORTS = { pack:"Pack order", strong:"Strongest first", mine:"My types first" };
+const ldPref = (k, list) => { const v = store.get(k); return list[v] ? v : Object.keys(list)[0]; };   // fc-ld-picks-sort, fc-ld-pack-sort
+// how many Pokémon of each type a pool has, most first (ties in the usual type order): [[type, n]]
+function ldTypeCounts(ids){
+  const n = new Map(); for(const id of ids){ const c = cardOf(id); if(c.category === "pokemon") n.set(ldTypeKey(c), (n.get(ldTypeKey(c)) || 0) + 1); }
+  return [...n].sort((a, b) => b[1] - a[1] || LD_TYPE_ORDER.indexOf(a[0]) - LD_TYPE_ORDER.indexOf(b[0]));
+}
+// the staples the computer players look for (their role labels and card-text tags), counted in a pool
+const LD_STAPLES = [["Search", o => o.role === "search"], ["Draw", o => o.role === "refresh" || o.role === "draw"], ["Gust", o => !o.mon && o.tags.has("gust")],
+  ["Switch", o => !o.mon && o.tags.has("switch")], ["Energy accel", o => o.role === "accel"]];
+const ldTypeChip = (t, n, name = true) => `<span class="chip">${typeIcon(t, { size:16, label:false })}${name ? escHtml(TYPE_LABEL[t] || "No type") : `<span class="ld-sr">${escHtml(TYPE_LABEL[t] || "No type")}</span>`} <b>${n}</b></span>`;
+function ldPicksSummary(ids, mode){
+  const types = ldTypeCounts(ids), mons = ids.filter(id => cardOf(id).category === "pokemon").map(id => ({ c: cardOf(id) })), info = ids.map(ldInfo);
+  return `<div class="ld-psum">${types.length ? `<p class="ld-chips"><span class="ld-chl">Types</span>${types.map(([t, n]) => ldTypeChip(t, n)).join("")}</p>` : ""}
+    <p class="ld-chips"><span class="ld-chl">Staples</span>${LD_STAPLES.map(([l, f]) => { const n = info.filter(f).length; return `<span class="chip${n ? "" : " ld-zero"}">${l} <b>${n}</b></span>`; }).join("")}</p>
+    ${mode === "order" && mons.length ? ldStageLine(mons) : ""}</div>`;
+}
+const ldSegs = (attr, list, cur, label) => `<span class="ld-segs" role="group" aria-label="${escHtml(label)}">${Object.entries(list).map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === cur}">${escHtml(l)}</button>`).join("")}</span>`;
+function ldPicksList(ids, mode){
+  if(mode === "order") return `<div class="ld-secs"><section class="ld-sec ld-sec-order"><h3 class="ld-sech">In pick order <span class="muted">· ${ids.length}</span></h3>
+    <ol class="ld-minis ld-order">${ids.map((id, i) => `<li><span class="ld-pno" aria-hidden="true">${i + 1}</span>${ldMiniA(id)}</li>`).join("")}</ol></section></div>`;
+  return ldGroupsMarkup(ldGroups(ids, mode === "type"), x => ldMini(x.id));
+}
 const ldPicksTitle = seat => seat ? `${ldSeatName(seat)}'s pool (${ldS.picked[seat].length})` : `My picks (${ldS.picked[0].length})`;
-const ldPicksBody = seat => `${seat ? `<p class="small muted">A computer player (${escHtml(LD_LEVELS[ldD.st.level] || "original")}). ${escHtml(LD_LEVEL_NOTE[ldD.st.level] || "It picks the highest win score, with a little luck and a lean to its main type.")}</p>` : ""}${ldGroupsHtml(ldS.picked[seat], "No picks yet: tap a card in your pack to pick it.")}`;
+function ldPicksBody(seat){
+  const ids = ldS.picked[seat], mode = ldPref("ld-picks-sort", LD_PICK_SORTS);
+  return `${seat ? `<p class="small muted">A computer player (${escHtml(LD_LEVELS[ldD.st.level] || "original")}). ${escHtml(LD_LEVEL_NOTE[ldD.st.level] || "It picks the highest win score, with a little luck and a lean to its main type.")}</p>` : ""}${ids.length
+    ? `${ldPicksSummary(ids, mode)}<div class="ld-sortrow"><span class="ld-chl" aria-hidden="true">Sort</span>${ldSegs("ld-ssort", LD_PICK_SORTS, mode, "Sort the picks")}</div>${ldPicksList(ids, mode)}`
+    : `<p class="muted">${seat ? "No picks yet." : "No picks yet: tap a card in your pack to pick it."}</p>`}`;
+}
+// the close bar at the bottom of every live-draft sheet, in reach of a right thumb; mid-draft it shows the clock too
+function ldSheetBar(){
+  const live = !!ldS && !ldS.finished && !ldD.shared, clock = live && ldD.st.timer && ldMyPick() && !LD_T.trash;
+  return `<div class="ld-sheetbar">${clock ? `<span class="ld-tmirror" aria-hidden="true"><b>${Math.max(0, Math.ceil((LD_T.deadline ? LD_T.deadline - Date.now() : LD_T.left || ldD.st.timer * 1000) / 1000))}</b>s${LD_T.paused ? " · paused" : " to pick"}</span>` : ""}
+    <button type="button" class="btn primary ld-back" data-close>${live ? "Back to the pack" : "Close"}</button></div>`;
+}
+// redraw an open sheet's bottom bar (the clock, paused or not), keeping the focus on its button
+function ldSheetBarRefresh(){
+  const bar = $("#sheet .ld-sheetbar"); if(!bar || $("#sheetBack").hidden) return;
+  const f = bar.contains(document.activeElement); bar.outerHTML = ldSheetBar(); if(f) $("#sheet .ld-back")?.focus({ preventScroll:true });
+}
 function ldPicksPopup(from = null, seat = 0){
-  openSheet(ldPicksTitle(seat), `<div class="ld-sheet" data-ld-seat="${seat}">${ldPicksBody(seat)}</div>`, { from });
+  openSheet(ldPicksTitle(seat), `<div class="ld-sheet" data-ld-seat="${seat}">${ldPicksBody(seat)}</div>${ldSheetBar()}`, { from });
 }
 // an open My picks (or a seat's pool) keeps up as that seat picks
 function ldPicksRefresh(seat){
   const el = $("#sheet .ld-sheet[data-ld-seat]"); if(!el || $("#sheetBack").hidden || +el.dataset.ldSeat !== seat) return;
   el.innerHTML = ldPicksBody(seat); const h = $("#sheetTitle"); if(h) h.textContent = ldPicksTitle(seat);
+  ldSheetBarRefresh();
 }
 function ldMullPopup(from = null){
   const S = ldS, unused = S.deal.mull.map((ids, s) => ({ s, ids })).filter(x => !S.mullUsed[x.s] && x.ids.length);
   const sec = (h, ids) => `<section class="ld-sec"><h3 class="ld-sech">${h} <span class="muted">· ${plural(ids.length, "card")}</span></h3><ul class="ld-minis">${ids.map(ldMini).join("")}</ul></section>`;
   openSheet("Mulligan packs", `<div class="ld-sheet"><p class="small muted">These cards never joined anyone's picks. With the trashed packs and the unused mulligan packs, the group still sees every card that was dealt.</p>
     ${S.trashed.length ? S.trashed.map(t => sec(`Trashed by ${t.seat ? ldSeatName(t.seat) : "you"} · round ${t.round + 1}`, t.ids)).join("") : `<p>Nobody trashed a pack.</p>`}
-    ${unused.length ? unused.map(x => sec(`Unused · ${x.s ? ldSeatName(x.s) : "your mulligan pack"}`, x.ids)).join("") : ""}</div>`, { from });
+    ${unused.length ? unused.map(x => sec(`Unused · ${x.s ? ldSeatName(x.s) : "your mulligan pack"}`, x.ids)).join("") : ""}</div>${ldSheetBar()}`, { from });
 }
 
 // ---- the draft ----
@@ -8553,31 +8659,56 @@ function ldRender(){
   if(ldS.finished && !ldD.finishedAt){ ldD.finishedAt = Date.now(); ldD.view = "end"; ldSave(); }
   if(ldD.shared || (ldS.finished && ldD.view === "deck")) return ldRenderDeck();
   if(ldS.finished) return ldRenderEnd();
+  // paused before a reload (or a trip to another tab): still paused, with the same time left, until you resume
+  if(ldD.pause){ if(ldD.pause.key === ldUpKey(ldS) && ldMyPick() && ldD.st.timer){ LD_T.paused = true; LD_T.left = Math.max(1000, +ldD.pause.left || 0); } else { delete ldD.pause; ldSave(); } }
   ldRenderDraft();
 }
+const ldMyPick = () => !!ldS && !ldS.finished && ldS.need.has(0) && !ldS.done.has(0);
 const ldUpKey = S => `${S.r}-${S.i}-${S.mullUsed[0] ? 1 : 0}`;
 function ldUp(){   // face-up cards of the pack you hold now: a fresh pack (pick 1) starts face down, a passed pack face up
   const S = ldS, k = ldUpKey(S);
   if(!ldD.up || ldD.up.key !== k) ldD.up = { key:k, list:[] };
   return S.i === 0 ? new Set(ldD.up.list) : null;
 }
-function ldTile(id, i, n, up){
-  const c = cardOf(id), name = cbName(c), tier = cardImage(c) ? foilTier(id) : "none";
+// pos = where the tile sits on screen (the deal-in stagger), i = its place in the pack (flips and "Card 3" go by the pack)
+function ldTile(id, i, n, up, pos = i, top = null){
+  const c = cardOf(id), name = cbName(c), tier = cardImage(c) ? foilTier(id) : "none", fit = up && ldFitsType(id, top);
   const attrs = up ? `class="pk-card ${pkUpClass(c).join(" ")}" data-ld-pop="${escHtml(id)}"${tier !== "none" ? ` data-foil-host data-tier="${tier}"` : ""} aria-label="${escHtml(name)}: show the card"`
     : `class="pk-card" data-ld-flip="${i}" aria-label="Flip card ${i + 1} of ${n}"`;
-  return `<li class="pk-slot" style="--i:${i}"><button type="button" ${attrs}>
+  return `<li class="pk-slot${fit ? " ld-ontype" : ""}" style="--i:${pos}"><button type="button" ${attrs}>
       <span class="pk-inner"><span class="pk-back">${PK_BACK}</span><span class="pk-front">${cardImg(id, { size:"fluid", alt:name, foil:"full" })}</span></span>${up ? pkRibbons(c) : ""}</button>
-    <div class="pk-cap ld-cap">${up ? ldCapHtml(c) : `<span class="pk-cardn">Card ${i + 1}</span>`}</div></li>`;
+    <div class="pk-cap ld-cap">${up ? ldCapHtml(c, fit ? top : null) : `<span class="pk-cardn">Card ${i + 1}</span>`}</div></li>`;
 }
-const ldCapHtml = c => `<button type="button" class="pk-capbtn" data-ld-pop="${escHtml(c.id)}" title="${escHtml(cbName(c))}">${escHtml(cbNameParts(c).main)}</button><button type="button" class="btn small ld-qpick" data-ld-pick="${escHtml(c.id)}" aria-label="Pick ${escHtml(cbName(c))}">Pick</button>`;
+const ldCapHtml = (c, fit = null) => `<button type="button" class="pk-capbtn" data-ld-pop="${escHtml(c.id)}" title="${escHtml(cbName(c))}">${fit ? `<span class="ld-fit" title="Your top type: ${escHtml(TYPE_LABEL[fit] || fit)}">${typeIcon(fit, { size:14, label:false })}<span class="ld-sr">Your top type. </span></span>` : ""}${escHtml(cbNameParts(c).main)}</button><button type="button" class="btn small ld-qpick" data-ld-pick="${escHtml(c.id)}" aria-label="Pick ${escHtml(cbName(c))}">Pick</button>`;
+// your top Pokémon type, once you've 3 or more of it (pack cards of that type, or Trainers for it, get a highlight)
+const ldTopType = () => { const [t] = ldTypeCounts(ldS.picked[0]).filter(([k]) => k !== "multi" && k !== "colorless"); return t && t[1] >= 3 ? t[0] : null; };
+const ldCardTypes = id => { const o = ldInfo(id); return o.mon ? o.types : o.ttypes; };
+const ldFitsType = (id, t) => !!t && ldCardTypes(id).includes(t);
+// the pack on screen: pack order, the strongest first (the win score the timer's autopick uses), or your types first. A pack with
+// face-down cards keeps the pack order (no hints about hidden cards, and nothing moves while you flip); it sorts once all are up.
+// Only the order on screen changes: a pick is the card's id, so the draft, its replay and its share link are the same.
+function ldPackOrder(held, up){
+  const idx = held.map((_, i) => i), mode = ldPref("ld-pack-sort", LD_PACK_SORTS);
+  if(mode === "pack" || (up && up.size < held.length)) return idx;
+  const pw = i => ldPower(held[i]);
+  if(mode === "strong") return idx.sort((a, b) => pw(b) - pw(a) || a - b);
+  const mine = new Map(ldTypeCounts(ldS.picked[0])), fit = i => Math.max(0, ...ldCardTypes(held[i]).map(t => mine.get(t) || 0));
+  return idx.sort((a, b) => fit(b) - fit(a) || pw(b) - pw(a) || a - b);
+}
 function ldBarHtml(){
-  const S = ldS, st = ldD.st, left = Math.max(0, ...S.cur.map(p => p.length)), total = S.i + left;
+  const S = ldS, st = ldD.st, left = Math.max(0, ...S.cur.map(p => p.length)), total = S.i + left, me = ldMyPick() && !LD_T.trash;
   return `<div class="ld-bar" id="ldBar">
     <div class="ld-where"><b>Round ${S.r + 1}<span class="muted"> of ${st.packs}</span></b><span>Pick ${S.i + 1}<span class="muted"> of ${total}</span></span></div>
     <span class="ld-pass d-${ldDirWord(S.dir)}" title="Packs pass ${ldDirWord(S.dir)} this round"><span aria-hidden="true">${S.dir > 0 ? "←" : "→"}</span> <span class="ld-pw">Pass </span>${ldDirWord(S.dir)}</span>
-    ${st.timer ? `<span class="ld-timer" id="ldTimer" role="timer" aria-label="Time left to pick"><span class="ld-tnum">${st.timer}</span><span class="ld-tbar"><i></i></span></span>` : ""}
+    ${st.timer ? `<span class="ld-timer${LD_T.paused ? " paused" : ""}" id="ldTimer" role="timer" aria-label="Time left to pick"><span class="ld-tnum">${st.timer}</span><span class="ld-tbar"><i></i></span></span>
+    <button type="button" class="btn small ld-pause" data-ld-pause aria-pressed="${LD_T.paused}" aria-label="Pause the timer" aria-keyshortcuts="P" title="Pause the timer (P)"${me ? "" : " disabled"}><span class="ld-picon" aria-hidden="true"></span><span class="ld-pw">${LD_T.paused ? "Paused" : "Pause"}</span></button>` : ""}
     <button type="button" class="btn small ld-mine" data-ld-mine aria-haspopup="dialog">My picks <b>${S.picked[0].length}</b></button>
   </div>`;
+}
+// the bottom dock (sticky in thumb reach): My picks on phones (the top bar has it on wider screens) and Reveal all on the right
+function ldDockHtml(n, down){
+  return `<div class="ld-dock"><button type="button" class="btn ld-mine ld-mine-dock" data-ld-mine aria-haspopup="dialog">My picks <b>${ldS.picked[0].length}</b></button>${n
+    ? `<button type="button" class="btn primary ld-reveal" data-ld-reveal${down && !LD_T.paused ? "" : " disabled"}>Reveal all${down ? ` <b>${down}</b>` : ""}</button>` : ""}</div>`;
 }
 function ldSeatsHtml(){
   const S = ldS, n = ldD.st.players;
@@ -8596,45 +8727,77 @@ function ldRenderDraft(anim = true){
     body = `${ldTopHtml(`<p class="pk-status"><span><b>Pack trashed.</b> Its cards leave the draft; your mulligan pack is next.</span></p>`)}
       <div class="pk-table ld-trash"><ul class="pk-cards">${LD_T.trash.map((id, i) => `<li class="pk-slot" style="--i:${i}"><span class="pk-card flipped"><span class="pk-inner"><span class="pk-front">${cardImg(id, { size:"fluid", alt:cbName(cardOf(id)) })}</span></span></span></li>`).join("")}</ul></div>`;
   }else if(me){
-    const down = up ? n - up.size : 0, mull = ldCanMull(S, 0);
+    const down = up ? n - up.size : 0, mull = ldCanMull(S, 0), sort = ldPref("ld-pack-sort", LD_PACK_SORTS), top = ldTopType();
+    const mine = ldTypeCounts(S.picked[0]).filter(([t]) => t !== "multi").slice(0, 3);
     body = `${ldTopHtml(`<p class="pk-status" id="ldStatus">${ldStatusHtml(n, down)}</p>`)}
+      ${n ? `<div class="ld-sortrow ld-psort"><span class="ld-chl" aria-hidden="true">Sort</span>${ldSegs("ld-psort", LD_PACK_SORTS, sort, "Sort the pack")}${mine.length ? `<span class="ld-chips ld-mytypes"><span class="ld-chl">You</span>${mine.map(([t, k]) => ldTypeChip(t, k, false)).join("")}</span>` : ""}
+        ${sort !== "pack" && down ? `<span class="small muted ld-sortnote">Sorts once every card is face up.</span>` : ""}</div>` : ""}
+      ${LD_T.paused ? `<button type="button" class="ld-cover" data-ld-pause aria-describedby="ldTimer"><span><b>Paused</b> – tap to resume</span></button>` : ""}
       ${mull ? `<div class="ld-mull" id="ldMull"><p><b>Mulligan this pack?</b> Once per draft, before your first pick from a fresh pack, you can trash it and open your mulligan pack instead.</p><p class="ld-btns"><button type="button" class="btn small" data-ld-mull>Mulligan this pack</button></p></div>` : ""}
-      <div class="pk-table${anim ? ` ld-in d-${ldDirWord(S.dir)}` : ""}"><ul class="pk-cards">${held.map((id, i) => ldTile(id, i, n, !up || up.has(i))).join("")}</ul></div>`;
+      <div class="pk-table${anim ? ` ld-in d-${ldDirWord(S.dir)}` : ""}"><ul class="pk-cards">${ldPackOrder(held, up).map((i, k) => ldTile(held[i], i, n, !up || up.has(i), k, top)).join("")}</ul></div>
+      ${ldDockHtml(up ? n : 0, down)}`;
   }else{
     const last = S.picked[0][S.picked[0].length - 1], w = [...S.need].filter(s => !S.done.has(s)).length;
     body = `${ldTopHtml("")}<div class="ld-wait"><div class="ld-dots" aria-hidden="true"><i></i><i></i><i></i></div><p><b>${S.need.has(0) ? `Waiting for ${plural(w, "player")}…` : `Your pack is empty this pick. Waiting for ${plural(w, "player")}…`}</b></p>
-      ${last && S.need.has(0) ? `<div class="ld-took"><a href="#card/${encodeURIComponent(last)}" class="ld-mini">${cardImg(last, { size:"fluid", alt:cbName(cardOf(last)) })}</a><p class="small">You took <b>${escHtml(cbName(cardOf(last)))}</b>. The rest of the pack passes ${ldDirWord(S.dir)}.</p></div>` : ""}</div>`;
+      ${last && S.need.has(0) ? `<div class="ld-took"><a href="#card/${encodeURIComponent(last)}" class="ld-mini">${cardImg(last, { size:"fluid", alt:cbName(cardOf(last)) })}</a><p class="small">You took <b>${escHtml(cbName(cardOf(last)))}</b>. The rest of the pack passes ${ldDirWord(S.dir)}.</p></div>` : ""}</div>${ldDockHtml(0, 0)}`;
   }
   ldScreen().innerHTML = `<div class="ld" data-zone="none">
     ${ldBarHtml()}
-    <section class="panel ld-pack" aria-label="Your pack">${body}</section>
+    <section class="panel ld-pack${LD_T.paused && me ? " ld-paused" : ""}" aria-label="Your pack">${body}</section>
     ${LD_PRACTICE}
     <p class="ld-foot small muted">${escHtml(ldSettingsLine(ldD.st, ldD.seed))}</p>
     <p class="ld-btns">${ldAbandonBtn()}</p>
   </div>
+  <p class="ld-sr" id="ldLive" aria-live="polite"></p>
   <div class="pk-toast" id="ldToast" role="status" aria-live="polite" hidden></div>`;
   $$("#screen-live .pk-cards img[data-cimg]").forEach(i => i.loading = "eager");
-  if(LD_T.trash) return;
-  ldClock(me); ldBots();
+  if(!LD_T.trash){ ldClock(me); ldBots(); }
+  ldSheetBarRefresh();
 }
-const ldStatusHtml = (n, down) => `<span>${down ? `Tap a card to flip it · <b>${down}</b> face down` : `Tap a card to see it, or press <b>Pick</b>`}</span>${n ? `<button type="button" class="btn small ghost" data-ld-reveal${down ? "" : " disabled"}>Reveal all</button>` : ""}`;
+const ldStatusHtml = (n, down) => `<span>${LD_T.paused ? "The timer is paused and the pack hidden." : down ? `Tap a card to flip it · <b>${down}</b> face down` : `Tap a card to see it, or press <b>Pick</b>`}</span>`;
 // the pick clock: a countdown while it's your pick; at zero the timer autopicks the highest win score for you
+function ldClockDraw(ms){
+  const st = ldD.st, el = $("#ldTimer"), s = Math.max(0, Math.ceil(ms / 1000));
+  if(el){ $(".ld-tnum", el).textContent = s; el.classList.toggle("low", s <= 5 && !LD_T.paused); $(".ld-tbar i", el).style.transform = `scaleX(${Math.max(0, ms / (st.timer * 1000)).toFixed(3)})`; }
+  const m = $("#sheet .ld-tmirror b"); if(m) m.textContent = s;   // the clock in My picks' bottom bar
+}
 function ldClock(me){
   const st = ldD.st; clearInterval(LD_T.tick); LD_T.tick = 0;
   if(!me || !st.timer){ LD_T.deadline = 0; return; }
+  if(LD_T.paused){ LD_T.deadline = 0; ldClockDraw(LD_T.left); return; }   // paused: the time left stays in LD_T.left
   if(!LD_T.deadline) LD_T.deadline = Date.now() + (LD_T.left || st.timer * 1000);
   LD_T.left = 0;
   const draw = () => {
-    const ms = LD_T.deadline - Date.now(), el = $("#ldTimer");
-    if(el){ const s = Math.max(0, Math.ceil(ms / 1000)); $(".ld-tnum", el).textContent = s; el.classList.toggle("low", s <= 5); $(".ld-tbar i", el).style.transform = `scaleX(${Math.max(0, ms / (st.timer * 1000)).toFixed(3)})`; }
+    const ms = LD_T.deadline - Date.now(); ldClockDraw(ms);
     if(ms <= 0){ clearInterval(LD_T.tick); LD_T.tick = 0; LD_T.deadline = 0; const c = ldAutoCard(ldHeld(ldS, 0)); if(c) ldHumanPick(c, true); }
   };
   draw(); if(LD_T.deadline) LD_T.tick = setInterval(draw, 200);
 }
-document.addEventListener("visibilitychange", () => {   // solo: the clock pauses while the page is in the background
-  if(document.body.dataset.screen !== "live" || !ldD || !ldS || ldS.finished || LD_T.trash) return;
-  if(document.hidden){ if(LD_T.deadline){ LD_T.left = Math.max(1000, LD_T.deadline - Date.now()); clearInterval(LD_T.tick); LD_T.tick = 0; LD_T.deadline = 0; } }
-  else if(LD_T.left) ldClock(ldS.need.has(0) && !ldS.done.has(0));
+// pause (solo practice): the clock stops and the pack is hidden, so a pause can't be used to study it. Saved with the draft
+// (fc-live-draft "pause": { key, left }), so a reload stays paused with the same time left. Never part of the picks: the
+// replay and share links don't change. P on the keyboard, the button by the clock, or the "Paused – tap to resume" cover.
+function ldPause(on, why = ""){
+  if(!ldD || !ldS || ldD.shared || !ldD.st.timer || !ldMyPick() || LD_T.trash || on === LD_T.paused) return;
+  const kb = !!ldScreen()?.contains(document.activeElement);
+  if(on){
+    if(!LD_T.deadline) return;
+    LD_T.left = Math.max(1000, LD_T.deadline - Date.now()); clearInterval(LD_T.tick); LD_T.tick = 0; LD_T.deadline = 0; LD_T.paused = true;
+    ldD.pause = { key: ldUpKey(ldS), left: LD_T.left };
+    if(!$("#sheetBack").hidden && !$("#sheet .ld-sheet")) closeSheet();   // a card popup from the pack closes; My picks can stay
+  }else{ LD_T.paused = false; delete ldD.pause; }
+  ldSave(); clearTimeout(LD_T.sortT); ldRenderDraft(false);
+  if(kb) $(on ? "#screen-live .ld-cover" : "#screen-live [data-ld-pause]")?.focus({ preventScroll:true });
+  setTimeout(() => { const l = $("#ldLive"); if(l) l.textContent = on ? `Timer paused${why ? " " + why : ""}, ${Math.ceil(LD_T.left / 1000)} seconds left. The pack is hidden.` : "Timer running."; }, 120);
+}
+// the page went to the background: pause (with the pack hidden) rather than let the clock run out unseen; resume is a tap
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden && document.body.dataset.screen === "live" && LD_T.deadline) ldPause(true, "while the page was hidden");
+});
+document.addEventListener("keydown", e => {
+  if(e.key !== "p" && e.key !== "P" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.body.dataset.screen !== "live" || !$("#ldBar")) return;
+  if(e.target.closest?.("input, textarea, select, [contenteditable]") || (!$("#sheetBack").hidden && !$("#sheet .ld-sheet"))) return;
+  if(!ldMyPick() || !ldD.st.timer) return;
+  e.preventDefault(); ldPause(!LD_T.paused);
 });
 // computer players pick after a short, random pause each, so passing feels alive (FC.ld.fast = true: at once, for tests)
 function ldBots(){
@@ -8670,13 +8833,15 @@ function ldFocusPack(){
   t.focus({ preventScroll:true });
 }
 function ldHumanPick(card, auto = false){
-  if(!ldS || ldS.finished || !ldS.need.has(0) || ldS.done.has(0) || LD_T.trash || !ldHeld(ldS, 0).includes(card)) return;
+  if(!ldMyPick() || LD_T.trash || LD_T.paused || !ldHeld(ldS, 0).includes(card)) return;
   if(!$("#sheetBack").hidden && !$("#sheet .ld-sheet[data-ld-seat]")) closeSheet();   // an open My picks stays and updates
   const name = cbName(cardOf(card));
+  // a very short buzz on a phone, for a tap (not the timer), unless reduced motion is on
+  if(!auto && !reduceMotion && navigator.userActivation?.isActive && typeof navigator.vibrate === "function") navigator.vibrate(12);
   if(ldCommit(ldRecord(ldS, 0, card, auto)) && auto) ldToast(`Time's up: the timer picked ${name} for you.`);
 }
 function ldMulligan(){
-  const S = ldS; if(!ldCanMull(S, 0)) return;
+  const S = ldS; if(!ldCanMull(S, 0) || LD_T.paused) return;
   const trashed = ldHeld(S, 0).slice();
   LD_T.deadline = 0;
   if(!ldCommit(ldRecord(S, 0, "MULLIGAN"))) return;
@@ -8686,18 +8851,27 @@ function ldMulligan(){
 }
 function ldFlip(btn, delay = 0){
   const i = +btn.dataset.ldFlip, up = ldUp(), held = ldHeld(ldS, 0);
-  if(!up || up.has(i) || !held[i]) return;
+  if(!up || up.has(i) || !held[i] || LD_T.paused) return;
   ldD.up.list.push(i); ldSave();
-  const c = cardOf(held[i]);
+  const c = cardOf(held[i]), top = ldTopType(), fit = ldFitsType(c.id, top) ? top : null;
   const done = () => {
     if(!btn.isConnected || btn.classList.contains("flipped")) return;
     btn.classList.add(...pkUpClass(c)); delete btn.dataset.ldFlip; btn.dataset.ldPop = c.id;
     btn.insertAdjacentHTML("beforeend", pkRibbons(c)); btn.setAttribute("aria-label", `${cbName(c)}: show the card`);
     const tier = cardImage(c) ? foilTier(c.id) : "none"; if(tier !== "none"){ btn.dataset.foilHost = ""; btn.dataset.tier = tier; }
-    const cap = btn.closest(".pk-slot")?.querySelector(".pk-cap"); if(cap) cap.innerHTML = ldCapHtml(c);
+    const slot = btn.closest(".pk-slot"), cap = slot?.querySelector(".pk-cap"); if(cap) cap.innerHTML = ldCapHtml(c, fit); if(fit) slot.classList.add("ld-ontype");
   };
   delay && !reduceMotion ? setTimeout(done, delay) : done();
-  const s = $("#ldStatus"); if(s) s.innerHTML = ldStatusHtml(held.length, held.length - ldUp().size);
+  const down = held.length - ldUp().size, s = $("#ldStatus"); if(s) s.innerHTML = ldStatusHtml(held.length, down);
+  const r = $("#screen-live [data-ld-reveal]"); if(r){ r.disabled = !down; r.innerHTML = `Reveal all${down ? ` <b>${down}</b>` : ""}`; }
+  // the last card is up: a sorted pack takes its sorted order once the flips have played (nothing moves while cards are down)
+  if(!down && ldPref("ld-pack-sort", LD_PACK_SORTS) !== "pack"){
+    const k = ldUpKey(ldS); clearTimeout(LD_T.sortT);
+    LD_T.sortT = setTimeout(() => {
+      if(!ldS || ldUpKey(ldS) !== k || !ldMyPick() || LD_T.paused) return;
+      const kb = !!ldScreen()?.contains(document.activeElement); ldRenderDraft(false); if(kb) ldFocusPack();
+    }, (reduceMotion ? 0 : delay) + 700);
+  }
 }
 function ldRevealAll(){
   $$("#screen-live .pk-card[data-ld-flip]").forEach((b, j) => ldFlip(b, j * 50));
@@ -8845,6 +9019,8 @@ const ldShareUrl = () => { const c = ldShareCode(ldD); return c && location.href
     if(ds.ldPop){ if(ds.foilDragged){ delete ds.foilDragged; return; } ldPop(ds.ldPop, t.closest(".pk-slot")?.querySelector(".pk-card") || t); return; }
     if(ds.ldFlip != null){ ldFlip(t); return; }
     if(t.matches("[data-ld-reveal]")){ ldRevealAll(); return; }
+    if(t.matches("[data-ld-pause]")){ ldPause(!LD_T.paused); return; }
+    if(ds.ldPsort){ store.set("ld-pack-sort", ds.ldPsort); clearTimeout(LD_T.sortT); ldRenderDraft(false); $(`#screen-live [data-ld-psort="${ds.ldPsort}"]`)?.focus({ preventScroll:true }); return; }
     if(ds.ldPick){ ldHumanPick(ds.ldPick); return; }
     if(t.matches("[data-ld-mull]")){
       const box = $("#ldMull");
@@ -8884,11 +9060,17 @@ const ldShareUrl = () => { const c = ldShareCode(ldD); return c && location.href
   el.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "ldSeed"){ e.preventDefault(); ldStart(); } });
   // the card popup's Pick button lives in the sheet, outside the screen
   document.addEventListener("click", e => { const b = e.target.closest?.("#sheet [data-ld-pick]"); if(b){ e.preventDefault(); ldHumanPick(b.dataset.ldPick); } });
+  // My picks' sort (remembered in fc-ld-picks-sort); the sheet keeps its scroll position and the pressed button keeps the focus
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("#sheet [data-ld-ssort]"), el = b && $("#sheet .ld-sheet[data-ld-seat]"); if(!el || !ldS) return;
+    store.set("ld-picks-sort", b.dataset.ldSsort); el.innerHTML = ldPicksBody(+el.dataset.ldSeat);
+    $(`#sheet [data-ld-ssort="${b.dataset.ldSsort}"]`)?.focus({ preventScroll:true });
+  });
 }
 // test hooks (tests/live.mjs): the engine, the draft on screen, fast computer players and an instant timeout
 FC.ld = { clean:ldClean, setCode:ldSetCode, parseSet:ldParseSet, deal:ldDeal, replay:ldReplay, apply:ldApply, run:ldRun, auto:ldAutoCard, bot:ldBotChoice,
   encode:ldEncodePicks, decode:ldDecodePicks, levels:LD_LEVELS, weights:LD_W, ownerPick:ldOwnerPick, explain:(S, s) => { const why = []; const choice = ldBotChoice(S, s, why); return { choice, cards:why, mull:!!why.mull, plan:why.plan || null }; }, mullRules:LD_MULL, tags:Object.keys(LD_TAGS), info:ldInfo, autoDeck:ldAutoDeck, likeness: ids => ldLikeness(ldAutoDeck(ids)), section: id => ldSection(cardOf(id)), stageRank: id => ldStageRank(cardOf(id)), typeKey: id => ldTypeKey(cardOf(id)), sections: LD_SECTIONS.map(x => x[0]), types: LD_TYPE_ORDER, shareCode: () => ldD && ldShareCode(ldD), poolNow:ldPoolNow, record:ldRecord, held:ldHeld,
-  get draft(){ return ldD; }, get state(){ return ldS; }, get fast(){ return LD_T.fast; }, set fast(v){ LD_T.fast = !!v; },
+  get draft(){ return ldD; }, get state(){ return ldS; }, get fast(){ return LD_T.fast; }, set fast(v){ LD_T.fast = !!v; }, get paused(){ return LD_T.paused; }, power:ldPower,
   expire(){ if(LD_T.deadline){ LD_T.deadline = Date.now() - 1; } } };
 /* ===== /LIVE DRAFT ===== */
 
