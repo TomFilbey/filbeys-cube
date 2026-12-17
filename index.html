@@ -765,7 +765,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .st-tier.t-strong{border-color:var(--good);color:var(--good)}
 .st-tier.t-shaky,.st-tier.t-weak{border-color:var(--bad);color:var(--bad)}
 .st-tier.t-few{border-style:dashed;color:var(--ink-3)}
-/* Overpowered types: a tier list. Each tier is a labelled band (label column on desktop, a strip on phones) holding type
+/* Type Tier List (was "Overpowered types"): a tier list. Each tier is a labelled band (label column on desktop, a strip on phones) holding type
    tiles: the type colour (--tc) tints the tile, the score is big, the type's best card sits on the right. An open tile
    spans its band and shows the details below. */
 .st-tyverdict{display:flex;align-items:flex-start;gap:10px;font-weight:700;line-height:1.35}
@@ -828,7 +828,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
   .st-tycards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
 }
 .st-how2 p{font-size:.9rem;color:var(--ink-2);margin:.4em 0}
-/* Overpowered types: the Main / Support / Tech switch (same look as the deck view's List / Cards switch), the chosen
+/* Type Tier List: the All / Main / Support / Tech / Focused switch (same look as the deck view's List / Cards switch), the chosen
    role's one-line meaning, small-sample tiles (fewer than TR_FEW decks: dashed, faded score, "n<5"), retired tags and the
    Focused tab's group badge and best finishes, and the Tech tab's top tech cards (scan tiles like Cards that win; phones
    show 8 in two columns) */
@@ -920,7 +920,7 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 /* Best in class: the same tiles as Cards that win, a category label in place of the rank */
 .st-bgrp{margin:6px 0 10px;font:800 .87rem var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .st-bgrp ~ .st-bgrp{margin-top:18px}
-/* Role chips (.tr-role) under the Overpowered types switch: Main solid, Support light, Tech striped, Focused outlined */
+/* Role chips (.tr-role) under the Type Tier List switch: Main solid, Support light, Tech striped, Focused outlined */
 .tr-role{display:inline-block;padding:0 6px;border-radius:6px;border:1.5px solid var(--ink-2);font:800 .78rem/1.6 var(--font-display);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--ink)}
 .tr-role.r-main{background:var(--ink-2);color:var(--paper)}
 .tr-role.r-support{background:color-mix(in srgb,var(--ink-2) 30%,var(--paper))}
@@ -3893,7 +3893,7 @@ globalThis.FC = FC;   // handy in the console and for tests
 // the top bar and tucks away with it (--chrome-top / --tuck-h):
 //   #stats           Town spotlight · Hall of Fame · Victory Road (standings) · Rise and Fall
 //   #stats/hof       jumps to the Hall of Fame;  #stats/ratings jumps to Victory Road
-//   #stats/cards     Overpowered types · Cards that win · Best in class · the Ranger's notice board (swap-outs)
+//   #stats/cards     Type Tier List · Cards that win · Best in class · the Ranger's notice board (swap-outs)
 //   #stats/honours   Honours: awards (named after cube cards), trophies and the Hall of Records, all in one flow
 // The chip for the section you're reading lights up (stSpyUpdate: allows for the sticky header; at the very bottom
 // the last chip lights). Links keep "?at=k".
@@ -4450,18 +4450,18 @@ const ST_HOW_WIN = `<details class="st-fold st-how2"><summary>How is this worked
 const stCurTypes = () => { const s = new Set(); for(const c of CARDS.values()) if(c.inCube && c.category === "pokemon" && c.type) s.add(c.type); return TYPES.filter(t => s.has(t)); };
 const stTypical = rows => rows.length ? `typically ${ordinal(Math.max(1, Math.round(mean(rows.map(s => s.place)))))} of ${Math.round(mean(rows.map(s => EVENTS[s.n - 1].players)))}` : "";
 
-/* ---------- Overpowered types: a tier list, for each role ----------
+/* ---------- Type Tier List (id st-types; was "Overpowered types"): a tier list, for each role ----------
    A switch (All / Main / Support / Tech / Focused, ST.role; Main until you pick, saved as fc-st-role) picks the view; All
    is the role mix per type (stMixBody). A type's decks
    in a role come from the points rule (trModel, below). The type views list current types only (Dragon left the cube on
    2024-07-21; Fairy has gone too), with a one-line note naming any left out. Focused tiers deck groups by how many types
-   they splash as Tech (0–1, 2, 3+), with their best finishes in the details; Tech adds the top tech cards. The rest of the site
+   of Pokémon they play (1–2, 3, 4, 5+; Main, Support and Tech all count), with their best finishes in the details; Tech adds the top tech cards. The rest of the site
    still uses each deck's own types (s.types, TYPE_STATS); "What changed" in the explainer compares the two.
    Each type with decks in the role lands in one tier from its win score w and its luck range c = stCalm(decks):
      Overpowered    w > 50 + c               winning more than luck explains
-     Strong         50 + 3 < w ≤ 50 + c      ahead, but it could be luck
+     Strong         50 + 3 < w ≤ 50 + c      ahead of the pack (still inside the luck range)
      Balanced       47 ≤ w ≤ 53              (ST_BAL = 3 either side of 50)
-     Struggling     50 − c ≤ w < 47          behind, but it could be luck
+     Struggling     50 − c ≤ w < 47          behind the pack (still inside the luck range)
      Underpowered   w < 50 − c               losing more than luck explains
    Overpowered and Underpowered are checked first, so with very many decks (c ≤ 3) they win over Balanced. Types with
    fewer than WIN_MIN decks go in their own "Too few decks" row (organiser), like cards.
@@ -4472,9 +4472,9 @@ const stTypical = rows => rows.length ? `typically ${ordinal(Math.max(1, Math.ro
 const ST_BAL = 3;
 const ST_TYTIERS = [
   { key:"op", label:"Overpowered", sub:"Winning more than luck explains", none:"No type yet" },
-  { key:"strong", label:"Strong", sub:"Ahead, but it could be luck", none:"None" },
+  { key:"strong", label:"Strong", sub:"Ahead of the pack", none:"None" },
   { key:"even", label:"Balanced", sub:`Within ${ST_BAL} of 50`, none:"None" },
-  { key:"low", label:"Struggling", sub:"Behind, but it could be luck", none:"None" },
+  { key:"low", label:"Struggling", sub:"Behind the pack", none:"None" },
   { key:"up", label:"Underpowered", sub:"Losing more than luck explains", none:"" },
   { key:"few", label:"Too few decks", sub:`Fewer than ${WIN_MIN} decks so far`, none:"" },
 ];
@@ -4508,11 +4508,12 @@ function stTypeModel(role = "main"){
       mix:Object.fromEntries(TR_ROLES.map(([r]) => [r, T.roles[r][t].n])) };
   }).filter(Boolean).sort((a, b) => b.w - a.w || b.decks - a.decks);
 }
-// Focused: decks grouped by how many types they splash as Tech (0–1, 2, 3+), tiered like the types
-const ST_FOCUS = [["f0", "0–1", "0–1 tech types", n => n <= 1], ["f2", "2", "2 tech types", n => n === 2], ["f3", "3+", "3+ tech types", n => n >= 3]];
+// Focused: decks grouped by how many types of Pokémon they play (every type counts, whatever its role: Main, Support or
+// Tech), tiered like the types. 1–2 / 3 / 4 / 5+ gives groups of about 25 decks each.
+const ST_FOCUS = [["f2", "1–2", "1–2 types", n => n <= 2], ["f3", "3", "3 types", n => n === 3], ["f4", "4", "4 types", n => n === 4], ["f5", "5+", "5+ types", n => n >= 5]];
 function stFocusModel(){
-  const T = trModel(), nTech = d => Object.values(d.prof).filter(p => p.role === "tech").length;
-  return ST_FOCUS.map(([key, short, label, f]) => { const rows = T.decks.filter(d => f(nTech(d))).map(d => d.s);
+  const T = trModel(), nTypes = d => Object.keys(d.prof).length;
+  return ST_FOCUS.map(([key, short, label, f]) => { const rows = T.decks.filter(d => f(nTypes(d))).map(d => d.s);
     return rows.length ? { key, short, label, role:"focus", ...stRowsStats(rows, T.decks.length) } : null; }).filter(Boolean);
 }
 // the switch: All (the role mix), the three roles and Focused (ST.role, saved as fc-st-role; Main until you pick one)
@@ -4524,22 +4525,39 @@ const ST_ASK = {
   main:"Which type wins most as a deck's main type?",
   support:"Which type makes the best partner?",
   tech:"Which type is the best splash of a card or two?",
-  focus:"Do decks with fewer splashes win more?" };
+  focus:"Do decks with fewer types win more?" };
+// the answer line under each tab's question: one short, confident line from what stands out in the data (wins = 1st
+// places, podiums = top 3, decks), picked by situation: a close race at the top, a surprise (a partner type outscoring
+// every main type; the only splash that pays), a clear leader; plus a type that hasn't won yet when it fits. Small
+// samples get "(only N decks so far)" rather than doubt.
+function stTypeLine(M, role){
+  const ok = M.filter(x => x.decks >= WIN_MIN); if(!ok.length) return { s:"Too few decks to tell yet." };
+  const top = ok[0], next = ok[1], pods = x => x.golds + x.silvers + x.bronzes, few = x => x.decks < TR_FEW ? ` (only ${plural(x.decks, "deck")} so far)` : "";
+  const rec = x => `${x.golds ? plural(x.golds, "win") : "no wins"}${pods(x) > x.golds ? ` and ${plural(pods(x), "podium")}` : ""} from ${plural(x.decks, "deck")}`;
+  const noun = { main:"as a main type", support:"as a partner", tech:"as a splash" }[role];
+  let s;
+  const bestMain = role === "support" ? stTypeModel("main").find(x => x.decks >= WIN_MIN) : null;
+  const winners = ok.filter(x => x.w > 50);
+  if(next && top.w - next.w <= 1) s = `${top.label} (${top.w}) and ${next.label} (${next.w}) are neck and neck at the top${top.golds && top.golds === next.golds ? `, ${plural(top.golds, "win")} each` : top.golds || next.golds ? `, with ${top.golds} and ${next.golds} wins` : ""}.`;
+  else if(bestMain && top.w > bestMain.w) s = `Surprise: ${top.label} ${noun} scores ${top.w}, more than any main type${few(top)}.`;
+  else if(role === "tech" && winners.length === 1 && ok.length > 2) s = `${top.label} is the only splash that pays: ${top.w} from ${plural(top.decks, "deck")}${few(top) ? few(top) : ""}.`;
+  else s = `${top.label} ${{ main:"leads the pack", support:"is the best partner", tech:"is the best splash" }[role]}: ${rec(top)}${few(top)}.`;
+  const dry = ok.filter(x => x !== top && !x.golds && x.decks >= 8).sort((a, b) => b.decks - a.decks)[0];
+  if(dry){ const add = ` ${dry.label} hasn't won ${noun} yet (${plural(dry.decks, "deck")}).`; if((s + add).length <= 120) s += add; }
+  return { s, lead:top };
+}
 function stTypeVerdict(M, role){
   let icon = "", s;
   if(role === "focus"){
     const sp = M.filter(x => x.decks >= TR_FEW), a = sp[0], z = sp[sp.length - 1], d = sp.length > 1 ? a.w - z.w : 0;
-    s = sp.length < 2 ? "Too few decks to tell yet." : d >= 5 ? `Yes. Decks with ${a.short} splashes score ${a.w}; with ${z.short}, ${z.w}.`
-      : d <= -5 ? `No, the opposite. Decks with ${z.short} splashes score ${z.w}; with ${a.short}, ${a.w}.` : `Not really. ${a.short} splashes score ${a.w}; ${z.short}, ${z.w}.`;
+    const steps = sp.length > 2 && sp.every((x, i) => !i || x.w < sp[i - 1].w);   // each extra type scores lower
+    const nb = x => x.short.replace("–", "–&#8288;");   // keep 1–2 on one line
+    s = sp.length < 2 ? "Too few decks to tell yet." : d >= 5 ? `Focused decks win more: ${a.w} for decks with ${nb(a)} types, ${z.w} for ${z.short}.${steps ? " Every extra type costs points." : ""}`
+      : d <= -5 ? `Mixing pays: decks with ${nb(z)} types score ${z.w}, vs ${a.w} for ${nb(a)}.` : `The number of types barely matters: ${a.w} with ${nb(a)}, ${z.w} with ${nb(z)}.`;
     icon = a ? `<span class="st-fic st-ficsm" aria-hidden="true">${escHtml(a.short)}</span>` : "";
   } else {
-    const by = k => M.filter(x => x.tier === k), nm = a => stAnd(a.map(x => x.label)), op = by("op"), up = by("up");
-    const lead = op[0] || M.find(x => x.decks >= WIN_MIN);
-    s = !lead ? "Too few decks to tell yet."
-      : op.length ? `${nm(op)} ${op.length > 1 ? "win" : "wins"} clearly more than luck explains${op.some(x => x.decks < TR_FEW) ? ", though from very few decks" : ""}.`
-      : `${lead.label} leads with ${lead.w}, but that could still be luck.`;
-    if(up.length) s += ` ${nm(up)} ${up.length > 1 ? "lose" : "loses"} clearly more.`;
-    icon = lead ? typeIcon(lead.type, { size:28, label:false }) : "";
+    const v = stTypeLine(M, role); s = v.s;
+    icon = v.lead ? typeIcon(v.lead.type, { size:28, label:false }) : "";
   }
   return `<div class="st-ask">${icon}<div><h3 class="st-askq">${ST_ASK[role]}<button type="button" class="st-askhow" data-st-how aria-label="How is this worked out?" data-tip="How is this worked out?">ⓘ</button></h3>
     <p class="st-tyverdict">${s}</p></div></div>`;
@@ -4657,7 +4675,7 @@ function stTypesBody(role = ST.role){
     return `<section class="st-tl k-${tl.key}${list.length ? "" : " is-none"}" aria-labelledby="stTl-${tl.key}">
       <h3 class="st-tll" id="stTl-${tl.key}"><b>${tl.label}</b><span>${escHtml(tl.sub)}</span></h3>
       ${list.length ? `<ul class="st-tys" aria-labelledby="stTl-${tl.key}">${list.map(stTypeTile).join("")}</ul>` : `<p class="st-tlnone">${focus ? "None" : tl.none}</p>`}</section>`; }).join("");
-  const table = `<div class="scroll-x"><table class="t"><thead><tr><th>${focus ? "Tech types in the deck" : "Type"}</th><th class="r">Score</th><th>Tier</th><th class="r">Decks</th><th class="r">Share</th><th>Could be luck</th><th>Typical finish</th><th class="r">Wins</th><th class="r">2nd</th><th class="r">3rd</th><th class="r">Match win</th>${focus ? "" : "<th>Best card</th>"}</tr></thead><tbody>${
+  const table = `<div class="scroll-x"><table class="t"><thead><tr><th>${focus ? "Types in the deck" : "Type"}</th><th class="r">Score</th><th>Tier</th><th class="r">Decks</th><th class="r">Share</th><th>Could be luck</th><th>Typical finish</th><th class="r">Wins</th><th class="r">2nd</th><th class="r">3rd</th><th class="r">Match win</th>${focus ? "" : "<th>Best card</th>"}</tr></thead><tbody>${
     M.map(x => `<tr${x.decks < TR_FEW ? ` class="muted"` : ""}><td>${focus ? escHtml(x.label) : typeChip(x.type)}</td><td class="r num">${x.w}</td><td>${stTyTier(x.tier).label}${x.decks < TR_FEW ? ` (n&lt;${TR_FEW})` : ""}</td><td class="r num">${x.decks}</td><td class="r num">${pct(x.share)}</td><td>${Math.max(0, 50 - x.c)}–${Math.min(100, 50 + x.c)}</td><td>${stTypical(x.rows).replace("typically ", "")}</td><td class="r num">${x.golds}</td><td class="r num">${x.silvers}</td><td class="r num">${x.bronzes}</td><td class="r num">${pct(x.matchWin)}</td>${focus ? "" : `<td>${x.cards[0] ? stCardLink(x.cards[0].id) : "–"}</td>`}</tr>`).join("")}</tbody></table></div>`;
   // the type views leave retired types out (Dragon left the cube on 2024-07-21); one line says which, with their decks in this role
   const out = focus ? [] : TYPES.filter(t => !stCurTypes().includes(t) && trModel().roles[role][t].n);
@@ -4676,7 +4694,7 @@ function stTypesHow(){
   <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
 }
 function stTypesHtml(){
-  const head = signHeading("Overpowered types", { plain:"Type tier list" });
+  const head = signHeading("Type Tier List", { plain:"How each type does" });
   if(!trModel().decks.length) return stSec("st-types", "wilds", head, `<div class="panel"><div class="empty">Type tiers appear once a draft has deck lists.</div></div>`);
   return stSec("st-types", "wilds", head, `<div class="panel">
     <div class="st-rolebar">${stRoleSwitch()}</div>
@@ -4724,7 +4742,7 @@ function trModel(){
   return trM = { decks, roles, tech };
 }
 FC.trModel = trModel;   // for tests and the check against the type-roles analysis
-// Top tech cards (only in the Tech view of Overpowered types): the cards most often played as Tech, as scan tiles like
+// Top tech cards (only in the Tech view of the Type Tier List): the cards most often played as Tech, as scan tiles like
 // Cards that win, with tech plays and those decks' win score; under TR_FEW plays a tile is faded and tagged n<5. Phones
 // show the top 8 in two columns, wider screens the top 12; the table has all 12.
 function stTechCards(){
@@ -4758,7 +4776,7 @@ function trHowHtml(M){
     <li><b>Main:</b> the type with the most points. Another type is Main too if it has at least ${TR_MAIN_PTS} points (about a 2-2-2 line) and at least half the top type's points, so a deck can have two Main types.</li>
     <li><b>Support:</b> not Main, but at least ${TR_SUP_BASICS} Basics and at least ${TR_SUP_PTS} points: a real line backing up the Main type.</li>
     <li><b>Tech:</b> every other type with a Pokémon in the deck, such as a single card or a thin line. A deck counts once for each of its types, in that type's role.</li>
-    <li><b>Focused:</b> decks grouped by how many types they play as Tech: 0–1, 2, or 3 and more.</li>
+    <li><b>Focused:</b> decks grouped by how many types of Pokémon they play: 1–2, 3, 4, or 5 and more. Every type counts, whatever its role, so a deck with one Main type, one Support and two Tech types has 4.</li>
     ${trExample(M)}
     <li><b>Small samples:</b> a tile from fewer than ${TR_FEW} decks (or a tech card with fewer than ${TR_FEW} plays) is faded and marked n&lt;${TR_FEW}. Read it as a hint, not a result. Only drafts with deck lists count.</li>
     </ul></details>`;
