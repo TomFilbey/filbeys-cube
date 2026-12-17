@@ -142,6 +142,88 @@ try {
     if (!(nBreak > 0) || !(nLvx > 0) || want !== nLvx) fails.push(`cube @${w}: BREAK and LV.X (with retired) should each find cards (BREAK ${nBreak}, LV.X ${nLvx}, tiles ${want})`);
     await b.eval(`localStorage.removeItem("fc-cube-filters")`);
   }
+  // Drafts search and filters: the search finds a player (not "Rotom" for "tom"), a card from a partial, accented or
+  // misspelt name, and a draft by number; filters combine, show as removable chips and clear; the state round-trips
+  // through the hash; a deck result opens its deep link; on phones the Filters sheet opens and Back closes it (keeping the
+  // picks), with 44px tap targets and no sideways scroll at 360
+  const drType = (q) => b.eval(`(() => { const i = document.getElementById("drQ"); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event("input", { bubbles:true })); })()`);
+  const drRes = () => b.eval(`({ decks: [...document.querySelectorAll("#drRgD + .dr-rlist .dr-res")].map(li => ({ l1: li.querySelector(".l1").textContent.replace(/\\s+/g, " "), href: li.querySelector("[data-drr]").getAttribute("href"), cards: [...li.querySelectorAll(".dr-rmatch a.cl[data-card]")].map(a => a.textContent) })),
+    drafts: [...document.querySelectorAll("#drRgT + .dr-rlist [data-drr]")].map(a => a.getAttribute("href")), count: document.getElementById("drCount").textContent, hash: location.hash })`);
+  for (const [w, h, mobile] of [[360, 740, true], [1280, 900, false]]) {
+    await b.viewport(w, h, mobile);
+    const tag = `drafts search @${w}`;
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#drafts", 1800);
+    await drType("tom"); await new Promise((ok) => setTimeout(ok, 400));
+    let r = await drRes();
+    if (!r.decks.length || !r.decks.every((d) => /Tom F\./.test(d.l1)) || r.hash !== "#drafts?q=tom") fails.push(`${tag}: "tom" should find only Tom F.'s decks and put q=tom in the hash (${JSON.stringify({ n: r.decks.length, first: r.decks[0]?.l1, hash: r.hash })})`);
+    for (const [q, want] of [["Pokémon comm", /^Pokemon Communication/], ["gardevior", /^Gardevoir/], ["rare candy", /^Rare Candy/]]) {
+      await drType(q); await new Promise((ok) => setTimeout(ok, 400));
+      r = await drRes();
+      if (!r.decks.length || !r.decks.every((d) => d.cards.some((c) => want.test(c)))) fails.push(`${tag}: "${q}" should find decks with the card marked (${JSON.stringify(r.decks.slice(0, 2))})`);
+    }
+    await drType("Draft 7"); await new Promise((ok) => setTimeout(ok, 400));
+    r = await drRes();
+    if (r.drafts.join() !== "#draft/2023-01-29" || r.decks.length !== 10 || !r.decks.every((d) => d.href.startsWith("#draft/2023-01-29/"))) fails.push(`${tag}: "Draft 7" should find Town 7 and its 10 decks (${JSON.stringify({ drafts: r.drafts, decks: r.decks.length })})`);
+    // keyboard: "/" focuses the search, ↓ walks into the results
+    await b.eval(`document.activeElement.blur(); document.dispatchEvent(new KeyboardEvent("keydown", { key:"/", bubbles:true, cancelable:true }))`);
+    const k1 = await b.eval(`document.activeElement?.id`);
+    await b.eval(`document.getElementById("drQ").dispatchEvent(new KeyboardEvent("keydown", { key:"ArrowDown", bubbles:true, cancelable:true }))`);
+    const k2 = await b.eval(`document.activeElement?.matches("[data-drr]") ? document.activeElement.getAttribute("href") : null`);
+    if (k1 !== "drQ" || !k2) fails.push(`${tag}: "/" should focus the search and ↓ the first result (${k1}, ${k2})`);
+    // a deck result opens its deep link: the town page, that deck open, in view and lit up
+    await drType("guzma"); await new Promise((ok) => setTimeout(ok, 400));
+    const href = await b.eval(`(() => { const a = document.querySelector("#drRgD + .dr-rlist [data-drr]"); const h = a.getAttribute("href"); a.click(); return h; })()`);
+    await new Promise((ok) => setTimeout(ok, 900));
+    const dl = await b.eval(`(() => { const d = document.getElementById("dr-deck-" + ${JSON.stringify(href.split("/")[2])}); const r = d?.getBoundingClientRect();
+      return { hash: location.hash, open: !!d?.open, hl: !!d?.classList.contains("dr-hl"), inView: !!r && r.top >= 0 && r.top < innerHeight }; })()`);
+    if (!/^#draft\/\d{4}-\d\d-\d\d\/[\w-]+$/.test(href) || dl.hash !== href || !dl.open || !dl.hl || !dl.inView) fails.push(`${tag}: a deck result should open ${href} with that deck open, shown and highlighted (${JSON.stringify(dl)})`);
+    // the hash round trip: a shared link restores the search and filters, and stays as it was
+    const link = "#drafts?q=guzma&t=fighting&y=2024";
+    await b.goto("about:blank", 200);
+    await b.goto(base + link, 1800);
+    const rt = await b.eval(`({ q: document.getElementById("drQ").value, chips: [...document.querySelectorAll("#drActive [data-drrm]")].map(x => x.dataset.drrm).join(), hash: location.hash,
+      towns: [...document.querySelectorAll("#drRgD + .dr-rlist .l2")].map(x => x.textContent.match(/Town (\\d+)/)[1]) })`);
+    if (rt.q !== "guzma" || rt.chips !== "t:fighting,y:2024" || rt.hash !== link || !rt.towns.length || !rt.towns.every((n) => +n >= 9)) fails.push(`${tag}: ${link} should restore the search and filters (${JSON.stringify(rt)})`);
+    // the type filter uses the points-rule Main types; "Include Support and Tech" widens it (Tom F. 18 Aug 2024: Lightning is Tech)
+    const tomL = async (extra) => { await b.goto("about:blank", 200); await b.goto(base + "#drafts?q=tom&t=lightning" + extra, 1800);
+      return b.eval(`[...document.querySelectorAll("#drRgD + .dr-rlist [data-drr]")].map(a => a.getAttribute("href"))`); };
+    const mainL = await tomL(""), anyL = await tomL("&role=any");
+    if (mainL.includes("#draft/2024-08-18/tom-f") || !anyL.includes("#draft/2024-08-18/tom-f") || anyL.length < mainL.length) fails.push(`${tag}: Lightning as Main should leave out Tom F.'s 2024-08-18 deck (Lightning Tech) and role=any should include it (${JSON.stringify({ mainL, anyL })})`);
+    // filters combine and clear: on phones through the sheet (Back closes it, the picks stay), on desktop inline
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#drafts", 1800);
+    await b.eval(`document.getElementById("drFBtn").click()`);
+    await new Promise((ok) => setTimeout(ok, 600));
+    const P = mobile ? "#sheet" : "#drFp";
+    const op = await b.eval(`({ sheet: !document.getElementById("sheetBack").hidden, inline: !document.getElementById("drFp").hidden, chips: document.querySelectorAll("${P} .dr-chip").length,
+      small: [...document.querySelectorAll("${P} .dr-chip, ${P} #drCardQ, #drFBtn, .dr-search")].filter(x => x.getBoundingClientRect().height < ${mobile ? 44 : 40} - 0.5).map(x => x.textContent.trim() || x.id).slice(0, 3),
+      wide: document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll("${P} *")].some(x => x.getBoundingClientRect().right > innerWidth + 1) })`);
+    if (mobile ? !op.sheet || op.inline : op.sheet || !op.inline) fails.push(`${tag}: Filters should open ${mobile ? "the sheet" : "the inline panel"} (${JSON.stringify(op)})`);
+    if (op.chips < 20 || op.small.length || op.wide) fails.push(`${tag}: the filter panel should have full-size tap targets and fit the screen (${JSON.stringify(op)})`);
+    await b.eval(`document.querySelector('${P} [data-drf="t:fire"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
+    await b.eval(`document.querySelector('${P} [data-drf="place:podium"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
+    if (mobile) {
+      const foot = await b.eval(`document.querySelector("#sheet .dr-fp-foot [data-close]").textContent`);
+      await b.eval(`history.back()`); await new Promise((ok) => setTimeout(ok, 900));
+      const bk = await b.eval(`({ hidden: document.getElementById("sheetBack").hidden, screen: document.body.dataset.screen, hash: location.hash })`);
+      if (!bk.hidden || bk.screen !== "drafts" || bk.hash !== "#drafts?t=fire&place=podium" || !/^Show \d+ drafts?$/.test(foot)) fails.push(`${tag}: Back should close the filter sheet and keep the picks in the hash (${JSON.stringify({ ...bk, foot })})`);
+    }
+    const cf = await b.eval(`({ hash: location.hash, chips: [...document.querySelectorAll("#drActive [data-drrm]")].map(x => x.dataset.drrm).join(), clear: !!document.querySelector("#drActive [data-dr-clear]"), btn: document.getElementById("drFBtn").textContent,
+      count: document.getElementById("drCount").textContent, why: (() => { const L = [...document.querySelectorAll("#drList .dr-why li")].filter(li => !li.matches(".muted")); return L.length > 0 && L.every(li => li.querySelector('.dr-icons [aria-label="Fire"]') && li.querySelector(".dr-medal")); })(),
+      wide: document.documentElement.scrollWidth > innerWidth + 1 })`);
+    if (cf.hash !== "#drafts?t=fire&place=podium" || cf.chips !== "t:fire,place:podium" || !cf.clear || !/Filters\s*2/.test(cf.btn) || !/\d+ of 11 drafts · \d+ matching deck/.test(cf.count) || !cf.why || cf.wide) fails.push(`${tag}: Fire + Podium should combine into two removable chips with Clear all and a count (${JSON.stringify(cf)})`);
+    await b.eval(`document.querySelector("#drActive [data-dr-clear]").click()`); await new Promise((ok) => setTimeout(ok, 300));
+    const cl = await b.eval(`({ hash: location.hash, active: document.getElementById("drActive").hidden, count: document.getElementById("drCount").textContent })`);
+    if (cl.hash !== "#drafts" || !cl.active || cl.count !== "11 drafts, newest first") fails.push(`${tag}: Clear all should reset the filters and the hash (${JSON.stringify(cl)})`);
+    if (mobile) {
+      await drType("pokemon"); await new Promise((ok) => setTimeout(ok, 400));
+      const ov = await b.eval(`({ wide: document.documentElement.scrollWidth > innerWidth + 1, bar: Math.round(document.getElementById("drBar").getBoundingClientRect().top), sticky: getComputedStyle(document.getElementById("drBar")).position })`);
+      await b.eval(`scrollTo(0, 1500)`); await new Promise((ok) => setTimeout(ok, 300));
+      const st = await b.eval(`(() => { const r = document.getElementById("drBar").getBoundingClientRect(), t = document.getElementById("topbar").getBoundingClientRect(); return { top: Math.round(r.top), under: Math.round(t.bottom) }; })()`);
+      if (ov.wide || ov.sticky !== "sticky" || st.top < st.under - 1 || st.top > st.under + 8) fails.push(`${tag}: with a search the page shouldn't scroll sideways, and the search bar should stick just under the top bar (${JSON.stringify({ ...ov, ...st })})`);
+    }
+  }
   // Town page decks: List by default on phones and Cards on desktop, until a pick (remembered in fc-deck-view);
   // #draft/<date>/<slug> opens that deck, scrolls to it and lights it up, and its button copies that same link;
   // the deck photo popup never scrolls, so its zoom buttons stay in view
@@ -197,5 +279,5 @@ try {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), the town page decks (default view, deck links, photo popup) and the Types by role section`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup) and the Types by role section`);
 process.exit(fails.length ? 1 : 0);
