@@ -7827,8 +7827,8 @@ const LD_ROLE_LIST = {
   refresh: ["professor-juniper", "professor-oak-s-new-theory", "steven-s-advice", "tate-liza", "cynthia", "n", "rocket-s-admin"],
   draw: ["octillery-bkt-33", "bibarel-brs-121-swsh188", "pidgeotto-teu-123", "zebstrika-lot-82"],
   accel: ["flaaffy-evs-55-swsh122-fst-280", "eelektrik-nvi-40", "baxcalibur-svp-019", "blastoise-pogo-17", "emboar-blw-20-bw21-nxd-100-ltr-27"],
-  op: ["guzma", "prime-catcher-ace-spec", "pokemon-catcher", "gust-of-wind", "lysandre", "rare-candy-old", "rare-candy-new", "pokemon-breeder", "goop-gas-attack", "hex-maniac", "pidgeot-rg-10", "pidgeot-ex-obf-164"],
-  strong: ["vs-seeker", "super-rod", "rescue-stretcher", "sacred-ash", "scoop-up-net", "acerola", "item-finder", "junk-arm", "dowsing-machine-ace-spec", "computer-search-bs2-101", "computer-search-ace-spec",
+  op: ["guzma", "prime-catcher-ace-spec", "pokemon-catcher", "gust-of-wind", "lysandre", "rare-candy-old", "rare-candy-new", "pokemon-breeder", "goop-gas-attack", "hex-maniac", "pidgeot-rg-10", "pidgeot-ex-obf-164", "computer-search-ace-spec"],
+  strong: ["vs-seeker", "super-rod", "rescue-stretcher", "sacred-ash", "scoop-up-net", "acerola", "item-finder", "junk-arm", "dowsing-machine-ace-spec", "computer-search-bs2-101",
     // added from the deck study (top 3 in at least half of 6+ games), not on the organiser's list
     "exp-share", "pot-helmet", "clefable-ju-1-ju-17-b2-5", "cleffa-n1-20-cel-20", "aerodactyl-teu-130", "team-galactic-s-wager", "eevee-wizards-black-star-promo-11", "oranguru-ssh-148-viv-199-shf-sv098"],
   // caught by the text rules but not staples: Energy-on-attach side effects
@@ -7836,13 +7836,20 @@ const LD_ROLE_LIST = {
 };
 const LD_ROLE_OF = new Map(Object.entries(LD_ROLE_LIST).flatMap(([r, ids]) => ids.map(id => [id, r])));
 const LD_ROLE_HALF = { "blastoise-pogo-17": .5 };   // its acceleration ends your turn: worth half
+// ACE SPECs ranked by what they do (the OP lift × this): any card or any Pokémon from the deck, or a gust that also switches,
+// is top tier; hand disruption, mass search, recovery and Energy are the middle; HP / Knock Out insurance Tools, a status, a
+// deck mill, Tool / Stadium removal, Tool search, a switch, a pick-up and one-Stage-1 search are the bottom
+const LD_ACE_TIER = { "computer-search-ace-spec":1.5, "master-ball-ace-spec":1.5, "prime-catcher-ace-spec":1.5,
+  "amulet-of-hope-ace-spec":.5, "survival-brace-ace-spec":.5, "life-dew-ace-spec":.5, "deluxe-bomb-ace-spec":.5, "dangerous-laser-ace-spec":.5,
+  "brilliant-blender-ace-spec":.5, "megaton-blower-ace-spec":.5, "treasure-tracker-ace-spec":.5, "scramble-switch-ace-spec":.5,
+  "scoop-up-cyclone-ace-spec":.5, "grand-tree-ace-spec":.5 };
 // "most ACE SPECs" are OP: all but those with a below-average win score from real games (those count as strong)
 function ldRole(id, c, mon, own, ws, played){
   if(LD_ROLE_OF.has(id)){ const r = LD_ROLE_OF.get(id); return r === "none" ? null : r; }
   if(mon){
     if(/(search your deck for (a|any 1|any) card|choose any 1 card from your deck)[^.]{0,30}into your hand/i.test(own)) return /when you play/i.test(own) ? "strong" : "op";   // Quick Search; a one-time tutor is strong
     if(LD_TAGS.accel[0].test(own)) return "accel";
-    if(/\bdraw\b/i.test(own)) return "draw";
+    if(/\bdraw\b|look at the top \d+ cards of your deck[^.]{0,80}(put|choose) (1|one|a card|any 1)[^.]{0,60}into your hand/i.test(own)) return "draw";
     return null;
   }
   if(c.category === "ace-spec") return played && ws < 50 ? "strong" : "op";
@@ -7851,7 +7858,7 @@ function ldRole(id, c, mon, own, ws, played){
   if(/stage 2[^.]{0,80}(matching basic|on (the|a|1 of your) basic)|skipping the stage 1/i.test(own)) return "op";              // skip Stage 1
   if(LD_TAGS.search[0].test(own) && c.category !== "special-energy") return "search";
   if(/\bdraw (\d+|that many|cards|until|up to \d|a card for each)\b/i.test(own) && !/\bdraw (1|a) card\b(?! for each)/i.test(own)) return "refresh";
-  if(LD_TAGS.recovery[0].test(own) || /\bheal\b|put [^.]{0,40}(your )?(active )?pok[eé]mon[^.]{0,40}into your hand/i.test(own)) return "strong";
+  if(LD_TAGS.recovery[0].test(own) || /put [^.]{0,40}(your )?(active )?pok[eé]mon[^.]{0,40}into your hand/i.test(own)) return "strong";   // recovery, or picking a Pokémon up
   return null;
 }
 const LD_INFO = new Map();
@@ -7864,7 +7871,21 @@ function ldInfo(id){   // what the computer players know about a card (cached)
   o = { id, ws: winScore(ldPower(id)) ?? 50, sec: ldSection(c), mon, type: mon ? cbType(c) || "colorless" : null,
     stage: !mon ? null : c.stage === "stage2" ? "stage2" : c.stage === "basic" || !c.stage ? "basic" : "stage1",
     name: norm(t?.name || cbNameParts(c).main), from: t?.evolvesFrom ? norm(t.evolvesFrom) : "", ace: c.category === "ace-spec", candy: /rare candy/i.test(c.name || ""), tags };
-  o.role = ldRole(id, c, mon, own, o.ws, statOf(id).played > 0);
+  const st = statOf(id); o.played = st.played || 0; o.avail = st.avail || 0;
+  o.role = ldRole(id, c, mon, own, o.ws, o.played > 0);
+  o.opMul = o.ace ? LD_ACE_TIER[id] || 1 : 1;
+  // a dual-type Pokémon (Metagross δ: Lightning and Metal) fits a deck of either type
+  o.types = !mon ? [] : [...new Set([o.type, ...(t?.types || []).map(x => ENERGY_TYPE[x]).filter(x => x && x !== "colorless")])];
+  // its attacks' coloured Energy (each attack a list; Colourless left out)
+  o.atk = !mon ? [] : (t?.attacks || []).map(a => (a.cost || []).map(x => ENERGY_TYPE[x]).filter(x => x && x !== "colorless"));
+  // ability value, for a Pokémon whose ability isn't already a staple role: 1 = used every turn, .6 = always on, .5 = once on play;
+  // half if it costs a discard; "look at the top N and put them back" scales with N (top 5 = full)
+  const peek = own.match(/look at the top (\d+) cards of your deck and put them back/i);
+  o.abil = !mon || o.role || !(t?.abilities || []).length ? 0 : (/when you (play|put)[^.]{0,60}(from your hand|onto your bench)/i.test(own) ? .5
+    : /once during (your|each player's) turn|as often as you like|each turn/i.test(own) ? 1 : .6) * (/you must discard/i.test(own) ? .5 : 1) * (peek ? Math.min(1, peek[1] / 5) : 1);
+  // a Trainer or Special Energy that only works with some types (Welder: {R} Energy; Irida: {W} Pokémon)
+  o.ttypes = mon ? [] : [...new Set([...own.matchAll(/(?<!opponent's )(?:\{([GRWLPFDMYN])\}|\b(Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon) (?:Energy|Pok[eé]mon|type))/g)]
+    .map(m => m[1] ? ENERGY_TYPE[m[1]] : m[2].toLowerCase()))];
   LD_INFO.set(id, o); return o;
 }
 // weights per level. on/off: on-type bonus and off-type cost once committed (after `commit` picks); lines: evolution lines;
@@ -7872,9 +7893,9 @@ function ldInfo(id){   // what the computer players know about a card (cached)
 const LD_W = {
   trainer:  { luck:12 },
   gym:      { luck:5, commit:8, on:5, off:12, two:.6, colorless:4, lines:5, orphan:6, staple:4, accel:3, gust:2, ace:3, shape:3, sig:0, marg:0, hate:0, hateAt:0, pow:1.3, bombFree:12, deny:0,
-              roles:{ op:7, search:4, refresh:2, draw:5, accel:5, strong:3 } },
+              roles:{ op:7, search:4, refresh:2, draw:5, accel:5, strong:3 }, evid:2, cost:2, ability:3, lock:6 },
   champion: { luck:2, commit:6, on:6, off:16, two:.5, colorless:5, lines:6, orphan:8, staple:5, accel:4, gust:3, ace:3, shape:4, sig:.6, marg:.5, hate:.6, hateAt:6, pow:3, bombFree:8, deny:.8,
-              roles:{ op:30, search:10, refresh:5, draw:14, accel:14, strong:6 } },
+              roles:{ op:30, search:10, refresh:5, draw:14, accel:14, strong:6 }, evid:2, cost:3, ability:5, lock:10 },
 };
 // mulligan rules: Trainer trashes a pack whose best three average below `bar` (always); Gym Leader does that in round 1, then
 // trashes a pack whose best two cards for its plan fall below `plan`; Champion uses its plan from the start, and its bar
@@ -7901,19 +7922,39 @@ function ldPlan(S, s, L){
   for(const id of S.picked[s]){ const o = ldInfo(id); if(o.mon && (o.type === P.main || o.type === "colorless")) P.monWs.push(o.ws); }
   P.monWs.sort((a, b) => b - a); P.trWs.sort((a, b) => b - a);
   P.role = {}; P.aces = 0;
-  if(L.roles) for(const id of S.picked[s]){ const o = ldInfo(id); if(o.ace) P.aces++; if(o.role && (!o.mon || o.type === "colorless" || o.type === P.main || o.type === P.second)) P.role[o.role] = (P.role[o.role] || 0) + 1; }
+  if(L.roles) for(const id of S.picked[s]){ const o = ldInfo(id); if(o.ace) P.aces++; if(o.role && (!o.mon || o.type === "colorless" || ldOnType(o, P))) P.role[o.role] = (P.role[o.role] || 0) + 1; }
   return P;
 }
 const LD_ZERO = { basic:0, stage1:0, stage2:0 };
 // how much a card is worth to a seat with plan P, `prog` (0 → 1) through the draft; no luck
+// the win score a level trusts: Gym Leader and Champion (`evid`) mark down a card nobody has played in the drafts it was in
+// (2 per draft, up to 3 drafts) instead of reading "unproven" as an average 50. (Shrinking 1–2-deck scores further was tried
+// and dropped: it made the bots pass those cards and handed the human about 6 points more of the top 50.)
+function ldWs(o, L){
+  return L.evid && !o.played ? o.ws - L.evid * Math.min(3, o.avail) : o.ws;
+}
+const ldOnType = (o, P) => o.types.some(t => t === P.main || t === P.second);
+// Gym Leader and Champion only: attack costs (each coloured Energy outside its types, on its cheapest-to-fit attack; half for
+// a Pokémon played for its ability), ability value, and Trainers locked to another type
+function ldExtra(o, P, L){
+  const x = { cost:0, ability:0, lock:0 };
+  if(!L.roles) return x;
+  if(o.mon){
+    if(P.committed && o.atk.length){ const off = Math.min(...o.atk.map(c => c.filter(t => t !== P.main && t !== P.second).length)); x.cost = -L.cost * off * (o.role || o.abil ? .5 : 1); }
+    // its own type (or colourless) once committed; a card proven weak in 3+ decks (win score under 50) loses the lift, gone at 44
+    if(P.committed && (o.type === "colorless" || ldOnType(o, P)) && o.abil) x.ability = L.ability * o.abil * (o.played >= 3 ? Math.max(0, Math.min(1, (o.ws - 44) / 6)) : 1);
+  } else if(P.committed && o.ttypes.length && !o.ttypes.some(t => t === P.main || t === P.second)) x.lock = -L.lock;
+  return x;
+}
 function ldValue(o, P, L, prog){
   // power: win scores sit close together (rank 20 ≈ 66, rank 50 ≈ 62, rank 150 ≈ 56), so `pow` stretches the top end and a
   // bomb outweighs the plan; `bombFree` waives the off-type cost for a card that far above 58
-  const bomb = Math.max(0, o.ws - 58);
-  let v = o.ws + (L.pow || 0) * bomb;
+  const ws = ldWs(o, L), bomb = Math.max(0, ws - 58);
+  let v = ws + (L.pow || 0) * bomb;
   if(o.ace) v += L.ace;
   if(o.mon){
-    const t = o.type, b = P.by[t] || LD_ZERO, named = !!o.from && P.names.has(o.from), mine = t === "colorless" || !P.committed || t === P.main || t === P.second;
+    const t = L.roles && P.committed && ldOnType(o, P) ? (o.types.includes(P.main) ? P.main : P.second) : o.type;   // a dual type counts as whichever fits
+    const b = P.by[t] || LD_ZERO, named = !!o.from && P.names.has(o.from), mine = t === "colorless" || !P.committed || t === P.main || t === P.second;
     if(t === "colorless") v += L.colorless;
     else if(P.committed) v += t === P.main ? L.on : t === P.second ? L.on * .5 : -L.off * (.5 + prog) * (L.bombFree ? Math.max(0, 1 - bomb / L.bombFree) : 1);
     else v += Math.min(4, b.basic + b.stage1 + b.stage2);
@@ -7923,15 +7964,15 @@ function ldValue(o, P, L, prog){
       else if(b.stage1 + b.stage2 > b.basic) v += L.lines * .5;
       if(o.tags.has("accel")) v += L.accel;
       if(P.monWs.length >= 26 * prog + 6) v -= L.shape;   // plenty of Pokémon for this stage of the draft
-      if(L.marg && P.monWs.length >= 22) v += L.marg * Math.min(0, o.ws + (t === "colorless" ? L.colorless : L.on) - P.monWs[21]);
+      if(L.marg && P.monWs.length >= 22) v += L.marg * Math.min(0, ws + (t === "colorless" ? L.colorless : L.on) - P.monWs[21]);
     }
   } else {
     if(o.sec !== "special-energy" && P.tr < 22 * prog - 3) v += L.shape;   // short of Trainers
     if(o.tags.has("accel")) v += L.accel;
-    if(L.marg && o.sec !== "special-energy" && P.trWs.length >= 21) v += L.marg * Math.min(0, o.ws - P.trWs[20]);
+    if(L.marg && o.sec !== "special-energy" && P.trWs.length >= 21) v += L.marg * Math.min(0, ws - P.trWs[20]);
     if(o.candy) v += Object.entries(P.by).some(([t, b]) => b.stage2 && !b.stage1 && (t === P.main || !P.committed)) ? L.lines : P.candy ? 0 : L.staple * .5;
   }
-  if(L.roles){ if(o.role && o.role !== "op") v += ldRoleBonus(o, P, L); }
+  if(L.roles){ const x = ldExtra(o, P, L); v += x.cost + x.ability + x.lock; if(o.role && o.role !== "op" && !x.lock) v += ldRoleBonus(o, P, L); }
   else {
     if(o.tags.has("search") && (P.tag.search || 0) < 3) v += L.staple;
     if(o.sec === "supporter" && o.tags.has("draw") && P.drawSup < 4) v += L.staple;
@@ -7948,7 +7989,7 @@ function ldRoleBonus(o, P, L){
   if(o.role === "search") return R.search * taper(2, 3);
   if(o.role === "refresh") return R.refresh * taper(3, 5);
   if(o.role === "strong") return R.strong * (n < 4 ? 1 : .5);
-  const fit = o.type === "colorless" || o.type === P.main || o.type === P.second || !P.committed;
+  const fit = o.type === "colorless" || ldOnType(o, P) || !P.committed;
   if(!fit) return 0;
   return R[o.role] * taper(1, 2) * (P.committed ? 1 : .5) * (LD_ROLE_HALF[o.id] || 1) * (o.role === "accel" && o.stage === "stage2" ? .7 : 1);
 }
@@ -7984,20 +8025,21 @@ function ldBotChoice(S, s, why){
   // taking away from it at any pick
   const you = L.deny && s !== 0 ? ldPlan(S, 0, L) : null, yours = you?.committed ? you.main : null;
   // OP cards: taken unless the pack has a higher-win-score Pokémon of its own type(s)
-  const mineTop = L.roles ? Math.max(-1, ...ids.map(ldInfo).filter(o => o.mon && o.type !== "colorless" && (o.type === P.main || o.type === P.second)).map(o => o.ws)) : 0;
+  const mineTop = L.roles ? Math.max(-1, ...ids.map(ldInfo).filter(o => o.mon && o.type !== "colorless" && ldOnType(o, P)).map(o => ldWs(o, L))) : 0;
   if(why) why.plan = { main:P.main, second:P.second, committed:P.committed, role:P.role, aces:P.aces, mineTop, next, yours };
   let best = null, bv = -Infinity;
   for(const id of ids){
     const o = ldInfo(id), val = ldValue(o, P, L, prog), noise = rnd() * L.luck; let v = val + noise;
-    const op = L.roles && o.role === "op" && !(mineTop > o.ws) ? L.roles.op * (o.ace && P.aces ? .2 : 1) : 0;   // a deck plays one ACE SPEC
+    const op = L.roles && o.role === "op" && !(mineTop > ldWs(o, L)) ? L.roles.op * o.opMul * (o.ace && P.aces ? .2 : 1) : 0;   // a deck plays one ACE SPEC
     const hate = next && o.mon && o.type === next ? L.hate * Math.max(0, o.ws - 50) : 0;
     const deny = yours && o.mon && o.type === yours ? L.deny * Math.max(0, o.ws - 55) : 0;
     if(op) v += op;
     if(hate) v += hate;
     if(deny) v += deny;
     if(why){
-      const base = o.ws + (L.pow || 0) * Math.max(0, o.ws - 58) + (o.ace ? L.ace : 0), rb = L.roles && o.role && o.role !== "op" ? ldRoleBonus(o, P, L) : 0;
-      why.push({ id, ws:o.ws, base, fit:val - base - rb, role:o.role, roleBonus:rb, taper:rb && L.roles[o.role] ? rb / L.roles[o.role] : null, op, hate, deny, noise, total:v });
+      const w = ldWs(o, L), base = w + (L.pow || 0) * Math.max(0, w - 58) + (o.ace ? L.ace : 0), x = ldExtra(o, P, L), rb = L.roles && o.role && o.role !== "op" && !x.lock ? ldRoleBonus(o, P, L) : 0;
+      why.push({ id, ws:o.ws, trust:w, base, fit:val - base - rb - x.cost - x.ability - x.lock, cost:x.cost, ability:x.ability, lock:x.lock, role:o.role, roleBonus:rb,
+        taper:rb && L.roles[o.role] ? rb / L.roles[o.role] : null, op, hate, deny, noise, total:v });
     }
     if(v > bv){ bv = v; best = id; }
   }
