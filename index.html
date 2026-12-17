@@ -6,6 +6,10 @@
 <title>Filbey's Cube · ratings, decks and stats</title>
 <meta name="description" content="Ratings, decks and stats for Filbey's Cube, a Pokémon TCG cube drafted by friends since 2022.">
 <meta name="theme-color" content="#fffaf0">
+<script>/* day / night before the first paint, so a night visitor never sees a flash of the parchment day page while the data
+   loads. Same rule as applyTheme() in the main script (which runs again once the data is in): fc-theme, else the system. */
+try{ let t = JSON.parse(localStorage.getItem("fc-theme")); if(t !== "day" && t !== "night") t = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+  document.documentElement.dataset.theme = t; document.querySelector('meta[name="theme-color"]').content = t === "night" ? "#15303e" : "#fffaf0"; }catch{}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -66,7 +70,7 @@
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 html{scroll-padding-top:calc(var(--chrome-top) + 16px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:100vh;min-height:100dvh;overflow-x:hidden;
   display:flex;flex-direction:column}
@@ -167,6 +171,11 @@ body:not([data-screen="stats"]) .hero{display:none}
 .btn.small{min-height:var(--tap-sm);padding:0 14px;font-size:max(13px,.85rem);border-radius:10px}
 main{max-width:1140px;margin:0 auto;padding:18px max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
 .screen[hidden]{display:none}
+/* boot placeholder: two blank panels in the page's own colours while the data loads, gone once a screen draws */
+.boot{display:grid;gap:20px}
+.boot i{display:block;height:140px;border-radius:var(--radius);border:2px solid var(--line);background:var(--paper);opacity:.6}
+.boot i + i{height:320px}
+main:has(> .screen:not([hidden])) > .boot,#dataNotice:not(:empty) ~ .boot{display:none}
 .panel{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:0 0 20px}
 .panel > h2:first-child{display:flex;align-items:center;gap:8px}
 .grid{display:grid;gap:12px}
@@ -2241,6 +2250,7 @@ body[data-screen="live"]:has(#screen-live .ld) :is(.j-scape,.j-grass,.j-walker,#
 </section>
 <main id="main" tabindex="-1">
   <div id="dataNotice"></div>
+  <div class="boot" aria-hidden="true"><i></i><i></i></div>
   <!-- ======================= STATS (owner: stats) ======================= -->
   <section class="screen" id="screen-stats" data-screen="stats" hidden></section>
   <!-- ======================= /STATS ======================= -->
