@@ -338,7 +338,7 @@ try {
   }
   // Type Tier List (was Overpowered types): an All / Main / Support / Tech / Focused switch over one tier list. Main opens first; the type views use
   // the points rule (tile scores match FC.trModel) and leave retired types (Dragon, Fairy) out with a note; Tech adds the
-  // top tech cards as scan tiles; Focused tiers decks by their extra types (Support + Tech beyond Main: 0–2, 3+), with deck links in the details.
+  // top tech cards as scan tiles; Focused tiers decks by their extra types (Support + Tech beyond Main), one tile per count (0, 1, 2, 3, 4, 5+), with deck links in the details.
   // The choice is saved in fc-st-role. Known decks classify by the points rule (Adam K. 18 Aug 2024: Water Main,
   // Lightning 2-2-1 = 9 points Support; Tom F.: Water and Colorless 4-3-1 = 13 points both Main, Lightning Tech).
   const VIEWS = ["all", "main", "support", "tech", "focus"];
@@ -382,12 +382,16 @@ try {
       }
       if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
       if (role === "focus") {
-        if (v.tiles.map((x) => x.t).sort().join() !== "f0,f3" || !/^(Focused decks win more|Mixing pays|Extra types barely matter|Too few)/.test(v.verdict)) fails.push(`${tag} focus: expected 0–2 / 3+ extra-type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
-        const cnt = await b.eval(`(() => { const n = d => Object.values(d.prof).filter(p => p.role !== "main").length, D = FC.trModel().decks; return { f0: D.filter(d => n(d) <= 2).length, f3: D.filter(d => n(d) >= 3).length }; })()`);
+        // one tile per count of extra types (0 … 4, then 5+), no hard-coded 0–2 / 3+ groups, and a verdict worked out from them
+        const cnt = await b.eval(`(() => { const n = d => Object.values(d.prof).filter(p => p.role !== "main").length, D = FC.trModel().decks, o = {};
+          for(let k = 0; k <= 5; k++){ const c = D.filter(d => k === 5 ? n(d) >= 5 : n(d) === k).length; if(c) o["f" + k] = c; } return o; })()`);
+        const keys = v.tiles.map((x) => x.t).sort().join();
+        if (keys !== Object.keys(cnt).sort().join() || v.tiles.length !== 6 || v.tiles.some((x) => /0–2|3\+ extra/.test(x.label)) || !/^(Fewer extra types, more wins|More extra types, more wins|Extra types barely matter|Too few)/.test(v.verdict))
+          fails.push(`${tag} focus: expected 6 tiles, one per count of extra types (0, 1, 2, 3, 4, 5+), and a takeaway (${keys} vs ${JSON.stringify(cnt)}, ${v.verdict})`);
         const badN = v.tiles.filter((x) => !new RegExp(`\\b${cnt[x.t]} decks?\\b`).test(x.label));
         if (badN.length) fails.push(`${tag} focus: each group should count the Support and Tech types beyond Main (${JSON.stringify(cnt)}, ${JSON.stringify(badN.map((x) => x.label))})`);
         const mono = await b.eval(`(() => { const d = FC.trModel().decks.find(d => d.s.slug === "thane-c" && d.s.date === "2024-08-18"); document.querySelector('#st-types [data-st-type="f0"]').click(); return { types: d ? Object.keys(d.prof) : null, inside: document.querySelector("#stTyD-f0")?.textContent.match(/In this group\\s*([^\\n]*?mono-type)/)?.[1] || "" }; })()`);
-        if (mono.types?.join() !== "psychic" || !/\d+ mono-type/.test(mono.inside)) fails.push(`${tag} focus: Thane C.'s 2024-08-18 deck should be mono-type (Psychic only) and the 0–2 group should say it holds mono-type decks (${JSON.stringify(mono)})`);
+        if (mono.types?.join() !== "psychic" || !/\d+ mono-type/.test(mono.inside)) fails.push(`${tag} focus: Thane C.'s 2024-08-18 deck should be mono-type (Psychic only) and the 0 group should say it holds mono-type decks (${JSON.stringify(mono)})`);
         const d = await b.eval(`(() => { return [...document.querySelectorAll("#stTyD-f0 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
         if (!d.length || d.some((x) => !/^#draft\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\|[^|]+ [A-Z]\./.test(x))) fails.push(`${tag} focus: the details should list example decks as "First L." linking to #draft/<date>/<slug> (${JSON.stringify(d.slice(0, 2))})`);
       } else {
@@ -409,7 +413,7 @@ try {
     if (kept.tom?.water?.split(" ")[0] !== "main" || kept.tom?.colorless !== "main 4-3-1 13" || kept.tom?.lightning?.split(" ")[0] !== "tech") fails.push(`${tag}: Tom F. 2024-08-18 should be Water + Colorless Main, Lightning Tech (${JSON.stringify(kept.tom)})`);
     await b.eval(`localStorage.removeItem("fc-st-role")`);
   }
-  // Type Tier List heading, tab tops and deck photos: the section is called "Type Tier List"; each tab opens with a plain question and one short line (no definition
+  // Type tier list heading, tab tops and deck photos: the section is called "Type tier list"; each tab opens with a plain question and one short line (no definition
   // pill, no boxed Score paragraph); "Its best finishes" rows have a camera button that opens the deck photo popup (with
   // its zoom buttons) on Stats, leaving the type's details open
   for (const [w, h, mobile] of [[412, 915, true], [1280, 900, false]]) {
@@ -421,7 +425,7 @@ try {
     const tag = `overpowered types photos @${w}`;
     for (const role of ["all", "main", "support", "tech", "focus"]) {
       await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
-      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.firstChild?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain") || /be luck/.test([sec.querySelector(".st-ask"), ...sec.querySelectorAll(".st-tll span")].map(e => e?.textContent || "").join(" ")), head: /Type Tier List/.test(sec.textContent) && !/Overpowered types/i.test(sec.querySelector("h2")?.textContent || ""), how: !!sec.querySelector(".st-askq [data-st-how]") }; })()`);
+      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.firstChild?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain") || /be luck/.test([sec.querySelector(".st-ask"), ...sec.querySelectorAll(".st-tll span")].map(e => e?.textContent || "").join(" ")), head: /Type tier list/.test(sec.querySelector("h2")?.textContent || "") && !/Overpowered types/i.test(sec.querySelector("h2")?.textContent || ""), how: !!sec.querySelector(".st-askq + [data-st-how]") && !sec.querySelector(".st-askq [data-st-how]") }; })()`);
       if (!/\?$/.test(t.q || "") || !t.line || t.line.length > 160 || t.old || !t.how || !t.head) fails.push(`${tag} ${role}: the top should be one question with an ⓘ and one short line (${JSON.stringify(t)})`);
     }
     const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f0"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
