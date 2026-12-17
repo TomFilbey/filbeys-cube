@@ -1,6 +1,7 @@
 // Live draft balance harness: plays seeded practice drafts headless, every seat a computer player of one level, and reports
 // per level: mulligans per draft, Pokémon taken, how on-type the pool is, whole evolution lines, ACE SPECs, and the
-// "looks like a top-3 deck" score (0 = the average deck outside the top 3 in our drafts, 100 = the average top-3 deck),
+// "looks like a top-3 deck" score, and staples (pools with 2+ Pokémon-search Trainers, a draw-engine Pokémon of its type,
+// an acceleration Pokémon of its type, OP cards per pool) (0 = the average deck outside the top 3 in our drafts, 100 = the average top-3 deck),
 // plus the time each computer pick takes (desktop, and with the CPU slowed 4× as a rough phone).
 //   node tools/live-balance.mjs [drafts per level, default 200] [players-packs-size-mull-pass-timer, default 8-4-18-1-a-30]
 import { resolve, dirname } from "node:path";
@@ -31,7 +32,8 @@ try {
         // evolutions the pool can never play (no Pokémon of its type or name to evolve from)
         const orphans = mons.filter(o => o.stage !== "basic" && !names.has(o.from) && !(o.stage === "stage1" ? has("basic", o.type) : has("stage1", o.type) || (candy && has("basic", o.type)))).length;
         seats.push({ mons: mons.length, on: mons.length ? on / mons.length : 0, deckMons: deck.mons.length, s2, whole, orphans, ace: os.filter(o => o.ace).length,
-          like: like.score, ws: deck.mons.concat(deck.others).reduce((a, o) => a + o.ws, 0) / (deck.mons.length + deck.others.length), types: like.f.types });
+          like: like.score, search: os.filter(o => o.role === "search").length, op: os.filter(o => o.role === "op").length,
+          engine: mons.some(o => o.role === "draw" && (o.type === deck.main || o.type === "colorless")), accel: mons.some(o => o.role === "accel" && o.type === deck.main), ws: deck.mons.concat(deck.others).reduce((a, o) => a + o.ws, 0) / (deck.mons.length + deck.others.length), types: like.f.types });
       }
       out.push({ mull, seats });
     }
@@ -39,10 +41,12 @@ try {
   const levels = ["trainer", "gym", "champion"], res = {};
   for (const lv of levels) { res[lv] = []; for (let k = 0; k < N; k += 25) res[lv].push(...await run(lv, k, Math.min(25, N - k))); }
   const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-  const rows = [["", "Mulligans/draft", "Pokémon in pool", "On-type %", "Deck Pokémon", "Stage 2 in deck", "Main-type Stage 2 lines", "Unplayable evolutions", "ACE SPECs", "Types (2+ Pokémon)", "Deck win score", "Top-3 likeness"]];
+  const pct = (a) => ((100 * a.length) / (res.trainer.filter(Boolean)[0].seats.length * N)).toFixed(0) + "%";
+  const rows = [["", "Mulligans/draft", "Pokémon in pool", "On-type %", "Deck Pokémon", "Stage 2 in deck", "Main-type Stage 2 lines", "Unplayable evolutions", "ACE SPECs", "Types (2+ Pokémon)", "Deck win score", "Top-3 likeness", "2+ search", "Draw engine", "Search + engine", "On-type accel", "OP cards"]];
   for (const lv of levels) {
     const d = res[lv].filter(Boolean), seats = d.flatMap((x) => x.seats), m = (k) => mean(seats.map((s) => s[k]));
-    rows.push([lv, mean(d.map((x) => x.mull)).toFixed(2), m("mons").toFixed(1), (100 * m("on")).toFixed(0) + "%", m("deckMons").toFixed(1), m("s2").toFixed(2), m("whole").toFixed(2), m("orphans").toFixed(1), m("ace").toFixed(2), m("types").toFixed(2), m("ws").toFixed(1), m("like").toFixed(0)]);
+    rows.push([lv, mean(d.map((x) => x.mull)).toFixed(2), m("mons").toFixed(1), (100 * m("on")).toFixed(0) + "%", m("deckMons").toFixed(1), m("s2").toFixed(2), m("whole").toFixed(2), m("orphans").toFixed(1), m("ace").toFixed(2), m("types").toFixed(2), m("ws").toFixed(1), m("like").toFixed(0),
+      pct(seats.filter((s) => s.search >= 2)), pct(seats.filter((s) => s.engine)), pct(seats.filter((s) => s.search >= 2 && s.engine)), pct(seats.filter((s) => s.accel)), m("op").toFixed(2)]);
     if (d.length < res[lv].length) console.log(`${lv}: ${res[lv].length - d.length} drafts failed`);
   }
   console.log(`${N} drafts per level, settings ${SET}, all ${SET.split("-")[0]} seats computer players`);
@@ -63,8 +67,8 @@ try {
       const at = new Map(r.picks.filter(p => p.card !== "MULLIGAN").map(p => [p.card, p.pick]));
       const t20 = [...T20].filter(id => at.has(id)), late = t20.filter(id => at.get(id) > 4).length;
       const trashed = r.S.trashed.flatMap(t => t.ids).filter(id => T50.has(id)).length;
-      const d = L.autoDeck(r.S.picked[0]);
-      out.push({ s50: share(T50), s100: share(T100), ws: d.mons.concat(d.others).reduce((a, o) => a + o.ws, 0) / (d.mons.length + d.others.length),
+      const d = L.autoDeck(r.S.picked[0]), op = [...dealt].filter(id => L.info(id).role === "op");
+      out.push({ op: r.S.picked[0].filter(id => L.info(id).role === "op").length, opShare: op.length ? op.filter(id => mine.has(id)).length / op.length : 0, s50: share(T50), s100: share(T100), ws: d.mons.concat(d.others).reduce((a, o) => a + o.ws, 0) / (d.mons.length + d.others.length),
         like: L.likeness(r.S.picked[0]).score, late: t20.length ? late / t20.length : 0, trashed });
     }
     return out; })()`);
@@ -72,10 +76,10 @@ try {
   for (const who of ["greedy", "owner"]) for (const lv of levels) {
     const a = []; for (let k = 0; k < H; k += 20) a.push(...(await human(lv, who, k, Math.min(20, H - k))).filter(Boolean));
     const m = (k) => mean(a.map((x) => x[k]));
-    hrows.push([who, lv, (100 * m("s50")).toFixed(1) + "%", (100 * m("s100")).toFixed(1) + "%", m("ws").toFixed(1), m("like").toFixed(0), (100 * m("late")).toFixed(0) + "%", m("trashed").toFixed(2)]);
+    hrows.push([who, lv, (100 * m("s50")).toFixed(1) + "%", (100 * m("s100")).toFixed(1) + "%", m("ws").toFixed(1), m("like").toFixed(0), (100 * m("late")).toFixed(0) + "%", m("trashed").toFixed(2), m("op").toFixed(2), (100 * m("opShare")).toFixed(1) + "%"]);
   }
   console.log(`\nthe human seat (${H} drafts each): seat 1 a stand-in human, 7 computer seats of the level`);
-  console.log(["human", "level", "top 50 to seat 1", "top 100 to seat 1", "deck win score", "likeness", "top 20 taken after pick 4", "top 50 trashed by mulligans"].join(" | "));
+  console.log(["human", "level", "top 50 to seat 1", "top 100 to seat 1", "deck win score", "likeness", "top 20 taken after pick 4", "top 50 trashed by mulligans", "OP cards to seat 1", "OP share to seat 1"].join(" | "));
   for (const r of hrows) console.log(r.join(" | "));
   // head to head: seat 1 plays one level while the other seats play another (the level is swapped for seat 1's picks only)
   const mixed = await b.eval(`(() => { const L = FC.ld, pool = L.poolNow(), out = [], code = { trainer:"t", gym:"g", champion:"c" };

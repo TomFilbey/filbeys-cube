@@ -7817,6 +7817,43 @@ const LD_TAGS = {
   heal:       [/\bheal\b/i, "all"],
   lock:       [/(can't|cannot) (use|play)|have no abilities|no abilit/i, "all"],
 };
+// ---- staples and OP cards: the organiser's priority list, completed from the card text (Gym Leader and Champion) ----
+// role → "op": take it unless the pack has a stronger card of its own type · "search": Pokémon-search Trainers (want 2–3) ·
+// "refresh": hand refresh / draw Trainers (want 3–4) · "draw": draw-engine Pokémon (want 1–2, only on its type) ·
+// "accel": energy-acceleration Pokémon (want 1–2, only on its type; a Stage 1 beats a Stage 2) · "strong": recovery,
+// healing, VS Seeker and the like (a moderate lift). Cards the organiser named are fixed here; the rest come from the text.
+const LD_ROLE_LIST = {
+  search: ["pokemon-collector", "brigette", "clavell", "bebe-s-search", "gloria", "holon-mentor", "roseanne-s-research", "buddy-buddy-poffin", "luxury-ball"],
+  refresh: ["professor-juniper", "professor-oak-s-new-theory", "steven-s-advice", "tate-liza", "cynthia", "n", "rocket-s-admin"],
+  draw: ["octillery-bkt-33", "bibarel-brs-121-swsh188", "pidgeotto-teu-123", "zebstrika-lot-82"],
+  accel: ["flaaffy-evs-55-swsh122-fst-280", "eelektrik-nvi-40", "baxcalibur-svp-019", "blastoise-pogo-17", "emboar-blw-20-bw21-nxd-100-ltr-27"],
+  op: ["guzma", "prime-catcher-ace-spec", "pokemon-catcher", "gust-of-wind", "lysandre", "rare-candy-old", "rare-candy-new", "pokemon-breeder", "goop-gas-attack", "hex-maniac", "pidgeot-rg-10", "pidgeot-ex-obf-164"],
+  strong: ["vs-seeker", "super-rod", "rescue-stretcher", "sacred-ash", "scoop-up-net", "acerola", "item-finder", "junk-arm", "dowsing-machine-ace-spec", "computer-search-bs2-101", "computer-search-ace-spec",
+    // added from the deck study (top 3 in at least half of 6+ games), not on the organiser's list
+    "exp-share", "pot-helmet", "clefable-ju-1-ju-17-b2-5", "cleffa-n1-20-cel-20", "aerodactyl-teu-130", "team-galactic-s-wager", "eevee-wizards-black-star-promo-11", "oranguru-ssh-148-viv-199-shf-sv098"],
+  // caught by the text rules but not staples: Energy-on-attach side effects
+  none: ["shuckle-hgss15", "wailord-viv-32"],
+};
+const LD_ROLE_OF = new Map(Object.entries(LD_ROLE_LIST).flatMap(([r, ids]) => ids.map(id => [id, r])));
+const LD_ROLE_HALF = { "blastoise-pogo-17": .5 };   // its acceleration ends your turn: worth half
+// "most ACE SPECs" are OP: all but those with a below-average win score from real games (those count as strong)
+function ldRole(id, c, mon, own, ws, played){
+  if(LD_ROLE_OF.has(id)){ const r = LD_ROLE_OF.get(id); return r === "none" ? null : r; }
+  if(mon){
+    if(/(search your deck for (a|any 1|any) card|choose any 1 card from your deck)[^.]{0,30}into your hand/i.test(own)) return /when you play/i.test(own) ? "strong" : "op";   // Quick Search; a one-time tutor is strong
+    if(LD_TAGS.accel[0].test(own)) return "accel";
+    if(/\bdraw\b/i.test(own)) return "draw";
+    return null;
+  }
+  if(c.category === "ace-spec") return played && ws < 50 ? "strong" : "op";
+  if(LD_TAGS.gust[0].test(own)) return "op";
+  if(/have no abilities|pok[eé]mon powers? stop working|abilities[^.]{0,40}(stop working|have no effect)/i.test(own)) return "op";   // ability lock
+  if(/stage 2[^.]{0,80}(matching basic|on (the|a|1 of your) basic)|skipping the stage 1/i.test(own)) return "op";              // skip Stage 1
+  if(LD_TAGS.search[0].test(own) && c.category !== "special-energy") return "search";
+  if(/\bdraw (\d+|that many|cards|until|up to \d|a card for each)\b/i.test(own) && !/\bdraw (1|a) card\b(?! for each)/i.test(own)) return "refresh";
+  if(LD_TAGS.recovery[0].test(own) || /\bheal\b|put [^.]{0,40}(your )?(active )?pok[eé]mon[^.]{0,40}into your hand/i.test(own)) return "strong";
+  return null;
+}
 const LD_INFO = new Map();
 function ldInfo(id){   // what the computer players know about a card (cached)
   let o = LD_INFO.get(id); if(o) return o;
@@ -7827,14 +7864,17 @@ function ldInfo(id){   // what the computer players know about a card (cached)
   o = { id, ws: winScore(ldPower(id)) ?? 50, sec: ldSection(c), mon, type: mon ? cbType(c) || "colorless" : null,
     stage: !mon ? null : c.stage === "stage2" ? "stage2" : c.stage === "basic" || !c.stage ? "basic" : "stage1",
     name: norm(t?.name || cbNameParts(c).main), from: t?.evolvesFrom ? norm(t.evolvesFrom) : "", ace: c.category === "ace-spec", candy: /rare candy/i.test(c.name || ""), tags };
+  o.role = ldRole(id, c, mon, own, o.ws, statOf(id).played > 0);
   LD_INFO.set(id, o); return o;
 }
 // weights per level. on/off: on-type bonus and off-type cost once committed (after `commit` picks); lines: evolution lines;
 // staple: search, draw Supporters and switching while short; sig: signals; marg: deck value; hate: hate-drafting
 const LD_W = {
   trainer:  { luck:12 },
-  gym:      { luck:5, commit:8, on:5, off:12, two:.6, colorless:4, lines:5, orphan:6, staple:4, accel:3, gust:2, ace:3, shape:3, sig:0, marg:0, hate:0, hateAt:0, pow:1.3, bombFree:12, deny:0 },
-  champion: { luck:2, commit:6, on:6, off:16, two:.5, colorless:5, lines:6, orphan:8, staple:5, accel:4, gust:3, ace:3, shape:4, sig:.6, marg:.5, hate:.6, hateAt:6, pow:3, bombFree:8, deny:.8 },
+  gym:      { luck:5, commit:8, on:5, off:12, two:.6, colorless:4, lines:5, orphan:6, staple:4, accel:3, gust:2, ace:3, shape:3, sig:0, marg:0, hate:0, hateAt:0, pow:1.3, bombFree:12, deny:0,
+              roles:{ op:7, search:4, refresh:2, draw:5, accel:5, strong:3 } },
+  champion: { luck:2, commit:6, on:6, off:16, two:.5, colorless:5, lines:6, orphan:8, staple:5, accel:4, gust:3, ace:3, shape:4, sig:.6, marg:.5, hate:.6, hateAt:6, pow:3, bombFree:8, deny:.8,
+              roles:{ op:30, search:10, refresh:5, draw:14, accel:14, strong:6 } },
 };
 // mulligan rules: Trainer trashes a pack whose best three average below `bar` (always); Gym Leader does that in round 1, then
 // trashes a pack whose best two cards for its plan fall below `plan`; Champion uses its plan from the start, and its bar
@@ -7860,6 +7900,8 @@ function ldPlan(S, s, L){
   P.second = L.two && rank[1] && P.str[rank[1]] >= L.two * P.str[P.main] ? rank[1] : null;
   for(const id of S.picked[s]){ const o = ldInfo(id); if(o.mon && (o.type === P.main || o.type === "colorless")) P.monWs.push(o.ws); }
   P.monWs.sort((a, b) => b - a); P.trWs.sort((a, b) => b - a);
+  P.role = {}; P.aces = 0;
+  if(L.roles) for(const id of S.picked[s]){ const o = ldInfo(id); if(o.ace) P.aces++; if(o.role && (!o.mon || o.type === "colorless" || o.type === P.main || o.type === P.second)) P.role[o.role] = (P.role[o.role] || 0) + 1; }
   return P;
 }
 const LD_ZERO = { basic:0, stage1:0, stage2:0 };
@@ -7889,31 +7931,51 @@ function ldValue(o, P, L, prog){
     if(L.marg && o.sec !== "special-energy" && P.trWs.length >= 21) v += L.marg * Math.min(0, o.ws - P.trWs[20]);
     if(o.candy) v += Object.entries(P.by).some(([t, b]) => b.stage2 && !b.stage1 && (t === P.main || !P.committed)) ? L.lines : P.candy ? 0 : L.staple * .5;
   }
-  if(o.tags.has("search") && (P.tag.search || 0) < 3) v += L.staple;
-  if(o.sec === "supporter" && o.tags.has("draw") && P.drawSup < 4) v += L.staple;
+  if(L.roles){ if(o.role && o.role !== "op") v += ldRoleBonus(o, P, L); }
+  else {
+    if(o.tags.has("search") && (P.tag.search || 0) < 3) v += L.staple;
+    if(o.sec === "supporter" && o.tags.has("draw") && P.drawSup < 4) v += L.staple;
+  }
   if(o.tags.has("switch") && !P.tag.switch) v += L.staple * .5;
   if(o.tags.has("gust") && (P.tag.gust || 0) < 2) v += L.gust;
   return v;
 }
+// the staple quotas: full lift while under quota, half at the low end of it, a trickle once met. Pokémon-search Trainers
+// want 2–3, hand refresh 3–4, draw-engine and acceleration Pokémon 1–2 each, and those two only on its type(s) (a Stage 2
+// accelerator is worth 70% of a Stage 1 one; Blastoise PoGo half); strong cards a moderate lift, halved after 4
+function ldRoleBonus(o, P, L){
+  const R = L.roles, n = P.role[o.role] || 0, taper = (full, half) => n < full ? 1 : n < half ? .5 : .1;
+  if(o.role === "search") return R.search * taper(2, 3);
+  if(o.role === "refresh") return R.refresh * taper(3, 5);
+  if(o.role === "strong") return R.strong * (n < 4 ? 1 : .5);
+  const fit = o.type === "colorless" || o.type === P.main || o.type === P.second || !P.committed;
+  if(!fit) return 0;
+  return R[o.role] * taper(1, 2) * (P.committed ? 1 : .5) * (LD_ROLE_HALF[o.id] || 1) * (o.role === "accel" && o.stage === "stage2" ? .7 : 1);
+}
 const ldProg = S => Math.min(1, (S.r * S.base.st.size + S.i) / Math.max(1, S.base.st.packs * S.base.st.size));
 const ldPlanTop = (ids, P, L, prog, k) => mean(ids.map(id => ldValue(ldInfo(id), P, L, prog)).sort((a, b) => b - a).slice(0, k)) ?? 0;
-// a computer player's choice for seat s: a card id, or "MULLIGAN" for a fresh pack it wants to trash
-function ldBotChoice(S, s){
+// a computer player's choice for seat s: a card id, or "MULLIGAN" for a fresh pack it wants to trash; `why` (an array, for the
+// bot-rules explainer) collects each card's score broken into parts
+function ldBotChoice(S, s, why){
   const ids = ldHeld(S, s); if(!ids.length) return null;
   const lv = S.base.st.level, rnd = pkRng(`${S.base.seed}|bot|${s}|${S.r}|${S.i}|${S.mullUsed[s] ? 1 : 0}`);
   if(lv === "classic" || lv === "trainer"){
-    if(ldCanMull(S, s) && (lv === "trainer" ? ldTop3(ids) < LD_MULL.trainer.bar : ldTop3(ids) < LD_WEAK && rnd() < .5)) return "MULLIGAN";
+    if(ldCanMull(S, s) && (lv === "trainer" ? ldTop3(ids) < LD_MULL.trainer.bar : ldTop3(ids) < LD_WEAK && rnd() < .5)){ if(why) why.mull = true; return "MULLIGAN"; }
     const tc = {}; S.picked[s].forEach(id => { const t = cbType(cardOf(id)); if(t) tc[t] = (tc[t] || 0) + 1; });
     let best = null, bv = -Infinity;
     const luck = lv === "trainer" ? LD_W.trainer.luck : 8;
-    for(const id of ids){ const t = cbType(cardOf(id)), v = winScore(ldPower(id)) + rnd() * luck + Math.min(4, tc[t] || 0); if(v > bv){ bv = v; best = id; } }
+    for(const id of ids){
+      const t = cbType(cardOf(id)), base = winScore(ldPower(id)), noise = rnd() * luck, fit = Math.min(4, tc[t] || 0), v = base + noise + fit;
+      why?.push({ id, ws:base, base, fit, role:ldInfo(id).role, roleBonus:0, taper:null, op:0, hate:0, deny:0, noise, total:v });
+      if(v > bv){ bv = v; best = id; }
+    }
     return best;
   }
   const L = LD_W[lv], M = LD_MULL[lv], P = ldPlan(S, s, L), prog = ldProg(S);
   if(ldCanMull(S, s)){
     const bar = M.plan[Math.min(S.r, M.plan.length - 1)];
     const bomb = M.keep && ids.some(id => ldInfo(id).ws >= M.keep);   // never trash a pack with a bomb in it
-    if(!bomb && (M.bar && S.r === 0 ? ldTop3(ids) < M.bar : bar && ldPlanTop(ids, P, L, prog, 2) < bar)) return "MULLIGAN";
+    if(!bomb && (M.bar && S.r === 0 ? ldTop3(ids) < M.bar : bar && ldPlanTop(ids, P, L, prog, 2) < bar)){ if(why) why.mull = true; return "MULLIGAN"; }
   }
   // hate-drafting: late in a pack, a strong Pokémon of the next seat's type (not ours) is worth taking away from it
   let next = null;
@@ -7921,11 +7983,22 @@ function ldBotChoice(S, s){
   // denying the human (seat 1, whose picks every seat can see, as at a real table): a strong card of its main type is worth
   // taking away from it at any pick
   const you = L.deny && s !== 0 ? ldPlan(S, 0, L) : null, yours = you?.committed ? you.main : null;
+  // OP cards: taken unless the pack has a higher-win-score Pokémon of its own type(s)
+  const mineTop = L.roles ? Math.max(-1, ...ids.map(ldInfo).filter(o => o.mon && o.type !== "colorless" && (o.type === P.main || o.type === P.second)).map(o => o.ws)) : 0;
+  if(why) why.plan = { main:P.main, second:P.second, committed:P.committed, role:P.role, aces:P.aces, mineTop, next, yours };
   let best = null, bv = -Infinity;
   for(const id of ids){
-    const o = ldInfo(id); let v = ldValue(o, P, L, prog) + rnd() * L.luck;
-    if(next && o.mon && o.type === next) v += L.hate * Math.max(0, o.ws - 50);
-    if(yours && o.mon && o.type === yours) v += L.deny * Math.max(0, o.ws - 55);
+    const o = ldInfo(id), val = ldValue(o, P, L, prog), noise = rnd() * L.luck; let v = val + noise;
+    const op = L.roles && o.role === "op" && !(mineTop > o.ws) ? L.roles.op * (o.ace && P.aces ? .2 : 1) : 0;   // a deck plays one ACE SPEC
+    const hate = next && o.mon && o.type === next ? L.hate * Math.max(0, o.ws - 50) : 0;
+    const deny = yours && o.mon && o.type === yours ? L.deny * Math.max(0, o.ws - 55) : 0;
+    if(op) v += op;
+    if(hate) v += hate;
+    if(deny) v += deny;
+    if(why){
+      const base = o.ws + (L.pow || 0) * Math.max(0, o.ws - 58) + (o.ace ? L.ace : 0), rb = L.roles && o.role && o.role !== "op" ? ldRoleBonus(o, P, L) : 0;
+      why.push({ id, ws:o.ws, base, fit:val - base - rb, role:o.role, roleBonus:rb, taper:rb && L.roles[o.role] ? rb / L.roles[o.role] : null, op, hate, deny, noise, total:v });
+    }
     if(v > bv){ bv = v; best = id; }
   }
   return best;
@@ -8579,7 +8652,7 @@ const ldShareUrl = () => { const c = ldShareCode(ldD); return c && location.href
 }
 // test hooks (tests/live.mjs): the engine, the draft on screen, fast computer players and an instant timeout
 FC.ld = { clean:ldClean, setCode:ldSetCode, parseSet:ldParseSet, deal:ldDeal, replay:ldReplay, apply:ldApply, run:ldRun, auto:ldAutoCard, bot:ldBotChoice,
-  encode:ldEncodePicks, decode:ldDecodePicks, levels:LD_LEVELS, weights:LD_W, ownerPick:ldOwnerPick, mullRules:LD_MULL, tags:Object.keys(LD_TAGS), info:ldInfo, autoDeck:ldAutoDeck, likeness: ids => ldLikeness(ldAutoDeck(ids)), section: id => ldSection(cardOf(id)), stageRank: id => ldStageRank(cardOf(id)), typeKey: id => ldTypeKey(cardOf(id)), sections: LD_SECTIONS.map(x => x[0]), types: LD_TYPE_ORDER, shareCode: () => ldD && ldShareCode(ldD), poolNow:ldPoolNow, record:ldRecord, held:ldHeld,
+  encode:ldEncodePicks, decode:ldDecodePicks, levels:LD_LEVELS, weights:LD_W, ownerPick:ldOwnerPick, explain:(S, s) => { const why = []; const choice = ldBotChoice(S, s, why); return { choice, cards:why, mull:!!why.mull, plan:why.plan || null }; }, mullRules:LD_MULL, tags:Object.keys(LD_TAGS), info:ldInfo, autoDeck:ldAutoDeck, likeness: ids => ldLikeness(ldAutoDeck(ids)), section: id => ldSection(cardOf(id)), stageRank: id => ldStageRank(cardOf(id)), typeKey: id => ldTypeKey(cardOf(id)), sections: LD_SECTIONS.map(x => x[0]), types: LD_TYPE_ORDER, shareCode: () => ldD && ldShareCode(ldD), poolNow:ldPoolNow, record:ldRecord, held:ldHeld,
   get draft(){ return ldD; }, get state(){ return ldS; }, get fast(){ return LD_T.fast; }, set fast(v){ LD_T.fast = !!v; },
   expire(){ if(LD_T.deadline){ LD_T.deadline = Date.now() - 1; } } };
 /* ===== /LIVE DRAFT ===== */
