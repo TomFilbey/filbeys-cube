@@ -5154,7 +5154,7 @@ function drCat(id){
 }
 const drEnergyLine = s => {
   const be = Object.entries(s.basicEnergy || {});
-  return be.map(([t, v]) => `<li>${TYPE_LABEL[t] ? energyThumb(t, 16) : ""}<span>${v === "stack" ? `${energyLink(t)} <span class="muted small" data-tip="A pile of Basic Energy whose count couldn't be read from the photo">(a pile, not counted)</span>` : `${v}× ${energyLink(t)}`}</span></li>`).join("");
+  return be.map(([t, v]) => `<li>${TYPE_LABEL[t] ? typeIcon(t, { size:16, label:false }) : ""}<span>${v === "stack" ? `${energyLink(t)} <span class="muted small" data-tip="A pile of Basic Energy whose count couldn't be read from the photo">(a pile, not counted)</span>` : `${v}× ${energyLink(t)}`}</span></li>`).join("");
 };
 const drFreeEnergy = s => s.freeEnergy?.length ? `<h5 data-tip="Taken from the free pile anyone can take from, like Basic Energy. Not a drafted cube card.">Free pile</h5><ul>${s.freeEnergy.map(f => `<li><span>${f.count > 1 ? f.count + "× " : ""}${escHtml(f.name)}</span></li>`).join("")}</ul>` : "";
 function drDeckList(s){
@@ -5216,7 +5216,7 @@ function drFreePile(e){
   const t = Object.entries(types).sort((a, b) => b[1] - a[1]), x = Object.entries(extra).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   if(!t.length && !x.length) return "";
   return `<section class="panel">${signHeading("Free pile", { tag:"h2" })}<p class="muted small" style="margin:-6px 0 10px">Basic Energy${e.date >= "2024-08-20" ? " and Blend Energy" : ""} sit in a pile anyone can take from. They aren’t drafted, so they don’t count toward card stats. Decks that took each:</p>
-    <div class="dr-free">${t.map(([k, n]) => `<span class="chip">${energyThumb(k, 18)}${energyLink(k)} <b class="num">${n}</b></span>`).join("")}${x.map(([nm, n]) => `<span class="chip">${escHtml(nm)} <b class="num">${n}</b></span>`).join("")}</div></section>`;
+    <div class="dr-free">${t.map(([k, n]) => `<span class="chip">${typeIcon(k, { size:16, label:false })}${energyLink(k)} <b class="num">${n}</b></span>`).join("")}${x.map(([nm, n]) => `<span class="chip">${escHtml(nm)} <b class="num">${n}</b></span>`).join("")}</div></section>`;
 }
 // the mix of deck types in this town: one segmented bar (type colours are the site-wide type identity) plus a labelled legend
 function drTypeMix(e){
