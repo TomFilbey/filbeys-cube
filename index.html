@@ -2461,6 +2461,8 @@ const basicEnergyCard = id => { const m = /^basic-energy-([a-z]+)$/.exec(id || "
 const energyScanId = t => BASIC_ENERGY_TYPES.includes(t) && DATA.images?.["basic-energy-" + t]?.s ? "basic-energy-" + t : null;
 // a basic Energy as a small scan (px wide), or its type icon when there's no scan
 const energyThumb = (t, px = 20) => { const id = energyScanId(t); return id ? `<span class="ethumb" style="--cw:${px}px">${cardImg(id, { size:px, alt:"" })}</span>` : typeIcon(t, { size:Math.min(20, px), label:false }); };
+// a basic Energy's name as a card link (hover preview + tap popup, like cardLink), or plain text when there's no scan (Fairy)
+const energyLink = (t, label = `${TYPE_LABEL[t] || t} Energy`) => { const id = energyScanId(t); return id ? `<a class="cl" href="#card/${id}" data-card="${id}">${escHtml(label)}</a>` : escHtml(label); };
 const cardOf = id => CARDS.get(id) || basicEnergyCard(id) || { id, name:id, category:null, unknown:true };
 // exact label first; otherwise the one card whose label starts with the name ("Kleavor" → "Kleavor ASR 85")
 const cardIdByName = name => {
@@ -5152,7 +5154,7 @@ function drCat(id){
 }
 const drEnergyLine = s => {
   const be = Object.entries(s.basicEnergy || {});
-  return be.map(([t, v]) => `<li>${TYPE_LABEL[t] ? energyThumb(t, 16) : ""}<span>${v === "stack" ? `${escHtml(TYPE_LABEL[t] || t)} Energy <span class="muted small" data-tip="A pile of Basic Energy whose count couldn't be read from the photo">(a pile, not counted)</span>` : `${v}× ${escHtml(TYPE_LABEL[t] || t)} Energy`}</span></li>`).join("");
+  return be.map(([t, v]) => `<li>${TYPE_LABEL[t] ? energyThumb(t, 16) : ""}<span>${v === "stack" ? `${energyLink(t)} <span class="muted small" data-tip="A pile of Basic Energy whose count couldn't be read from the photo">(a pile, not counted)</span>` : `${v}× ${energyLink(t)}`}</span></li>`).join("");
 };
 const drFreeEnergy = s => s.freeEnergy?.length ? `<h5 data-tip="Taken from the free pile anyone can take from, like Basic Energy. Not a drafted cube card.">Free pile</h5><ul>${s.freeEnergy.map(f => `<li><span>${f.count > 1 ? f.count + "× " : ""}${escHtml(f.name)}</span></li>`).join("")}</ul>` : "";
 function drDeckList(s){
@@ -5214,7 +5216,7 @@ function drFreePile(e){
   const t = Object.entries(types).sort((a, b) => b[1] - a[1]), x = Object.entries(extra).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   if(!t.length && !x.length) return "";
   return `<section class="panel">${signHeading("Free pile", { tag:"h2" })}<p class="muted small" style="margin:-6px 0 10px">Basic Energy${e.date >= "2024-08-20" ? " and Blend Energy" : ""} sit in a pile anyone can take from. They aren’t drafted, so they don’t count toward card stats. Decks that took each:</p>
-    <div class="dr-free">${t.map(([k, n]) => `<span class="chip">${energyThumb(k, 18)}${escHtml(TYPE_LABEL[k] || k)} Energy <b class="num">${n}</b></span>`).join("")}${x.map(([nm, n]) => `<span class="chip">${escHtml(nm)} <b class="num">${n}</b></span>`).join("")}</div></section>`;
+    <div class="dr-free">${t.map(([k, n]) => `<span class="chip">${energyThumb(k, 18)}${energyLink(k)} <b class="num">${n}</b></span>`).join("")}${x.map(([nm, n]) => `<span class="chip">${escHtml(nm)} <b class="num">${n}</b></span>`).join("")}</div></section>`;
 }
 // the mix of deck types in this town: one segmented bar (type colours are the site-wide type identity) plus a labelled legend
 function drTypeMix(e){
@@ -8152,7 +8154,7 @@ const rcStepper = (name, label, v, i, bare = false) => `<div class="rc-step">${b
 function rcCardsHtml(r){
   const items = r.cards.map((c, k) => `<li class="rc-ci"><span class="rc-ci-n">${c.n > 1 ? `${c.n}× ` : ""}${cardLink(c.id, { conf:c.c })} ${cardBadges(cardOf(c.id))}</span>
       <button type="button" class="rc-mini${c.c ? " on" : ""}" data-unsure="${k}" aria-pressed="${!!c.c}" data-tip="Not sure this is the right card? Mark it, and it shows with a “?”">?</button><button type="button" class="rc-mini" data-uncard="${k}" aria-label="Remove ${escHtml(cardOf(c.id).name)}">✕</button></li>`)
-    .concat(Object.entries(r.energy).filter(([, n]) => n > 0).map(([t, n]) => `<li class="rc-ci rc-ei"><span class="rc-ci-n">${orb(t)} Basic ${TYPE_LABEL[t]} Energy</span>
+    .concat(Object.entries(r.energy).filter(([, n]) => n > 0).map(([t, n]) => `<li class="rc-ci rc-ei"><span class="rc-ci-n">${orb(t)} ${energyLink(t, `Basic ${TYPE_LABEL[t]} Energy`)}</span>
       <span class="rc-step-b rc-step-s" role="group" aria-label="Basic ${TYPE_LABEL[t]} Energy"><button type="button" data-energy="${t}" data-d="-1" aria-label="One less">−</button><b class="num">${n}</b><button type="button" data-energy="${t}" data-d="1" aria-label="One more">+</button></span></li>`));
   return items.length ? `<ul class="rc-cards">${items.join("")}</ul>` : `<p class="muted small rc-nolist">No cards yet. Search the cube below or paste a list.</p>`;
 }
