@@ -874,6 +874,52 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 /* Best in class: the same tiles as Cards that win, a category label in place of the rank */
 .st-bgrp{margin:6px 0 10px;font:800 .87rem var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .st-bgrp ~ .st-bgrp{margin-top:18px}
+/* Types by role (stRolesHtml): rows of label · bar · value. Score bars grow from 50 (the dashed line) over the luck range
+   (shaded); a faded, striped bar is a small sample (fewer than TR_FEW decks). Role chips: Main solid, Support light,
+   Tech striped, the same in the rules, the legend and the role-mix segments (there in the type's colour). */
+.tr-rules{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.tr-rules li{display:grid;grid-template-columns:5.6rem minmax(0,1fr);align-items:baseline;gap:8px;font-size:.9rem;color:var(--ink-2);line-height:1.35}
+.tr-role{display:inline-block;padding:0 6px;border-radius:6px;border:1.5px solid var(--ink-2);font:800 .78rem/1.6 var(--font-display);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--ink)}
+.tr-role.r-main{background:var(--ink-2);color:var(--paper)}
+.tr-role.r-support{background:color-mix(in srgb,var(--ink-2) 30%,var(--paper))}
+.tr-role.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink-2) 25%,var(--paper)) 0 3px,var(--paper) 3px 6px)}
+.tr-rows{list-style:none;margin:0 0 6px;padding:0}
+.tr-row{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr) 6.4rem;grid-template-areas:"lbl tr val";align-items:center;gap:2px 10px;min-height:44px;padding:3px 0;border-bottom:2px dotted var(--grid)}
+.tr-card{grid-template-columns:minmax(0,15rem) minmax(0,1fr) 6.4rem}
+.tr-lbl{grid-area:lbl;display:flex;align-items:center;gap:6px;min-width:0;font-weight:800;line-height:1.15}
+.tr-lbl > span{min-width:0;overflow-wrap:anywhere}
+.tr-lbl .ti{flex:none}
+.tr-tier{display:block;font:700 .74rem var(--font-display);color:var(--ink-3);overflow-wrap:normal}
+.tr-track{grid-area:tr;position:relative;height:18px;border-radius:4px;background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--line)}
+.tr-track:focus-visible,.tr-stack:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.tr-track i{position:absolute;top:0;bottom:0}
+.tr-track .tr-luck{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.tr-track .tr-mid{left:50%;border-left:2px dashed var(--ink-3);opacity:.7}
+.tr-track .tr-bar{top:3px;bottom:3px;border-radius:4px;background:var(--tc);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+.tr-few .tr-track .tr-bar{opacity:.55;background:repeating-linear-gradient(135deg,var(--tc) 0 4px,transparent 4px 7px);box-shadow:inset 0 0 0 1.5px var(--tc)}
+.tr-val{grid-area:val;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;text-align:right;min-width:0}
+.tr-val b{font:900 1.1rem var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-card .tr-val b{font-size:.95rem}
+.tr-val small{font-size:.8rem;color:var(--ink-3);white-space:nowrap}
+.tr-few .tr-val b{color:var(--ink-3)}
+.tr-n{font-weight:800;color:var(--warn)}
+.tr-axis{min-height:0;padding:0;border-bottom:2px solid var(--line)}
+.tr-ticks{grid-area:tr;position:relative;height:18px;font-size:.78rem;font-weight:700;color:var(--ink-3)}
+.tr-ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.tr-ticks span:first-child{transform:none} .tr-ticks span:last-child{transform:translateX(-100%)}
+.tr-stack{grid-area:tr;display:flex;gap:2px;height:22px;min-width:0}
+.tr-seg{display:grid;place-items:center;min-width:3px;border-radius:4px;font:800 .78rem var(--font-display);font-style:normal;color:var(--ink);overflow:hidden}
+.tr-seg.r-main{background:var(--tc);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+.tr-mixrow:is([data-t="colorless"],[data-t="lightning"]) .tr-seg.r-main{color:#1d1d1d;text-shadow:none}
+.tr-seg.r-support{background:color-mix(in srgb,var(--tc) 38%,var(--paper))}
+.tr-seg.r-tech{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--tc) 28%,var(--paper)) 0 3px,var(--paper) 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 45%,var(--paper))}
+.tr-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 6px;font-size:.87rem;color:var(--ink-3)}
+@media (max-width:480px){
+  .tr-rules li{grid-template-columns:5rem minmax(0,1fr);gap:6px}
+  .tr-row{grid-template-columns:minmax(0,6.4rem) minmax(0,1fr) 4.6rem;gap:2px 8px}
+  .tr-card{grid-template-columns:minmax(0,1fr) 6rem;grid-template-areas:"lbl lbl" "tr val";padding:6px 0}
+  .tr-val small{font-size:.75rem}
+}
 #st-best .st-op .st-oprk{position:static;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:24px;min-width:0;margin:0 0 4px;padding:0 8px;border-radius:999px;font-size:.8rem;letter-spacing:.02em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .st-opnone{color:var(--ink-3)}
 .st-opfog{display:block;width:100%;aspect-ratio:63/88;border-radius:8px;border:2px dashed var(--line-d);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--sea) 30%,transparent) 0 8px,transparent 8px 16px)}
@@ -4399,6 +4445,144 @@ function stTypesHtml(){
     ${ST_HOW_WIN}</div>`);
 }
 
+/* ---------- Types by role: each type in each deck is Main, Support or Tech (computed live from the deck lists) ----------
+   Points for the Pokémon of one type in a deck (every copy counts): Basic 1, Stage 1 2, Stage 2 3, BREAK / LV.X 2.
+     Main    = the type with the most points, plus any other type with >= TR_MAIN_PTS points and at least half the top's
+     Support = not Main, at least TR_SUP_BASICS Basics and >= TR_SUP_PTS points
+     Tech    = any other type with a Pokémon in the deck
+   A Pokémon counts once, for its type and stage in the cube list (cardOf): dual types count once, babies are Basics, and
+   rule-box, Restored, Mega, Radiant, Prism and Shining cards use the type/stage enrich_from_cardtext.py set. Only decks with
+   a deck list count. This is the organiser's "points rule" (the recommended rule set of the type-roles analysis). It is not
+   the deck's own types (s.types, from the deck name and Basic Energy), which the rest of the site keeps using.
+   Win scores are the site's usual ones (shrink + winScore); TR_FEW marks small samples (faded, striped, "n<5"). */
+const TR_PTS = { basic:1, stage1:2, stage2:3, break:2, levelx:2 };
+const TR_KEY = { basic:"b", stage1:"s1", stage2:"s2", break:"x", levelx:"x" };
+const TR_MAIN_PTS = 12, TR_SUP_PTS = 6, TR_SUP_BASICS = 2, TR_FEW = 5, TR_D = 25;
+const TR_ROLES = [["main", "Main"], ["support", "Support"], ["tech", "Tech"]];
+// one deck → { type: { b, s1, s2, x, pts, cards:[ids], role } }
+function trDeck(s){
+  const prof = {};
+  for(const c of s.cards){
+    const k = cardOf(c.id); if(k.category !== "pokemon" || !(k.stage in TR_PTS)) continue;
+    const n = c.n || 1, p = prof[k.type] || (prof[k.type] = { b:0, s1:0, s2:0, x:0, pts:0, cards:[] });
+    p[TR_KEY[k.stage]] += n; p.pts += TR_PTS[k.stage] * n; p.cards.push(c.id);
+  }
+  const top = Math.max(0, ...Object.values(prof).map(p => p.pts));
+  for(const p of Object.values(prof))
+    p.role = p.pts === top || (p.pts >= TR_MAIN_PTS && p.pts >= top / 2) ? "main" : p.b >= TR_SUP_BASICS && p.pts >= TR_SUP_PTS ? "support" : "tech";
+  return prof;
+}
+const trAgg = rows => { const n = rows.length, power = shrink(rows.reduce((a, d) => a + d.s.score, 0), n); return { n, power, w: winScore(power), c: winCalm(n) }; };
+let trM = null;
+function trModel(){
+  if(trM) return trM;
+  const decks = EVENTS.flatMap(e => e.standings.filter(s => s.cards.length).map(s => ({ s, prof: trDeck(s) })));
+  const roles = Object.fromEntries(TR_ROLES.map(([r]) => [r, Object.fromEntries(TYPES.map(t => [t, trAgg(decks.filter(d => d.prof[t]?.role === r))]))]));
+  const mix = Object.fromEntries(TYPES.map(t => [t, Object.fromEntries(TR_ROLES.map(([r]) => [r, roles[r][t].n]))]));
+  const nTech = d => Object.values(d.prof).filter(p => p.role === "tech").length;
+  const spread = [["0–1", n => n <= 1], ["2", n => n === 2], ["3+", n => n >= 3]].map(([k, f]) => ({ k, ...trAgg(decks.filter(d => f(nTech(d)))) }));
+  const tc = new Map();
+  for(const d of decks) for(const p of Object.values(d.prof)) if(p.role === "tech") for(const id of p.cards){ if(!tc.has(id)) tc.set(id, []); tc.get(id).push(d); }
+  const tech = [...tc].map(([id, rows]) => ({ id, ...trAgg(rows) })).sort((a, b) => b.n - a.n || b.power - a.power || cardOf(a.id).name.localeCompare(cardOf(b.id).name));
+  return trM = { decks, roles, mix, spread, tech };
+}
+FC.trModel = trModel;   // for tests and the check against the type-roles analysis
+const trX = w => Math.max(0, Math.min(100, (w - 50 + TR_D) / (2 * TR_D) * 100));
+const trTypeLbl = (t, sub = "") => `${typeIcon(t, { size:18, label:false })}<span>${TYPE_LABEL[t]}${sub}</span>`;
+const trFewTag = n => n < TR_FEW ? `<span class="tr-n">n&lt;${TR_FEW}</span> ` : "";
+const trLuck = x => `${Math.max(0, 50 - x.c)}–${Math.min(100, 50 + x.c)}`;
+// one row: label · a bar from 50 to the win score over its luck range · score and decks
+function trScoreRow(lbl, x, tc, tip, unit = "deck"){
+  const few = x.n < TR_FEW, a = trX(Math.min(x.w, 50)), b = trX(Math.max(x.w, 50)), lo = trX(50 - x.c), hi = trX(50 + x.c);
+  return `<li class="tr-row${few ? " tr-few" : ""}" style="--tc:${tc}"><span class="tr-lbl">${lbl}</span>
+    <span class="tr-track" tabindex="0" data-tip="${escHtml(tip)}"><i class="tr-luck" style="left:${lo.toFixed(1)}%;width:${(hi - lo).toFixed(1)}%"></i><i class="tr-mid"></i><i class="tr-bar" style="left:${a.toFixed(1)}%;width:${Math.max(b - a, 0.8).toFixed(1)}%"></i></span>
+    <span class="tr-val"><b class="num">${x.w}</b><small>${trFewTag(x.n)}${plural(x.n, unit)}</small></span></li>`;
+}
+const trAxis = () => `<li class="tr-row tr-axis" aria-hidden="true"><span></span><span class="tr-ticks"><span>${50 - TR_D}</span><span style="left:50%">50</span><span style="left:100%">${50 + TR_D}</span></span><span></span></li>`;
+const trTable = (head, rows) => `<div class="scroll-x"><table class="t small"><thead><tr>${head.map((h, i) => `<th${i ? ` class="r"` : ""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td${i ? ` class="r num"` : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function trTierChart(M, role){
+  const R = TR_ROLES.find(r => r[0] === role)[1], cur = stCurTypes();
+  const list = TYPES.map(t => ({ t, ...M.roles[role][t] })).filter(x => x.n).sort((a, b) => b.w - a.w || b.n - a.n);
+  if(!list.length) return `<p class="muted">No type has been ${R} in a deck yet.</p>`;
+  const tierOf = x => stTyTier(stTypeTier(x.w, x.n));
+  const rows = list.map(x => { const tl = tierOf(x), T = TYPE_LABEL[x.t];
+    const tip = `${T} as ${R}: win score ${x.w} from ${plural(x.n, "deck")}. Luck alone would usually land ${trLuck(x)}. ${tl.label}${x.n < TR_FEW ? ", small sample" : ""}.`;
+    return trScoreRow(trTypeLbl(x.t, `<small class="tr-tier">${escHtml(tl.label)}${cur.includes(x.t) ? "" : " · retired"}</small>`), x, `var(--t-${x.t})`, tip); });
+  const table = trTable(["Type", "Win score", "Decks", "Tier", "Could be luck"], list.map(x => [typeChip(x.t), x.w, x.n, escHtml(tierOf(x).label), trLuck(x)]));
+  return chartBlock(`trTier-${role}`, `<ul class="tr-rows">${trAxis()}${rows.join("")}</ul>`, table);
+}
+function trMixChart(M){
+  const list = TYPES.map(t => ({ t, ...M.mix[t], tot: M.mix[t].main + M.mix[t].support + M.mix[t].tech })).filter(x => x.tot).sort((a, b) => b.tot - a.tot || b.main - a.main);
+  const rows = list.map(x => { const said = TR_ROLES.map(([r, L]) => `${L} ${x[r]}`).join(", ");
+    return `<li class="tr-row tr-mixrow" data-t="${x.t}" style="--tc:var(--t-${x.t})"><span class="tr-lbl">${trTypeLbl(x.t)}</span>
+      <span class="tr-stack" tabindex="0" role="img" aria-label="${escHtml(`${TYPE_LABEL[x.t]}: ${said}`)}" data-tip="${escHtml(`${TYPE_LABEL[x.t]} in ${plural(x.tot, "deck")}: ${said}`)}">${TR_ROLES.map(([r]) => x[r] ? `<i class="tr-seg r-${r}" style="flex:${x[r]}">${x[r] / x.tot >= 0.12 ? x[r] : ""}</i>` : "").join("")}</span>
+      <span class="tr-val"><b class="num">${x.tot}</b><small>decks</small></span></li>`; });
+  const legend = `<p class="tr-legend" aria-hidden="true">${TR_ROLES.map(([r, L]) => `<span><b class="tr-role r-${r}">${L}</b></span>`).join("")}<span>Bar: share of the type's decks. Number: decks.</span></p>`;
+  const table = trTable(["Type", "Main", "Support", "Tech", "Decks"], list.map(x => [typeChip(x.t), x.main, x.support, x.tech, x.tot]));
+  return chartBlock("trMix", `${legend}<ul class="tr-rows">${rows.join("")}</ul>`, table);
+}
+function trSpreadChart(M){
+  const lbl = k => `${k} tech type${k === "1" ? "" : "s"}`;
+  const rows = M.spread.filter(x => x.n).map(x => trScoreRow(`<span>${lbl(x.k)}</span>`, x, "var(--route)",
+    `Decks with ${lbl(x.k)}: win score ${x.w} from ${plural(x.n, "deck")}. Luck alone would usually land ${trLuck(x)}.`));
+  const table = trTable(["Tech types in the deck", "Win score", "Decks", "Could be luck"], M.spread.map(x => [lbl(x.k), x.n ? x.w : "–", x.n, x.n ? trLuck(x) : "–"]));
+  return chartBlock("trSpread", `<ul class="tr-rows">${trAxis()}${rows.join("")}</ul>`, table);
+}
+function trTechChart(M, top = 10){
+  const list = M.tech.slice(0, top); if(!list.length) return `<p class="muted">No tech cards yet.</p>`;
+  const max = list[0].n;
+  const rows = list.map(x => { const c = cardOf(x.id), nm = stCardName(c);
+    return `<li class="tr-row tr-card${x.n < TR_FEW ? " tr-few" : ""}" style="--tc:var(--t-${c.type})"><span class="tr-lbl">${typeIcon(c.type, { size:18 })}<span>${stCardLink(x.id)}</span></span>
+      <span class="tr-track" tabindex="0" data-tip="${escHtml(`${nm}: played as Tech in ${plural(x.n, "deck")}; those decks' win score is ${x.w}${x.n < TR_FEW ? " (small sample)" : ""}`)}"><i class="tr-bar" style="left:0;width:${(x.n / max * 100).toFixed(1)}%"></i></span>
+      <span class="tr-val"><b class="num">${plural(x.n, "play")}</b><small>${trFewTag(x.n)}win score ${x.w}</small></span></li>`; });
+  const table = trTable(["Card", "Tech plays", "Win score"], list.map(x => [`${typeIcon(cardOf(x.id).type, { size:16 })} ${stCardLink(x.id)}`, x.n, x.w]));
+  return chartBlock("trTech", `<ul class="tr-rows">${rows.join("")}</ul>`, table);
+}
+const trLine = p => [p.b && plural(p.b, "Basic"), p.s1 && `${p.s1} Stage 1`, p.s2 && `${p.s2} Stage 2`, p.x && `${p.x} BREAK/LV.X`].filter(Boolean).join(", ");
+// a worked example from a real deck: the newest with two Main types, a Support and a Tech (else the closest to that)
+function trExample(M){
+  const kinds = d => { const v = Object.values(d.prof); return { m: v.filter(p => p.role === "main").length, s: v.some(p => p.role === "support"), t: v.some(p => p.role === "tech") }; };
+  const rev = [...M.decks].reverse(), d = rev.find(x => { const k = kinds(x); return k.m >= 2 && k.s && k.t; }) || rev.find(x => { const k = kinds(x); return k.s && k.t; }) || rev.find(x => Object.keys(x.prof).length);
+  if(!d) return "";
+  const ts = Object.entries(d.prof).filter(([t]) => TYPE_LABEL[t]).sort((a, b) => b[1].pts - a[1].pts), top = ts[0][1].pts;
+  const why = (p, i) => p.role === "main" ? (p.pts === top ? (i ? "tied for the most, so Main too" : "the most, so Main") : `12 or more and at least half of ${top}, so Main too`)
+    : p.role === "support" ? "2+ Basics and 6+ points, so Support" : "so Tech";
+  const e = EVENTS[d.s.n - 1], shown = ts.slice(0, 5);
+  return `<li><b>Example: ${escHtml(d.s.player)}'s ${d.s.deck ? `“${escHtml(d.s.deck)}” ` : ""}deck (${escHtml(fmtDate(d.s.date))}, ${ordinal(d.s.place)} of ${e.players}).</b> ${shown.map(([t, p], i) => `${TYPE_LABEL[t]}: ${trLine(p)} = ${plural(p.pts, "point")}, ${why(p, i)}.`).join(" ")}${ts.length > shown.length ? ` The other ${plural(ts.length - shown.length, "type")} are Tech.` : ""}</li>`;
+}
+function trHowHtml(M){
+  return `<details class="st-how"><summary>How are Main, Support and Tech worked out?</summary><ul>
+    <li><b>Points per stage.</b> Each Pokémon in a deck scores points for its type: Basic 1, Stage 1 2, Stage 2 3, BREAK or LV.X 2. Two copies score twice. A card counts once, for its type in the cube list.</li>
+    <li><b>Main:</b> the type with the most points. Another type is Main too if it has at least ${TR_MAIN_PTS} points (about a 2-2-2 line) and at least half the top type's points, so a deck can have two Main types.</li>
+    <li><b>Support:</b> not Main, but at least ${TR_SUP_BASICS} Basics and at least ${TR_SUP_PTS} points: a real line backing up the Main type.</li>
+    <li><b>Tech:</b> every other type with a Pokémon in the deck, such as a single card or a thin line.</li>
+    ${trExample(M)}
+    <li><b>Win scores</b> work as on the rest of Stats: 1st place scores 100, last scores 0. A type's score is the average of its decks with three middling (50) decks added in, so small samples stay near 50. The shaded band behind a bar shows how far from 50 luck alone usually gets with that many decks (8 times in 10).</li>
+    <li><b>Small samples:</b> a bar from fewer than ${TR_FEW} decks is faded and striped and marked n&lt;${TR_FEW}. Read it as a hint, not a result. Only drafts with deck lists count.</li>
+    </ul><p class="small" style="margin:0"><a href="#faq">More on win scores in the FAQ →</a></p></details>`;
+}
+function stRolesHtml(){
+  const head = signHeading("Types by role", { plain:"Main, Support and Tech" }), M = trModel();
+  if(!M.decks.length) return stSec("st-roles", "wilds", head, `<div class="panel"><div class="empty">Role charts appear once a draft has deck lists.</div></div>`);
+  const best = role => TYPES.map(t => ({ t, ...M.roles[role][t] })).filter(x => x.n >= TR_FEW).sort((a, b) => b.w - a.w || b.n - a.n)[0];
+  const bm = best("main"), bs = best("support"), sp = M.spread.filter(x => x.n);
+  const say = (x, R) => x ? `<b>Best ${R} type: ${TYPE_LABEL[x.t]}</b> (${x.w} from ${plural(x.n, "deck")}).` : `No type has been ${R} in ${TR_FEW}+ decks yet.`;
+  const verdict = `<p class="st-headline st-tyverdict">${bm ? typeIcon(bm.t, { size:28, label:false }) : ""}<span>${say(bm, "Main")} ${say(bs, "Support")}${sp.length > 1 ? ` Decks with ${sp[0].k} tech types score ${sp[0].w}; with ${sp[sp.length - 1].k}, ${sp[sp.length - 1].w}.` : ""}</span></p>`;
+  const rules = `<ul class="tr-rules">
+    <li><b class="tr-role r-main">Main</b>The type with the most points in the deck (Basic 1, Stage 1 2, Stage 2 3), plus any type with ${TR_MAIN_PTS}+ points and at least half as many.</li>
+    <li><b class="tr-role r-support">Support</b>Not Main, but at least ${TR_SUP_BASICS} Basics and ${TR_SUP_PTS}+ points: a second line that backs the Main type up.</li>
+    <li><b class="tr-role r-tech">Tech</b>Any other type with a Pokémon in the deck: a one-of or a thin line.</li></ul>`;
+  const cap = t => `<p class="st-note">${t}</p>`;
+  return stSec("st-roles", "wilds", head, `<div class="panel">
+    ${verdict}${rules}
+    <h3 class="st-bgrp">Main type tier list</h3>${cap("Win score of decks where the type is Main. Bars grow from 50 (mid-table); the shaded band is the luck range.")}${trTierChart(M, "main")}
+    <h3 class="st-bgrp">Support type tier list</h3>${cap("The same for Support: how decks did when the type backed up another one.")}${trTierChart(M, "support")}
+    <h3 class="st-bgrp">Role mix per type</h3>${cap("How often each type is Main, Support or Tech when it's in a deck.")}${trMixChart(M)}
+    <h3 class="st-bgrp">Focus vs spread</h3>${cap("Win score by how many Tech types a deck splashes.")}${trSpreadChart(M)}
+    <h3 class="st-bgrp">Top tech cards</h3>${cap("Cards most often played as Tech (their type is Tech in that deck). The score is those decks' win score.")}${trTechChart(M)}
+    ${trHowHtml(M)}</div>`);
+}
+
 const stCardPool = () => [...CARD_STATS.values()].filter(st => { const c = cardOf(st.id); return !c.custom && !c.unknown; });
 const stAvgFinish = st => st.decks.length ? `avg finish ${ordinal(Math.max(1, Math.round(mean(st.decks.map(d => d.place)))))} of ${Math.round(mean(st.decks.map(d => d.players)))}` : "";
 // Minimum decks (3 · 5 · 8, default 5): the card lists only rank cards with at least that many decks. Scores already lean
@@ -4850,7 +5034,7 @@ function stTabSelect(btn, focus = false){
 // → pass → town.
 const ST_ANCHOR = { latest:"st-spot", hof:"st-hof", ratings:"st-road", cards:"st-types", honours:"st-honours" };
 const ST_ZONES = { "st-hof":"meadow", "st-road":"forest", "st-rise":"forest",
-  "st-types":"wilds", "st-op":"wilds", "st-best":"wilds", "st-swap":"pass", "st-honours":"town" };
+  "st-types":"wilds", "st-roles":"wilds", "st-op":"wilds", "st-best":"wilds", "st-swap":"pass", "st-honours":"town" };
 // the sticky stack (top bar and the chip strip) that covers the top of the screen
 const stStickyH = () => { const nav = $("#screen-stats .subtabs"); return nav ? Math.max(0, nav.getBoundingClientRect().bottom) : ($(".topbar")?.offsetHeight || 62); };
 // The top bar and the chip strip always stay in view, so a jump lands just under them.
@@ -4893,7 +5077,7 @@ SCREENS.stats = (arg = "") => {
   if(!PLAYERS.some(p => !p.prov)) ST.rookies = true;
   const nav = subTabs("stats", ST_TABS, tab, { label:"Jump to a section" });
   // the Town spotlight lives in the banner's signboard (stHero); the sections follow the jump chips
-  const parts = [stHofHtml, stRoadHtml, stRiseHtml, stTypesHtml, stOpHtml, stBestHtml, stSwapHtml, stHonoursHtml];
+  const parts = [stHofHtml, stRoadHtml, stRiseHtml, stTypesHtml, stRolesHtml, stOpHtml, stBestHtml, stSwapHtml, stHonoursHtml];
   el.innerHTML = nav + parts.map(stSafe).join("");
   for(const [id, z] of Object.entries(ST_ZONES)){ const x = document.getElementById(id); if(x) x.dataset.zone = z; }
   if(typeof journeyApply === "function") journeyApply(el);

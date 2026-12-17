@@ -173,9 +173,29 @@ try {
     await b.eval(`document.querySelector("#sheet [data-close]").click()`);
     await new Promise((ok) => setTimeout(ok, 400));
   }
+  // Types by role: the section renders its five charts and the how-to, tech cards link with the card preview, and known
+  // decks classify by the points rule (Adam K. 18 Aug 2024: Water Main, Lightning 2-2-1 = 9 points Support; Tom F.: Water
+  // and Colorless 4-3-1 = 13 points both Main, Lightning Tech)
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats/cards", 2000);
+    const r = await b.eval(`(() => { const sec = document.getElementById("st-roles"), M = FC.trModel();
+      const deck = who => { const d = M.decks.find(x => x.s.date === "2024-08-18" && x.s.player === who); return d ? Object.fromEntries(Object.entries(d.prof).map(([t, p]) => [t, p.role + " " + p.b + "-" + p.s1 + "-" + p.s2 + " " + p.pts])) : null; };
+      return { zone: sec?.dataset.zone, charts: sec ? sec.querySelectorAll(".chart-block").length : 0, rows: sec ? sec.querySelectorAll(".tr-rows > li").length : 0,
+        links: sec ? sec.querySelectorAll("#trTech a.cl[data-card]").length : 0, how: sec?.querySelector("details.st-how summary")?.textContent,
+        wide: !sec || [...sec.querySelectorAll("*")].some(x => x.getBoundingClientRect().right > innerWidth + 1) || document.documentElement.scrollWidth > innerWidth + 1, adam: deck("Adam K."), tom: deck("Tom F.") }; })()`);
+    const tag = `types by role @${w}`;
+    if (r.zone !== "wilds" || r.charts !== 5 || r.rows < 20) fails.push(`${tag}: expected the section in the wilds zone with 5 charts (${JSON.stringify({ zone: r.zone, charts: r.charts, rows: r.rows })})`);
+    if (r.links < 5) fails.push(`${tag}: top tech cards should be card links with data-card (got ${r.links})`);
+    if (r.how !== "How are Main, Support and Tech worked out?") fails.push(`${tag}: missing the how-it-works block (${r.how})`);
+    if (r.wide) fails.push(`${tag}: something in the section runs off the side of the screen`);
+    if (r.adam?.water?.split(" ")[0] !== "main" || r.adam?.lightning !== "support 2-2-1 9") fails.push(`${tag}: Adam K. 2024-08-18 should be Water Main, Lightning Support 2-2-1 9 (${JSON.stringify(r.adam)})`);
+    if (r.tom?.water?.split(" ")[0] !== "main" || r.tom?.colorless !== "main 4-3-1 13" || r.tom?.lightning?.split(" ")[0] !== "tech") fails.push(`${tag}: Tom F. 2024-08-18 should be Water + Colorless Main, Lightning Tech (${JSON.stringify(r.tom)})`);
+  }
 } finally {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), and the town page decks (default view, deck links, photo popup)`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box), the town page decks (default view, deck links, photo popup) and the Types by role section`);
 process.exit(fails.length ? 1 : 0);
