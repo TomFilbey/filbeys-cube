@@ -7835,6 +7835,13 @@ const LD_ROLE_LIST = {
   none: ["shuckle-hgss15", "wailord-viv-32"],
 };
 const LD_ROLE_OF = new Map(Object.entries(LD_ROLE_LIST).flatMap(([r, ids]) => ids.map(id => [id, r])));
+// abilities the organiser rates (and ones like them from the text): a full ability lift whatever the deck results say, plus
+// `abilPlus` more; a card here whose ability is already a staple role (Metagross δ's draw) gets the extra only
+const LD_ABIL_STRONG = new Set(["tauros-cg-12", "gallade-bkt-84", "metagross-ds-11",
+  "galarian-weezing-shf-42", "garbodor-bkp-57", "slaking-ces-115",   // ability locks
+  "machoke-gri-64", "bronzong-fco-61",                                // protect the Bench
+  "dusknoir-bcr-63-plb-104", "dusclops-sfa-19", "greninja-xy-41",     // damage counters from an ability
+  "iron-bundle-svp-66", "solgaleo-cel-21", "metagross-viv-118"]);     // gust, free switching, no Retreat Cost
 const LD_ROLE_HALF = { "blastoise-pogo-17": .5 };   // its acceleration ends your turn: worth half
 // ACE SPECs ranked by what they do (the OP lift × this): any card or any Pokémon from the deck, or a gust that also switches,
 // is top tier; hand disruption, mass search, recovery and Energy are the middle; HP / Knock Out insurance Tools, a status, a
@@ -7893,9 +7900,9 @@ function ldInfo(id){   // what the computer players know about a card (cached)
 const LD_W = {
   trainer:  { luck:12 },
   gym:      { luck:5, commit:8, on:5, off:12, two:.6, colorless:4, lines:5, orphan:6, staple:4, accel:3, gust:2, ace:3, shape:3, sig:0, marg:0, hate:0, hateAt:0, pow:1.3, bombFree:12, deny:0,
-              roles:{ op:7, search:4, refresh:2, draw:5, accel:5, strong:3 }, evid:2, cost:2, ability:3, lock:6 },
+              roles:{ op:7, search:4, refresh:2, draw:5, accel:5, strong:3 }, evid:2, cost:2, ability:3, abilPlus:.5, lock:6 },
   champion: { luck:2, commit:6, on:6, off:16, two:.5, colorless:5, lines:6, orphan:8, staple:5, accel:4, gust:3, ace:3, shape:4, sig:.6, marg:.5, hate:.6, hateAt:6, pow:3, bombFree:8, deny:.8,
-              roles:{ op:30, search:10, refresh:5, draw:14, accel:14, strong:6 }, evid:2, cost:3, ability:5, lock:10 },
+              roles:{ op:40, search:14, refresh:7, draw:18, accel:18, strong:8 }, evid:2, cost:3, ability:5, abilPlus:.5, lock:10, denyStaple:4, denyYou:25 },
 };
 // mulligan rules: Trainer trashes a pack whose best three average below `bar` (always); Gym Leader does that in round 1, then
 // trashes a pack whose best two cards for its plan fall below `plan`; Champion uses its plan from the start, and its bar
@@ -7942,7 +7949,9 @@ function ldExtra(o, P, L){
   if(o.mon){
     if(P.committed && o.atk.length){ const off = Math.min(...o.atk.map(c => c.filter(t => t !== P.main && t !== P.second).length)); x.cost = -L.cost * off * (o.role || o.abil ? .5 : 1); }
     // its own type (or colourless) once committed; a card proven weak in 3+ decks (win score under 50) loses the lift, gone at 44
-    if(P.committed && (o.type === "colorless" || ldOnType(o, P)) && o.abil) x.ability = L.ability * o.abil * (o.played >= 3 ? Math.max(0, Math.min(1, (o.ws - 44) / 6)) : 1);
+    const strong = LD_ABIL_STRONG.has(o.id);
+    if(P.committed && (o.type === "colorless" || ldOnType(o, P)) && (o.abil || strong))
+      x.ability = strong ? L.ability * ((o.abil ? 1 : 0) + (L.abilPlus || 0)) : L.ability * o.abil * (o.played >= 3 ? Math.max(0, Math.min(1, (o.ws - 44) / 6)) : 1);
   } else if(P.committed && o.ttypes.length && !o.ttypes.some(t => t === P.main || t === P.second)) x.lock = -L.lock;
   return x;
 }
@@ -8024,21 +8033,32 @@ function ldBotChoice(S, s, why){
   // denying the human (seat 1, whose picks every seat can see, as at a real table): a strong card of its main type is worth
   // taking away from it at any pick
   const you = L.deny && s !== 0 ? ldPlan(S, 0, L) : null, yours = you?.committed ? you.main : null;
+  // denying your staples (Champion): when this pack reaches seat 1 next (full weight) or one seat later (40%), a staple you're
+  // short of is worth taking: Pokémon search (under 2), hand refresh (under 3), a draw engine of your type (none yet), an OP
+  // card (under 2). Bounded by `denyStaple`, so its own deck still comes first
+  let dsw = 0;
+  if(L.denyStaple && you){ const n = S.base.st.players, d = ((-s * S.dir) % n + n) % n; dsw = d === 1 ? 1 : d === 2 && ids.length > 2 ? .4 : 0; }
+  // …and, seat-aware the same way, the cards you'd want most from this pack (scored with your plan): the top one gets
+  // `denyYou`, tapering to nothing 6 points below it
+  const yv = dsw && L.denyYou ? new Map(ids.map(id => [id, ldValue(ldInfo(id), you, L, prog)])) : null, yTop = yv ? Math.max(...yv.values()) : 0;
+  const youShort = o => { const r = o.role, k = you.role[r] || 0;
+    return r === "search" ? k < 2 : r === "refresh" ? k < 3 : r === "op" ? k < 2 : r === "draw" ? k < 1 && (o.type === "colorless" || !you.committed || ldOnType(o, you)) : false; };
   // OP cards: taken unless the pack has a higher-win-score Pokémon of its own type(s)
   const mineTop = L.roles ? Math.max(-1, ...ids.map(ldInfo).filter(o => o.mon && o.type !== "colorless" && ldOnType(o, P)).map(o => ldWs(o, L))) : 0;
-  if(why) why.plan = { main:P.main, second:P.second, committed:P.committed, role:P.role, aces:P.aces, mineTop, next, yours };
+  if(why) why.plan = { main:P.main, second:P.second, committed:P.committed, role:P.role, aces:P.aces, mineTop, next, yours, youRole:you?.role || null, dsw };
   let best = null, bv = -Infinity;
   for(const id of ids){
     const o = ldInfo(id), val = ldValue(o, P, L, prog), noise = rnd() * L.luck; let v = val + noise;
     const op = L.roles && o.role === "op" && !(mineTop > ldWs(o, L)) ? L.roles.op * o.opMul * (o.ace && P.aces ? .2 : 1) : 0;   // a deck plays one ACE SPEC
     const hate = next && o.mon && o.type === next ? L.hate * Math.max(0, o.ws - 50) : 0;
-    const deny = yours && o.mon && o.type === yours ? L.deny * Math.max(0, o.ws - 55) : 0;
+    const dType = yours && o.mon && o.type === yours ? L.deny * Math.max(0, o.ws - 55) : 0, dStaple = dsw && o.role && youShort(o) ? L.denyStaple * dsw : 0;
+    const dWant = yv ? L.denyYou * dsw * Math.max(0, 1 - (yTop - yv.get(id)) / 6) : 0, deny = dType + dStaple + dWant;
     if(op) v += op;
     if(hate) v += hate;
     if(deny) v += deny;
     if(why){
       const w = ldWs(o, L), base = w + (L.pow || 0) * Math.max(0, w - 58) + (o.ace ? L.ace : 0), x = ldExtra(o, P, L), rb = L.roles && o.role && o.role !== "op" && !x.lock ? ldRoleBonus(o, P, L) : 0;
-      why.push({ id, ws:o.ws, trust:w, base, fit:val - base - rb - x.cost - x.ability - x.lock, cost:x.cost, ability:x.ability, lock:x.lock, role:o.role, roleBonus:rb,
+      why.push({ id, ws:o.ws, trust:w, base, fit:val - base - rb - x.cost - x.ability - x.lock, cost:x.cost, ability:x.ability, lock:x.lock, dType, dStaple, dWant, role:o.role, roleBonus:rb,
         taper:rb && L.roles[o.role] ? rb / L.roles[o.role] : null, op, hate, deny, noise, total:v });
     }
     if(v > bv){ bv = v; best = id; }

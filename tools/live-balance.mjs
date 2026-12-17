@@ -58,17 +58,24 @@ try {
   const human = (level, who, from, count) => b.eval(`(() => {
     const L = FC.ld, pool = L.poolNow(), st = L.parseSet(${JSON.stringify(SET)} + "-" + ${JSON.stringify({ trainer: "t", gym: "g", champion: "c" }[level])});
     const rank = pool.slice().sort((a, c) => L.info(c).ws - L.info(a).ws || (a < c ? -1 : 1)), top = n => new Set(rank.slice(0, n)), T20 = top(20), T50 = top(50), T100 = top(100);
-    const pick = ${JSON.stringify(who)} === "greedy" ? S => ({ card: L.auto(L.held(S, 0)) }) : S => ({ card: L.ownerPick(S, 0) });
+    const pick0 = ${JSON.stringify(who)} === "greedy" ? S => ({ card: L.auto(L.held(S, 0)) }) : S => ({ card: L.ownerPick(S, 0) });
+    // staples you're short of that reach you: picks whose pack holds Pokémon search (you have under 2), hand refresh (under 3),
+    // a draw engine (none yet) or an OP card (under 2)
+    let chances = 0;
+    const pick = S => { const held = L.held(S, 0), mine = S.picked[0].map(L.info), c = r => mine.filter(o => o.role === r).length;
+      const short = new Set([c("search") < 2 && "search", c("refresh") < 3 && "refresh", c("draw") < 1 && "draw", c("op") < 2 && "op"].filter(Boolean));
+      if(held.some(id => short.has(L.info(id).role))) chances++; return pick0(S); };
     const out = [];
     for(let k = ${from}; k < ${from + count}; k++){
-      const base = { seed: "hum" + k, st, pool }, r = L.run(base, pick); if(!r){ out.push(null); continue; }
+      chances = 0; const base = { seed: "hum" + k, st, pool }, r = L.run(base, pick); if(!r){ out.push(null); continue; }
       const dealt = new Set(L.deal(base).rounds.flat(2)), mine = new Set(r.S.picked[0]);
       const share = T => { const d = [...T].filter(id => dealt.has(id)); return d.length ? d.filter(id => mine.has(id)).length / d.length : 0; };
       const at = new Map(r.picks.filter(p => p.card !== "MULLIGAN").map(p => [p.card, p.pick]));
       const t20 = [...T20].filter(id => at.has(id)), late = t20.filter(id => at.get(id) > 4).length;
       const trashed = r.S.trashed.flatMap(t => t.ids).filter(id => T50.has(id)).length;
       const d = L.autoDeck(r.S.picked[0]), op = [...dealt].filter(id => L.info(id).role === "op");
-      out.push({ op: r.S.picked[0].filter(id => L.info(id).role === "op").length, opShare: op.length ? op.filter(id => mine.has(id)).length / op.length : 0, s50: share(T50), s100: share(T100), ws: d.mons.concat(d.others).reduce((a, o) => a + o.ws, 0) / (d.mons.length + d.others.length),
+      const fin = r.S.picked[0].map(L.info);
+      out.push({ chances, s2: fin.filter(o => o.role === "search").length >= 2 ? 1 : 0, eng: fin.some(o => o.role === "draw") ? 1 : 0, op: r.S.picked[0].filter(id => L.info(id).role === "op").length, opShare: op.length ? op.filter(id => mine.has(id)).length / op.length : 0, s50: share(T50), s100: share(T100), ws: d.mons.concat(d.others).reduce((a, o) => a + o.ws, 0) / (d.mons.length + d.others.length),
         like: L.likeness(r.S.picked[0]).score, late: t20.length ? late / t20.length : 0, trashed });
     }
     return out; })()`);
@@ -76,10 +83,10 @@ try {
   for (const who of ["greedy", "owner"]) for (const lv of levels) {
     const a = []; for (let k = 0; k < H; k += 20) a.push(...(await human(lv, who, k, Math.min(20, H - k))).filter(Boolean));
     const m = (k) => mean(a.map((x) => x[k]));
-    hrows.push([who, lv, (100 * m("s50")).toFixed(1) + "%", (100 * m("s100")).toFixed(1) + "%", m("ws").toFixed(1), m("like").toFixed(0), (100 * m("late")).toFixed(0) + "%", m("trashed").toFixed(2), m("op").toFixed(2), (100 * m("opShare")).toFixed(1) + "%"]);
+    hrows.push([who, lv, (100 * m("s50")).toFixed(1) + "%", (100 * m("s100")).toFixed(1) + "%", m("ws").toFixed(1), m("like").toFixed(0), (100 * m("late")).toFixed(0) + "%", m("trashed").toFixed(2), m("op").toFixed(2), (100 * m("opShare")).toFixed(1) + "%", m("chances").toFixed(1), (100 * m("s2")).toFixed(0) + "%", (100 * m("eng")).toFixed(0) + "%"]);
   }
   console.log(`\nthe human seat (${H} drafts each): seat 1 a stand-in human, 7 computer seats of the level`);
-  console.log(["human", "level", "top 50 to seat 1", "top 100 to seat 1", "deck win score", "likeness", "top 20 taken after pick 4", "top 50 trashed by mulligans", "OP cards to seat 1", "OP share to seat 1"].join(" | "));
+  console.log(["human", "level", "top 50 to seat 1", "top 100 to seat 1", "deck win score", "likeness", "top 20 taken after pick 4", "top 50 trashed by mulligans", "OP cards to seat 1", "OP share to seat 1", "picks offered a staple you're short of", "you end with 2+ search", "you end with a draw engine"].join(" | "));
   for (const r of hrows) console.log(r.join(" | "));
   // head to head: seat 1 plays one level while the other seats play another (the level is swapped for seat 1's picks only)
   const mixed = await b.eval(`(() => { const L = FC.ld, pool = L.poolNow(), out = [], code = { trainer:"t", gym:"g", champion:"c" };
