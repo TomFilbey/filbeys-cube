@@ -2420,7 +2420,7 @@ body[data-screen="live"]:has(#screen-live .ld) :is(.j-scape,.j-grass,.j-walker,#
         <ul>
           <li><b>Deck photos</b> are our own photos of our own cards.</li>
           <li><b>The site's look:</b> the logo, icons and type symbols are original artwork made for this site. They aren't official Pokémon artwork.</li>
-          <li><b>Filbey's Cube Trophy cards</b> are custom cards made for the cube. Jade Filbey edited official card art (© The Pokémon Company / Wizards of the Coast) to create them.</li>
+          <li><b>Filbey's Cube Trophy cards</b> are custom cards made for the cube. Jade F. edited official card art (© The Pokémon Company / Wizards of the Coast) to create them.</li>
           <li><b>Ratings, stats and deck lists</b> are worked out from our own draft results.</li>
         </ul>
         <h3>Players</h3>
@@ -5001,7 +5001,7 @@ function stTrophyBody(){
   const avgWith = mean(allPlayed.map(s => s.score));
   const cab = PLAYERS.filter(p => p.golds + p.silvers + p.bronzes > 0).sort((a, b) => b.golds - a.golds || b.silvers - a.silvers || b.bronzes - a.bronzes || a.name.localeCompare(b.name));
   const cups = p => [[p.golds, "1st"], [p.silvers, "2nd"], [p.bronzes, "3rd"]].flatMap(([n, v]) => Array.from({ length:n }, () => stCup(v))).join("");
-  return `<p class="st-sub" style="margin-top:0">Custom cards: every podium finish wins one, and winners may put one Trophy in a later deck. ${escHtml(DATA.trophies.credit || "Card art © The Pokémon Company / Wizards of the Coast · custom edit by Jade Filbey")}. <a href="#rules">Full text in the rules</a></p>
+  return `<p class="st-sub" style="margin-top:0">Custom cards: every podium finish wins one, and winners may put one Trophy in a later deck. ${escHtml((DATA.trophies.credit || "Card art © The Pokémon Company / Wizards of the Coast · custom edit by Jade F.").replace(/\.$/, ""))}. <a href="#rules">Full text in the rules</a></p>
     <div class="rl-trophies st-trocards">${tiles}</div>
     <h4 class="st-h4">Trophy cabinets</h4>
     ${cab.length ? `<div class="st-cab">${cab.map(p => `<div class="r"><span class="nm">${playerLink(p.name, p.slug)}${stYou(p.slug)}</span><span class="cups" role="img" aria-label="${p.golds} first, ${p.silvers} second, ${p.bronzes} third">${cups(p)}</span><span class="muted small">${playedBy.get(p.slug) ? `played a Trophy ${playedBy.get(p.slug) === 1 ? "once" : playedBy.get(p.slug) + " times"}` : ""}</span></div>`).join("")}</div>` : `<div class="empty">No trophies won yet.</div>`}
@@ -6920,7 +6920,7 @@ function cbTrophyTile(t){
     <div class="in"><div class="cb-tr-top">Filbey's Cube Trophy<span>${escHtml(t.variant)} place · Trainer</span></div>
     <div class="cb-tr-art">${drMedal(PODIUM_PLACE[t.variant] || 1, 120, false)}</div>
     <div class="cb-tr-text"><p>${escHtml(t.text)}</p><ul>${(t.options || []).map(o => `<li>${escHtml(o)}</li>`).join("")}</ul><p><i>One Trophy Card per deck.</i></p></div>
-    <div class="cb-tr-foot"><span>${escHtml(DATA.trophies.credit || "Card art © The Pokémon Company / Wizards of the Coast · custom edit by Jade Filbey")}</span><span>Custom</span></div></div></div>`;
+    <div class="cb-tr-foot"><span>${escHtml(DATA.trophies.credit || "Card art © The Pokémon Company / Wizards of the Coast · custom edit by Jade F.")}</span><span>Custom</span></div></div></div>`;
 }
 function cbTrophyPage(t){
   const place = { "1st":1, "2nd":2, "3rd":3 }[t.variant];
