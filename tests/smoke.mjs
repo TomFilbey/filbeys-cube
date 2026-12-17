@@ -369,7 +369,7 @@ try {
       if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
       if (role !== "main" && v.saved !== JSON.stringify(role)) fails.push(`${tag} ${role}: the switch should be saved in fc-st-role (${v.saved})`);
       if (role === "focus") {
-        if (v.tiles.map((x) => x.t).sort().join() !== "f0,f2,f3" || !/win more|little difference/.test(v.verdict)) fails.push(`${tag} focus: expected 0–1 / 2 / 3+ tech-type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
+        if (v.tiles.map((x) => x.t).sort().join() !== "f0,f2,f3" || !/^(Yes|No|Not really|Too few)/.test(v.verdict)) fails.push(`${tag} focus: expected 0–1 / 2 / 3+ tech-type tiles and a takeaway (${JSON.stringify(v.tiles.map((x) => x.t))}, ${v.verdict})`);
         const d = await b.eval(`(() => { document.querySelector('#st-types [data-st-type="f0"]').click(); return [...document.querySelectorAll("#stTyD-f0 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
         if (!d.length || d.some((x) => !/^#draft\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\|[^|]+ [A-Z]\./.test(x))) fails.push(`${tag} focus: the details should list example decks as "First L." linking to #draft/<date>/<slug> (${JSON.stringify(d.slice(0, 2))})`);
       } else {
@@ -390,6 +390,59 @@ try {
     if (kept.adam?.water?.split(" ")[0] !== "main" || kept.adam?.lightning !== "support 2-2-1 9") fails.push(`${tag}: Adam K. 2024-08-18 should be Water Main, Lightning Support 2-2-1 9 (${JSON.stringify(kept.adam)})`);
     if (kept.tom?.water?.split(" ")[0] !== "main" || kept.tom?.colorless !== "main 4-3-1 13" || kept.tom?.lightning?.split(" ")[0] !== "tech") fails.push(`${tag}: Tom F. 2024-08-18 should be Water + Colorless Main, Lightning Tech (${JSON.stringify(kept.tom)})`);
     await b.eval(`localStorage.removeItem("fc-st-role")`);
+  }
+  // Overpowered types, tab tops and deck photos: each tab opens with a plain question and one short line (no definition
+  // pill, no boxed Score paragraph); "Its best finishes" rows have a camera button that opens the deck photo popup (with
+  // its zoom buttons) on Stats, leaving the type's details open
+  for (const [w, h, mobile] of [[412, 915, true], [1280, 900, false]]) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats", 1200);
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+    await b.goto(base + "?cam=" + w + "#stats/cards", 2000);
+    const tag = `overpowered types photos @${w}`;
+    for (const role of ["main", "support", "tech", "focus"]) {
+      await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
+      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain"), how: !!sec.querySelector(".st-askq [data-st-how]") }; })()`);
+      if (!/\?$/.test(t.q || "") || !t.line || t.line.length > 160 || t.old || !t.how) fails.push(`${tag} ${role}: the top should be one question with an ⓘ and one short line (${JSON.stringify(t)})`);
+    }
+    const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f0"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
+      const cam = document.querySelector("#stTyD-f0 .st-fcam"); if(!cam) return { cam: false };
+      const r = cam.getBoundingClientRect(), row = cam.closest("li").getBoundingClientRect(); cam.click(); await new Promise(r => setTimeout(r, 600));
+      return { cam: true, label: cam.getAttribute("aria-label"), hit: Math.round(r.width + 12), rowH: Math.round(row.height), open: !document.getElementById("sheetBack").hidden, zoom: !!document.querySelector("#sheet #drZoom img") && !!document.querySelector("#sheet .dr-zoom-tools"), still: tile.getAttribute("aria-expanded") === "true", hash: location.hash }; })()`);
+    if (!p.cam || p.label !== "View the deck photo" || p.hit < 44 || p.rowH > 40) fails.push(`${tag}: best finishes should have a camera button (aria-label, 44px tap area, no taller row) (${JSON.stringify(p)})`);
+    if (p.cam && (!p.open || !p.zoom || !p.still || !/^#stats/.test(p.hash))) fails.push(`${tag}: the camera should open the deck photo popup in place (${JSON.stringify(p)})`);
+    if (p.open) { await b.eval(`document.querySelector("#sheet [data-close]").click()`); await new Promise((ok) => setTimeout(ok, 400)); }
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+  }
+  // Draft page role line: an open deck lists its Main / Support / Tech types by the points rule (Tom F. 2024-08-18:
+  // Water and Colorless 4-3-1 · 13 pts Main, Lightning Tech; Adam K.: Water Main, Lightning 2-2-1 · 9 pts Support), in
+  // the list and Cards views, wrapping inside its box with no sideways scroll; the ⓘ links to the explainer on Stats.
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    for (const view of ["list", "tiles"]) {
+      await b.goto("about:blank", 200);
+      await b.goto(base + "#drafts", 1000);
+      await b.eval(`localStorage.setItem("fc-deck-view", ${JSON.stringify(JSON.stringify(view))})`);
+      await b.goto(base + `?v=${view}${w}#draft/2024-08-18/tom-f`, 2200);
+      const r = await b.eval(`(() => { const ev = FC.EVENTS.find(e => e.date === "2024-08-18"), slug = who => ev.standings.find(s => s.player === who)?.slug;
+        const line = who => { const d = document.getElementById("dr-deck-" + slug(who)); if(!d) return null; d.open = true; const rl = d.querySelector(".dr-rl"); if(!rl) return null;
+          const box = rl.getBoundingClientRect();
+          return { groups: Object.fromEntries([...rl.querySelectorAll(".dr-rlg")].map(g => [g.querySelector(".tr-role").textContent, [...g.querySelectorAll(".dr-rlt")].map(t => t.getAttribute("aria-label"))])),
+            inside: [...rl.querySelectorAll("*")].every(x => { const q = x.getBoundingClientRect(); return q.right <= box.right + 1 && q.left >= box.left - 1; }),
+            how: rl.querySelector("a.dr-rlhow")?.getAttribute("href"), above: rl.compareDocumentPosition(d.querySelector(".dr-list-view")) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false }; };
+        const tom = line("Tom F."), adam = line("Adam K."), photoOnly = [...document.querySelectorAll("details.dr-deck")].filter(d => !d.querySelector(".dr-list-view") && d.querySelector(".dr-rl")).length;
+        return { tom, adam, photoOnly, wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+      const tag = `draft role line @${w} ${view}`;
+      const has = (g, role, re) => (g?.[role] || []).some((x) => re.test(x));
+      if (!r.tom || !has(r.tom.groups, "Main", /^Water \(Main\)/) || !has(r.tom.groups, "Main", /^Colorless \(Main\): 4 Basics, 3 Stage 1, 1 Stage 2 · 13 points/) || !has(r.tom.groups, "Tech", /^Lightning \(Tech\)/) || r.tom.groups.Support)
+        fails.push(`${tag}: Tom F. should be Water + Colorless Main, Lightning Tech, no Support (${JSON.stringify(r.tom?.groups)})`);
+      if (!r.adam || !has(r.adam.groups, "Main", /^Water \(Main\)/) || !has(r.adam.groups, "Support", /^Lightning \(Support\): 2 Basics, 2 Stage 1, 1 Stage 2 · 9 points/))
+        fails.push(`${tag}: Adam K. should be Water Main, Lightning Support 2-2-1 · 9 points (${JSON.stringify(r.adam?.groups)})`);
+      if (!r.tom?.inside || !r.adam?.inside || r.wide) fails.push(`${tag}: the role line should wrap inside its box with no sideways scroll`);
+      if (r.tom?.how !== "#stats/cards" || !r.tom?.above) fails.push(`${tag}: the role line should sit above the list and link to the explainer (${JSON.stringify(r.tom)})`);
+      if (r.photoOnly) fails.push(`${tag}: decks without a list shouldn't get a role line`);
+    }
   }
 } finally {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
