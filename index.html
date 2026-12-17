@@ -841,6 +841,40 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .st-roleseg button:hover{color:var(--ink)}
 .st-roleseg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .st-roleseg button:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+/* Type tier list: the time window menu (a second control next to the role switch; its own row on phones) */
+.st-winctl{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700;color:var(--ink-2)}
+.st-winctl select{min-height:44px;max-width:100%;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:0 10px;font:800 .92rem var(--font-display);cursor:pointer}
+.st-winctl select:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.st-winnote{margin:-4px 0 10px;font-weight:700;color:var(--ink-2)}
+/* Type trend chart (under Main): Rise and Fall's look (.st-svg), plus change markers, muted points and a type legend */
+.st-trh{margin-top:20px}
+.st-trleg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.st-trchip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px 0 8px;border-radius:999px;border:2px solid var(--line);background:var(--paper-2);color:var(--ink);font-family:inherit;font-size:.86rem;font-weight:700;cursor:pointer}
+.st-trchip b{font-weight:900}
+.st-trchip small{color:var(--ink-3);font-weight:600}
+.st-trchip.gone span{color:var(--ink-2)}
+.st-trchip[aria-pressed="true"]{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
+.st-trchip:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.st-trend .chm{stroke:var(--ink-3);stroke-dasharray:3 4;opacity:.55}
+.st-trend .chm.key{stroke:var(--ink-2);opacity:.9}
+.st-trend .chl{fill:var(--ink-3);font-size:11px;font-weight:700}
+.st-trend .chl.key{fill:var(--ink)}
+.st-trend .ln.few{stroke-dasharray:4 4}
+.st-trend .case{fill:none;stroke:var(--ink-3);stroke-width:4.4;stroke-linejoin:round;stroke-linecap:round;opacity:.7}
+.st-trend .dt.few{fill:var(--paper);stroke-width:1.8}
+.st-trend .lhit{fill:none;stroke:transparent;stroke-width:16;stroke-linecap:round;cursor:pointer;pointer-events:stroke}
+.st-trend .tl.dim{opacity:.16}
+.st-trend .tl.on .ln{stroke-width:4}
+.st-trend .tl.on .endlbl{font-weight:900}
+.st-trend svg.hov .tl:not(.hov){opacity:.16}
+.st-trend svg.hov .tl.hov .ln{stroke-width:4}
+.st-ctip .row.on{font-weight:800}
+.st-trend .st-ctip{font-size:.8rem;line-height:1.25}
+.st-trend .st-ctip .hint{font-size:.8rem;margin:2px 0 4px}
+.st-ctip .row .ti{vertical-align:-2px}
+.st-trch{margin:0 0 8px;padding-left:20px;font-size:.9rem;line-height:1.45}
+.st-trtab td small{color:var(--ink-3)}
+@media (prefers-reduced-motion:no-preference){ .st-trend .tl{transition:opacity .2s} }
 .st-ask{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
 .st-ask > .ti,.st-ask > .st-fic{flex:none;margin-top:2px}
 /* the question and its ⓘ: the button sits just after the h3 (not inside it, so the heading's name is only the question) and
@@ -879,6 +913,8 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
   .st-rolebar{flex-direction:column;align-items:stretch;gap:6px}
   .st-roleseg{display:flex}
   .st-roleseg button{flex:1 1 auto;min-width:44px;padding:0 6px;font-size:.88rem}
+  .st-winctl{justify-content:space-between}
+  .st-winctl select{flex:1 1 auto}
   .st-ops.st-techs{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
   .st-ops.st-techs .st-op:nth-child(n+9){display:none}
 }
@@ -4024,7 +4060,8 @@ const ST_START = TS.MU0 - TS.Z*TS.SIG0;
 const ST_TABS = [["latest", "Spotlight"], ["hof", "Hall of Fame"], ["ratings", "Standings"], ["cards", "Cards & Types"], ["honours", "Honours"]];
 const ST_MINS = [3, 5, 8];
 const ST = { tab:"latest", role: ["all", "main", "support", "tech", "focus"].includes(store.get("st-role")) ? store.get("st-role") : "main", rookies:false, pin:null, lastChart:null, autoplay:false, swTab:"weak", town:null, pg:{}, unsubs:[], findMe:false,
-  min: ST_MINS.includes(+store.get("st-min")) ? +store.get("st-min") : 5 };
+  min: ST_MINS.includes(+store.get("st-min")) ? +store.get("st-min") : 5,
+  window: ["all", "change", "last5"].includes(store.get("st-window")) ? store.get("st-window") : "all", tfocus:null, tpin:null };
 const ST_RP = { rise: replayCreate("st-rise") };
 const stMotion = () => replay.animate;
 const stPlayerRows = s => PLAYER_ROWS.get(s) || [];
@@ -4610,7 +4647,7 @@ function stRowsStats(rows, total){
 // each role) and its best cards in that role (WIN_MIN+ decks there). Every role lists current types only (Dragon left
 // the cube on 2024-07-21; Fairy has gone too), with a one-line note.
 function stTypeModel(role = "main"){
-  const T = trModel(), cur = stCurTypes();
+  const T = stTM(), cur = stCurTypes();
   return cur.map(t => {
     const ds = T.decks.filter(d => d.prof[t]?.role === role); if(!ds.length) return null;
     const byCard = new Map();
@@ -4628,7 +4665,7 @@ function stTypeModel(role = "main"){
 const ST_FOCUS_TOP = 5;
 const trExtras = prof => Object.values(prof).filter(p => p.role !== "main").length;
 function stFocusModel(){
-  const T = trModel();
+  const T = stTM();
   return Array.from({ length:ST_FOCUS_TOP + 1 }, (_, k) => {
     const last = k === ST_FOCUS_TOP, short = last ? `${k}+` : String(k), label = `${short} extra type${k === 1 ? "" : "s"}`;
     const ds = T.decks.filter(d => last ? trExtras(d.prof) >= k : trExtras(d.prof) === k), rows = ds.map(d => d.s);
@@ -4697,6 +4734,7 @@ function stTypeVerdict(M, role){
     const v = stTypeLine(M, role); s = v.s;
     icon = v.lead ? typeIcon(v.lead.type, { size:28, label:false }) : "";
   }
+  s = stEarly(s);
   return `<div class="st-ask">${icon}<div><div class="st-askrow"><h3 class="st-askq">${ST_ASK[role]}</h3><button type="button" class="st-askhow" data-st-how aria-label="How is this worked out?" data-tip="How is this worked out?">ⓘ</button></div>
     <p class="st-tyverdict">${s}</p></div></div>`;
 }
@@ -4767,22 +4805,210 @@ function stTypeToggle(btn){
   if(open && stMotion()) d.animate([{ opacity:0, transform:"translateY(-6px)" }, { opacity:1, transform:"none" }], { duration:220, easing:"ease-out" });
   if(open){ const r = li.getBoundingClientRect(); if(r.bottom > innerHeight) li.scrollIntoView({ block:"nearest", behavior: stMotion() ? "smooth" : "auto" }); }
 }
+/* ---------- Time window (a menu next to the switch; ST.window, saved as fc-st-window; All time until you pick) ----------
+   Which drafts the Type tier list counts, for every view (All, Main, Support, Tech, Focused, the top tech cards):
+     all     every draft
+     change  the drafts after the newest cube change that altered the pool (a change-log entry with cards out or in, by its
+             afterEvent) and has a draft after it; newer changes with no draft after them yet are named in the note
+     last5   the latest ST_LASTN drafts
+   stTM() is the role model (trBuild) over those drafts' decks, cached per window. The note above the tiers names the window,
+   its drafts and decks; a window of under 3 drafts prefixes the answer line with "Only N drafts since …" (stEarly). The
+   n<5 fading and the "Too few decks" row work as always. */
+const ST_WINDOWS = [["all", "All time"], ["change", "Since the last cube change"], ["last5", `Last 5 drafts`]];
+const ST_LASTN = 5;
+// a change's short name for notes and chart markers: "Fairy removed", "Dragon removed", "Poison Expansion", "17-card swap"
+function chShort(ch){
+  const t = String(ch.title || "").replace(/\s*\(.*$/, "").replace(/\s+\d+\/\d+\/\d+\s*$/, "").trim();
+  if(/remove fairies|fairy removal/i.test(t)) return "Fairy removed";
+  if(/dragon removal|remove dragons/i.test(t)) return "Dragon removed";
+  if(/^changes from/i.test(t)){ const rest = t.replace(/^changes from[^,]*,?\s*/i, ""); return rest || `${(ch.out || []).length}-card swap`; }
+  return t.replace(/,(.*) changes$/i, ",$1").replace(/ Changes$/, " changes") || "Cube change";
+}
+// the cube changes that altered the pool, grouped by the draft they came after: [{ after, list, date, label }]
+let ST_CH = null;
+function stChanges(){
+  if(ST_CH) return ST_CH;
+  const by = new Map();
+  for(const ch of DATA.cube?.changes || []){
+    if(!Number.isInteger(ch.afterEvent) || !((ch.out || []).length || (ch.in || []).length)) continue;
+    if(!by.has(ch.afterEvent)) by.set(ch.afterEvent, []);
+    by.get(ch.afterEvent).push(ch);
+  }
+  return ST_CH = [...by].sort((a, b) => a[0] - b[0]).map(([after, list]) => {
+    const dated = list.map(c => c.date).filter(Boolean).sort();
+    return { after, list, date: dated[dated.length - 1] || null, label: list.map(chShort).join(" · ") };
+  });
+}
+const stChWhen = g => g.date ? fmtDate(g.date) : EVENTS[g.after - 1] ? `after ${fmtDate(EVENTS[g.after - 1].date)}` : `after draft ${g.after}`;
+function stWindow(w = ST.window){
+  const N = EVENTS.length;
+  if(w === "last5" && N > ST_LASTN){ const from = N - ST_LASTN + 1; return { key:w, from, drafts:ST_LASTN, since:`in the last ${ST_LASTN} drafts` }; }
+  if(w === "change"){
+    const ch = stChanges(), g = [...ch].reverse().find(x => x.after < N), later = ch.filter(x => x.after >= N);
+    if(g) return { key:w, from:g.after + 1, drafts:N - g.after, change:g, later, since:`since ${stChWhen(g)}` };
+    return { key:"all", from:1, drafts:N, since:"", none:true };
+  }
+  return { key:"all", from:1, drafts:N, since:"", short: w === "last5" };
+}
+const ST_TM = {};
+function stTM(){ const W = stWindow(); return ST_TM[W.key] || (ST_TM[W.key] = W.from <= 1 ? trModel() : trBuild(trModel().decks.filter(d => d.s.n >= W.from))); }
+function stWindowNote(){
+  const W = stWindow(), dr = plural(W.drafts, "draft"), dk = plural(stTM().decks.length, "deck");
+  if(W.none) return `No cube change has a draft after it yet, so this is all time · ${dr} · ${dk}`;
+  if(W.key === "all") return `All time · ${dr} · ${dk}${W.short ? ` (there are only ${dr})` : ""}`;
+  if(W.key === "last5") return `Last ${ST_LASTN} drafts: ${fmtDate(EVENTS[W.from - 1].date)} to ${fmtDate(EVENTS[EVENTS.length - 1].date)} · ${dk}`;
+  const later = W.later.flatMap(g => g.list).map(c => c.date ? fmtDate(c.date) : "undated");
+  return `Since ${stChWhen(W.change)} (${escHtml(W.change.label)}) · ${dr} · ${dk}${later.length ? `. Newer changes (${stAnd(later)}) have no draft after them yet.` : ""}`;
+}
+// a short window says so before the answer line
+const stEarly = s => { const W = stWindow(); if(W.key === "all" || W.drafts >= 3) return s;
+  const pre = `Only ${plural(W.drafts, "draft")} ${W.since}`; return /^Too few decks/.test(s) ? `${pre} so far: too few decks to tell yet.` : `${pre}. ${s}`; };
+const stWindowCtl = () => `<label class="st-winctl"><span>Drafts</span><select id="stWin">${ST_WINDOWS.map(([k, L]) => `<option value="${k}"${k === ST.window ? " selected" : ""}>${L}</option>`).join("")}</select></label>`;
+// the role switch and the window both redraw the body (and the trend under Main)
+function stTypesRefresh(){ const tb = $("#stTypeBody"); if(!tb) return; tb.innerHTML = stTypesBody(); stTrend(true); }
+
+/* ---------- Type trend (under the Main tab): each type's win score as Main after every draft ----------
+   After draft k a type's point is the win score (shrink + winScore, the site's 0–100 number) of every deck with it as Main
+   up to and including draft k: cumulative and all time; the time window only shades the drafts it leaves out. It sits
+   under Main because it is the same number as the Main tiles, so it reads as "how the Main tiers got here". Lines wear the
+   type colours (the site-wide type identity; Colorless gets a dark casing so it shows on the day paper) and end labels name
+   every line, so colour is never the only cue. A point from fewer than TR_FEW decks is hollow with a dashed segment into it.
+   A retired type's line stops at its removal (the change titled "<Type> removed"; else its last Main deck). Cube changes
+   that altered the pool are dashed upright markers between drafts: type removals are always labelled, the rest when there
+   is room (wider screens), and the table lists them all. Like Rise and Fall: hover or tap shows every type at that draft
+   (a tap pins it), "Show as a table" swaps in the numbers, and reduced motion skips the draw-in. Tapping a line or a legend
+   chip picks out that type (ST.tfocus); a mouse over a line highlights it. No rolling "last 5 drafts" toggle: with about
+   nine decks a draft, five drafts leave most types under five Main decks, so a rolling line would be mostly noise. */
+function stRetiredAfter(t){
+  if(stCurTypes().includes(t)) return null;
+  const g = stChanges().find(x => x.list.some(ch => chShort(ch) === `${TYPE_LABEL[t]} removed`));
+  if(g) return g.after;
+  const ns = trModel().decks.filter(d => d.prof[t]?.role === "main").map(d => d.s.n);
+  return ns.length ? Math.max(...ns) : null;
+}
+let ST_TREND = null;
+function stTrendModel(){
+  if(ST_TREND) return ST_TREND;
+  const N = EVENTS.length, decks = trModel().decks, cur = stCurTypes();
+  const lines = TYPES.map(t => {
+    const stop = Math.min(stRetiredAfter(t) ?? N, N), pts = []; let sum = 0, n = 0;
+    for(let k = 1; k <= stop; k++){
+      for(const d of decks) if(d.s.n === k && d.prof[t]?.role === "main"){ sum += d.s.score; n++; }
+      if(n) pts.push({ k, n, w: winScore(shrink(sum, n)) });
+    }
+    return pts.length ? { t, pts, retired: !cur.includes(t), last: pts[pts.length - 1] } : null;
+  }).filter(Boolean).sort((a, b) => a.retired - b.retired || b.last.w - a.last.w);
+  const ch = stChanges();
+  return ST_TREND = { N, lines, marks: ch.filter(g => g.after >= 1 && g.after < N), later: ch.filter(g => g.after >= N) };
+}
+const stTrendKey = g => g.list.filter(ch => / removed$/.test(chShort(ch))).map(chShort).join(", ");
+function stTrendLegend(){
+  return stTrendModel().lines.map(L => `<button type="button" class="st-trchip${L.retired ? " gone" : ""}" data-st-tfocus="${L.t}" aria-pressed="${ST.tfocus === L.t}" style="--tc:var(--t-${L.t})">${typeIcon(L.t, { size:16, label:false })}<span>${TYPE_LABEL[L.t]}</span><b class="num">${L.last.w}</b>${L.retired ? `<small>removed</small>` : ""}</button>`).join("");
+}
+function stTrendHtml(){
+  const M = stTrendModel(); if(!M.lines.length || M.N < 2) return "";
+  const rows = M.lines.map(L => { const at = new Map(L.pts.map(p => [p.k, p]));
+    return `<tr><td>${typeChip(L.t)}${L.retired ? ` <span class="muted small">(removed)</span>` : ""}</td>${EVENTS.map(e => { const p = at.get(e.n);
+      return `<td class="r num${p && p.n < TR_FEW ? " muted" : ""}">${p ? `${p.w} <small>(${p.n})</small>` : `<span class="muted">·</span>`}</td>`; }).join("")}</tr>`; }).join("");
+  const chg = M.marks.concat(M.later).map(g => `<li>After draft ${g.after} (${escHtml(stChWhen(g))}): ${escHtml(g.label)}${g.after >= M.N ? " <span class=\"muted\">(no draft since)</span>" : ""}</li>`).join("");
+  const table = `<div class="scroll-x"><table class="t small st-trtab"><thead><tr><th>Type</th>${EVENTS.map(e => `<th class="r" title="${fmtDate(e.date)}">Draft ${e.n}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="st-note">Win score as Main after each draft, with its decks so far in brackets; greyed out from fewer than ${TR_FEW} decks.</p>
+    <h4 class="st-tyh">Cube changes</h4><ul class="st-trch">${chg}</ul>`;
+  const shade = stWindow().from > 1 ? " Drafts outside your time window are shaded." : "";
+  return `<h3 class="st-bgrp st-trh" id="stTrendH">How the Main scores moved</h3>
+    <p class="st-note">Each line is a type's win score as Main after every draft, counting all its decks so far. Dashed upright lines are cube changes; dashed segments and hollow dots come from fewer than ${TR_FEW} decks.${shade}</p>
+    <div class="st-trleg" id="stTrendLeg" role="group" aria-label="Pick out a type on the chart">${stTrendLegend()}</div>
+    ${chartBlock("stTrendBlock", `<div class="st-chart st-trend" id="stTrend"><div id="stTrendSvg"></div><div class="st-ctip" id="stTrendTip" role="status"></div></div>`, table)}`;
+}
+function stTrend(anim = false){
+  const box = $("#stTrendSvg"), wrap = $("#stTrend"); if(!box || !wrap || wrap.closest("[hidden]")) return;
+  const M = stTrendModel(), N = M.N, from = stWindow().from, F = ST.tfocus;
+  const W = Math.max(300, Math.round(wrap.clientWidth || 640)), phone = W < 560, H = phone ? 300 : 360;
+  const m = { t:36, r: phone ? 84 : 118, b:34, l:32 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xs = k => m.l + (k - 1) / Math.max(N - 1, 1) * iw, mid = k => (xs(k) + xs(k + 1)) / 2, P = v => v.toFixed(1);
+  const vals = M.lines.flatMap(L => L.pts.map(p => p.w));
+  const lo = Math.floor(Math.min(40, ...vals) / 10) * 10, hi = Math.ceil(Math.max(60, ...vals) / 10) * 10, ys = v => m.t + (hi - v) / (hi - lo) * ih;
+  let s = `<svg class="st-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escHtml(`Win score as Main after every draft for ${M.lines.length} types, with ${M.marks.length} cube changes marked. Show as a table for the numbers.`)}">`;
+  for(let v = lo; v <= hi; v += 10) s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${P(ys(v))}" y2="${P(ys(v))}"/><text class="ax" x="${m.l - 6}" y="${P(ys(v) + 4)}" text-anchor="end">${v}</text>`;
+  s += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${P(ys(50))}" y2="${P(ys(50))}"/>`;
+  if(from > 1) s += `<rect class="fut" x="${m.l}" y="${m.t}" width="${P(mid(from - 1) - m.l)}" height="${ih}"/>`;
+  for(const n of stTicks(N, 0, iw / Math.max(N - 1, 1))) s += `<text class="ax" x="${P(xs(n))}" y="${H - 12}" text-anchor="middle">${n}</text>`;
+  s += `<text class="ax" x="${W - m.r + 14}" y="${H - 12}">draft</text>`;
+  // cube changes: removals labelled first (always), then the rest where they fit (two rows; not on phones)
+  const rowsUsed = [[], []], fits = (r, a, b) => rowsUsed[r].every(([c, d]) => b < c - 6 || a > d + 6);
+  const marks = M.marks.map(g => ({ g, x: mid(g.after), key: stTrendKey(g) })).sort((a, b) => !!b.key - !!a.key);
+  for(const o of marks){
+    s += `<line class="chm${o.key ? " key" : ""}" x1="${P(o.x)}" x2="${P(o.x)}" y1="${m.t - 4}" y2="${H - m.b}"><title>${escHtml(`After draft ${o.g.after} (${stChWhen(o.g)}): ${o.g.label}`)}</title></line>`;
+    if(!o.key && phone) continue;
+    const lbl = o.key || o.g.label, w = lbl.length * 6.2 + 4, a0 = Math.min(Math.max(o.x - w / 2, 2), W - 2 - w);
+    for(const r of [0, 1]) if(fits(r, a0, a0 + w)){ rowsUsed[r].push([a0, a0 + w]); s += `<text class="chl${o.key ? " key" : ""}" x="${P(a0 + w / 2)}" y="${r ? 26 : 12}" text-anchor="middle">${escHtml(lbl)}</text>`; break; }
+  }
+  s += `<rect class="hit" x="${m.l - 8}" y="${m.t}" width="${iw + 16}" height="${ih + m.b}"/>`;
+  const ends = [];
+  for(const L of M.lines){
+    const c = `var(--t-${L.t})`, cls = F ? (F === L.t ? " on" : " dim") : "";
+    const xy = p => `${P(xs(p.k))},${P(ys(p.w))}`, all = L.pts.map((p, i) => `${i ? "L" : "M"}${xy(p)}`).join("");
+    let solid = "", dash = "";
+    L.pts.forEach((p, i) => { if(!i) return; const seg = `M${xy(L.pts[i - 1])}L${xy(p)}`; if(p.n < TR_FEW) dash += seg; else solid += seg; });
+    s += `<g class="tl${cls}" data-t="${L.t}">${L.t === "colorless" ? `<path class="case" d="${all}"/>` : ""}${solid ? `<path class="ln" d="${solid}" style="stroke:${c}"/>` : ""}${dash ? `<path class="ln few" d="${dash}" style="stroke:${c}"/>` : ""}`;
+    for(const p of L.pts) s += `<circle class="dt${p.n < TR_FEW ? " few" : ""}" cx="${P(xs(p.k))}" cy="${P(ys(p.w))}" r="${p.n < TR_FEW ? 3.4 : 3.8}" style="${p.n < TR_FEW ? `stroke:${c}` : `fill:${c}`}"/>`;
+    s += `<path class="lhit" d="${all}${L.pts.length === 1 ? "h0.1" : ""}" data-st-tline="${L.t}"/></g>`;
+    ends.push({ L, x: xs(L.last.k), y: ys(L.last.w), cls });
+  }
+  ends.sort((a, b) => a.y - b.y); let prev = -99;
+  ends.forEach(e => { e.ly = Math.max(e.y, prev + 15); prev = e.ly; });
+  const over = prev - (H - m.b); if(over > 0) ends.forEach(e => e.ly -= over * (e.ly - ends[0].ly) / Math.max(1, prev - ends[0].ly));
+  ends.forEach(e => { s += `<g class="tl${e.cls}" data-t="${e.L.t}"><line class="lead" x1="${P(e.x + 6)}" x2="${W - m.r + 4}" y1="${P(e.y)}" y2="${P(e.ly)}"/><text class="endlbl" x="${W - m.r + 7}" y="${P(e.ly + 4)}">${TYPE_LABEL[e.L.t]}${phone ? "" : ` <tspan>${e.L.last.w}</tspan>`}</text></g>`; });
+  s += `<line class="xh" y1="${m.t}" y2="${H - m.b}"/></svg>`;
+  box.innerHTML = s;
+  box._st = { W, m, iw, xs, N };
+  if(anim && stMotion()){ const svg = $("svg", box);
+    $$("path.ln", svg).forEach(p => { const len = p.getTotalLength(); if(!len) return; const was = p.style.strokeDasharray;
+      if(p.classList.contains("few")) return void p.animate([{ opacity:0 }, { opacity:1 }], { duration:700, easing:"ease-out" });
+      p.style.strokeDasharray = len; p.animate([{ strokeDashoffset:len }, { strokeDashoffset:0 }], { duration:900, easing:"cubic-bezier(.3,.6,.2,1)" }).onfinish = () => { p.style.strokeDasharray = was; }; }); }
+  if(ST.tpin != null) stTrendTipAt(ST.tpin); else stTrendTipHide();
+}
+function stTrendFocus(t){
+  ST.tfocus = ST.tfocus === t ? null : t;
+  $$("#stTrendLeg [data-st-tfocus]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stTfocus === ST.tfocus)));
+  stTrend();
+}
+function stTrendHover(t){
+  const svg = $("#stTrendSvg svg"); if(!svg) return;
+  svg.classList.toggle("hov", !!t); $$(".tl", svg).forEach(g => g.classList.toggle("hov", g.dataset.t === t));
+}
+function stTrendK(ev){
+  const box = $("#stTrendSvg"), g = box?._st, svg = box && $("svg", box); if(!g || !svg) return null;
+  const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * g.W / r.width;
+  return Math.max(1, Math.min(g.N, Math.round((sx - g.m.l) / g.iw * (g.N - 1)) + 1));
+}
+function stTrendTipAt(k){
+  const box = $("#stTrendSvg"), g = box?._st, svg = box && $("svg", box), tip = $("#stTrendTip"); if(!g || !svg || !tip || k == null) return;
+  const r = svg.getBoundingClientRect(), xh = $(".xh", svg); xh.setAttribute("x1", g.xs(k)); xh.setAttribute("x2", g.xs(k)); xh.style.opacity = .35;
+  const M = stTrendModel(), e = EVENTS[k - 1], ch = M.marks.find(x => x.after === k - 1);
+  const list = M.lines.map(L => ({ L, p: L.pts.find(p => p.k === k) })).filter(o => o.p).sort((a, b) => b.p.w - a.p.w);
+  tip.innerHTML = `<b>After draft ${k} · ${fmtDate(e.date)}</b>${ch ? `<span class="hint">Just before it: ${escHtml(ch.label)}</span>` : ""}` +
+    (list.length ? list.map(o => `<div class="row${o.L.t === ST.tfocus ? " on" : ""}"><span>${typeIcon(o.L.t, { size:12, label:false })} ${TYPE_LABEL[o.L.t]}</span><span>${o.p.w} <small>${plural(o.p.n, "deck")}${o.p.n < TR_FEW ? ", n&lt;" + TR_FEW : ""}</small></span></div>`).join("") : `<div>No Main decks yet.</div>`);
+  tip.style.opacity = 1;
+  const px = g.xs(k) / g.W * r.width; tip.style.left = Math.max(0, px > r.width * .55 ? px - tip.offsetWidth - 12 : px + 12) + "px";
+}
+function stTrendTipHide(){ const tip = $("#stTrendTip"); if(tip) tip.style.opacity = 0; const xh = $("#stTrend .xh"); if(xh) xh.style.opacity = 0; }
 const stRoleSwitch = () => `<div class="st-roleseg" role="group" aria-label="Show the tier list for">${ST_VIEWS.map(([r, L]) => `<button type="button" data-st-role="${r}" aria-pressed="${r === ST.role}">${L}</button>`).join("")}</div>`;
 // All: the role mix per type (restored from the old Types by role chart). One row per current type: a stacked bar of how
 // often it was Main (solid, the type's colour), Support (lighter) and Tech (hatched), each segment with its count, and
 // its decks on the right; sorted by decks. Retired types are left out with the same note as the other tabs.
 function stMixModel(){
-  const T = trModel();
+  const T = stTM();
   return stCurTypes().map(t => { const m = Object.fromEntries(TR_ROLES.map(([r]) => [r, T.roles[r][t].n])); return { t, ...m, tot: m.main + m.support + m.tech }; })
     .filter(x => x.tot).sort((a, b) => b.tot - a.tot || b.main - a.main);
 }
 function stMixBody(){
-  const T = trModel(), list = stMixModel();
-  if(!list.length) return `<div class="empty">No decks with lists yet.</div>`;
+  const T = stTM(), list = stMixModel();
+  if(!list.length) return `<div class="empty">${stWindow().key === "all" ? "No decks with lists yet." : "No decks with lists in this time window."}</div>`;
   const most = r => [...list].sort((a, b) => b[r] - a[r])[0];
   const mm = most("main"), mt = most("tech");
-  const line = mm.t === mt.t ? `${TYPE_LABEL[mm.t]} is the most played type: Main in ${plural(mm.main, "deck")}, Tech in ${mt.tech}.`
-    : `${TYPE_LABEL[mm.t]} is Main most often (${plural(mm.main, "deck")}); ${TYPE_LABEL[mt.t]} is Tech most often (${plural(mt.tech, "deck")}).`;
+  const line0 = mm.t === mt.t ? `${TYPE_LABEL[mm.t]} is the most played type: Main in ${plural(mm.main, "deck")}, Tech in ${mt.tech}.`
+    : `${TYPE_LABEL[mm.t]} is Main most often (${plural(mm.main, "deck")}); ${TYPE_LABEL[mt.t]} is Tech most often (${plural(mt.tech, "deck")}).`, line = stEarly(line0);
   const head = `<div class="st-ask">${typeIcon(mm.t, { size:28, label:false })}<div><div class="st-askrow"><h3 class="st-askq">${ST_ASK.all}</h3><button type="button" class="st-askhow" data-st-how aria-label="How is this worked out?" data-tip="How is this worked out?">ⓘ</button></div>
     <p class="st-tyverdict">${line}</p></div></div>`;
   const rows = list.map(x => { const said = TR_ROLES.map(([r, L]) => `${L} ${x[r]}`).join(", ");
@@ -4799,9 +5025,12 @@ function stMixBody(){
     ${chartBlock("trMix", `${legend}<ul class="tr-rows">${rows}</ul>`, table)}${note}`;
 }
 function stTypesBody(role = ST.role){
+  return `<p class="st-note st-winnote" id="stWinNote">${stWindowNote()}</p>${stTypesBody1(role)}`;
+}
+function stTypesBody1(role){
   if(role === "all") return stMixBody();
   const focus = role === "focus", M = focus ? stFocusModel() : stTypeModel(role), R = stRoleName(role);
-  if(!M.length) return `<div class="empty">${focus ? "No decks with lists yet." : `No type has been ${escHtml(R)} in a deck yet.`}</div>`;
+  if(!M.length) return `<div class="empty">${focus ? "No decks with lists yet." : `No type has been ${escHtml(R)} in a deck yet.`}${stWindow().key === "all" ? "" : " Try a longer time window."}</div>`;
   const rows = ST_TYTIERS.map(tl => { const list = M.filter(x => x.tier === tl.key); if(!list.length && !tl.none) return "";
     return `<section class="st-tl k-${tl.key}${list.length ? "" : " is-none"}" aria-labelledby="stTl-${tl.key}">
       <h3 class="st-tll" id="stTl-${tl.key}"><b>${tl.label}</b><span>${escHtml(tl.sub)}</span></h3>
@@ -4809,12 +5038,12 @@ function stTypesBody(role = ST.role){
   const table = `<div class="scroll-x"><table class="t"><thead><tr><th>${focus ? "Extra types (Support + Tech)" : "Type"}</th><th class="r">Score</th><th>Tier</th><th class="r">Decks</th><th class="r">Share</th><th>Could be luck</th><th>Typical finish</th><th class="r">Wins</th><th class="r">2nd</th><th class="r">3rd</th><th class="r">Match win</th>${focus ? "" : "<th>Best card</th>"}</tr></thead><tbody>${
     M.map(x => `<tr${x.decks < TR_FEW ? ` class="muted"` : ""}><td>${focus ? escHtml(x.label) : typeChip(x.type)}</td><td class="r num">${x.w}</td><td>${stTyTier(x.tier).label}${x.decks < TR_FEW ? ` (n&lt;${TR_FEW})` : ""}</td><td class="r num">${x.decks}</td><td class="r num">${pct(x.share)}</td><td>${Math.max(0, 50 - x.c)}–${Math.min(100, 50 + x.c)}</td><td>${stTypical(x.rows).replace("typically ", "")}</td><td class="r num">${x.golds}</td><td class="r num">${x.silvers}</td><td class="r num">${x.bronzes}</td><td class="r num">${pct(x.matchWin)}</td>${focus ? "" : `<td>${x.cards[0] ? stCardLink(x.cards[0].id) : "–"}</td>`}</tr>`).join("")}</tbody></table></div>`;
   // the type views leave retired types out (Dragon left the cube on 2024-07-21); one line says which, with their decks in this role
-  const out = focus ? [] : TYPES.filter(t => !stCurTypes().includes(t) && trModel().roles[role][t].n);
+  const out = focus ? [] : TYPES.filter(t => !stCurTypes().includes(t) && stTM().roles[role][t].n);
   const gone = DATA.cube?.changes?.find(ch => /dragon removal/i.test(ch.title || ""))?.date || "2024-07-21";
-  const note = out.length ? `<p class="st-note st-tyout">Retired types are left out: ${stAnd(out.map(t => `<b>${TYPE_LABEL[t]}</b> (${t === "dragon" ? `left the cube on ${fmtDate(gone)}, ` : ""}${R} in ${plural(trModel().roles[role][t].n, "deck")})`))}.</p>` : "";
+  const note = out.length ? `<p class="st-note st-tyout">Retired types are left out: ${stAnd(out.map(t => `<b>${TYPE_LABEL[t]}</b> (${t === "dragon" ? `left the cube on ${fmtDate(gone)}, ` : ""}${R} in ${plural(stTM().roles[role][t].n, "deck")})`))}.</p>` : "";
   return `${stTypeVerdict(M, role)}
     <p class="st-scale">Big number = win score · 50 is average</p>
-    ${chartBlock("stTypeBlock", `<div class="st-tls">${rows}</div>`, table)}${note}${role === "tech" ? stTechCards() : ""}`;
+    ${chartBlock("stTypeBlock", `<div class="st-tls">${rows}</div>`, table)}${note}${role === "tech" ? stTechCards() : ""}${role === "main" ? stTrendHtml() : ""}`;
 }
 function stTypesHow(){
   return `<details class="st-fold st-how2" id="stScoresHow"><summary>How are the scores worked out?</summary>
@@ -4822,13 +5051,15 @@ function stTypesHow(){
   <p><b>A deck's types</b> are its Main types, from the Pokémon it actually plays (not its name), and the whole site uses the same rule.</p>
   <p>Every deck gets a score from where it finished: 1st place scores 100, last place scores 0, and the places in between are spread evenly (5th of 9 scores 50). A type's (or group's) score is the average of its decks with three middling (50) decks added in, so small samples sit close to 50.</p>
   <p><b>Could it be luck?</b> With only a handful of decks, a score can end up well above or below 50 just from good or bad draws. For each one we work out how far from 50 luck alone usually gets with that many decks (8 times in 10). Only a score past that is called Overpowered or Underpowered; inside it, a type ahead is Strong and one behind is Struggling. A tile from fewer than ${TR_FEW} decks is faded and marked n&lt;${TR_FEW}.</p>
+  <p><b>Time window:</b> the menu next to the switch picks which drafts count. All time is every draft; Since the last cube change counts only the drafts after the newest change to the card pool that has a draft after it (the note above the tiers names it and its date); Last ${ST_LASTN} drafts is the latest ${ST_LASTN}. Short windows have few decks, so more types land in Too few decks and more tiles fade. Your choice is remembered on this device.</p>
+  <p><b>The trend chart</b> (under Main) shows each type's win score as Main after every draft, counting all its decks up to and including that draft, so early points swing and later ones settle. Dashed upright lines mark cube changes; a type that left the cube stops there. Dashed segments and hollow dots come from fewer than ${TR_FEW} decks. It always runs from the first draft: drafts outside your time window are shaded.</p>
   <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024; Fairy has gone too) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
 }
 function stTypesHtml(){
   const head = signHeading("Type tier list", { plain:"How each type does" });
   if(!trModel().decks.length) return stSec("st-types", "wilds", head, `<div class="panel"><div class="empty">Type tiers appear once a draft has deck lists.</div></div>`);
   return stSec("st-types", "wilds", head, `<div class="panel">
-    <div class="st-rolebar">${stRoleSwitch()}</div>
+    <div class="st-rolebar">${stRoleSwitch()}${stWindowCtl()}</div>
     <div id="stTypeBody">${stTypesBody()}</div>
     ${trHowHtml(trModel())}${stTypesHow()}</div>`);
 }
@@ -4836,13 +5067,15 @@ function stTypesHtml(){
 const trAgg = rows => { const n = rows.length, power = shrink(rows.reduce((a, d) => a + d.s.score, 0), n); return { n, power, w: winScore(power), c: winCalm(n) }; };
 let trM = null;
 function trModel(){
-  if(trM) return trM;
-  const decks = EVENTS.flatMap(e => e.standings.filter(s => s.cards.length).map(s => ({ s, prof: deckProf(s) || {} })));
+  return trM || (trM = trBuild(EVENTS.flatMap(e => e.standings.filter(s => s.cards.length).map(s => ({ s, prof: deckProf(s) || {} })))));
+}
+// the role model for a set of decks ({ s, prof }): every deck with a list (trModel) or the Type tier list's time window (stTM)
+function trBuild(decks){
   const roles = Object.fromEntries(TR_ROLES.map(([r]) => [r, Object.fromEntries(TYPES.map(t => [t, trAgg(decks.filter(d => d.prof[t]?.role === r))]))]));
   const tc = new Map();
   for(const d of decks) for(const p of Object.values(d.prof)) if(p.role === "tech") for(const id of p.cards){ if(!tc.has(id)) tc.set(id, []); tc.get(id).push(d); }
   const tech = [...tc].map(([id, rows]) => ({ id, ...trAgg(rows) })).sort((a, b) => b.n - a.n || b.power - a.power || cardOf(a.id).name.localeCompare(cardOf(b.id).name));
-  return trM = { decks, roles, tech };
+  return { decks, roles, tech };
 }
 FC.trModel = trModel;   // for tests and the check against the type-roles analysis
 FC.deckTypes = deckTypes;   // one type rule everywhere: the points-rule Main types (tests)
@@ -4850,7 +5083,7 @@ FC.deckTypes = deckTypes;   // one type rule everywhere: the points-rule Main ty
 // Cards that win, with tech plays and those decks' win score; under TR_FEW plays a tile is faded and tagged n<5. Phones
 // show the top 8 in two columns, wider screens the top 12; the table has all 12.
 function stTechCards(){
-  const list = trModel().tech.filter(x => { const c = cardOf(x.id); return !c.custom && !c.unknown; }).slice(0, 12);
+  const list = stTM().tech.filter(x => { const c = cardOf(x.id); return !c.custom && !c.unknown; }).slice(0, 12);
   if(!list.length) return "";
   const top = list[0], best = list.filter(x => x.n >= TR_FEW).sort((a, b) => b.w - a.w || b.n - a.n)[0], nm = x => stCardName(cardOf(x.id));
   const take = `<p class="st-take"><b>${escHtml(nm(top))} is the go-to tech card</b> (${plural(top.n, "tech play")}).${best && best.id !== top.id ? ` Of those in ${TR_FEW}+ decks, decks with ${escHtml(nm(best))} did best (${best.w}).` : ""}</p>`;
@@ -5299,7 +5532,8 @@ function stTabSelect(btn, focus = false){
     else if(t.dataset.stType) stTypeToggle(t);
     else if(t.hasAttribute("data-st-how")){ const a = $("#stRolesHow"), b = $("#stScoresHow"); if(a) a.open = true; if(b) b.open = true; a?.scrollIntoView({ block:"start", behavior: stMotion() ? "smooth" : "auto" }); a?.querySelector("summary")?.focus({ preventScroll:true }); }
     else if(t.dataset.stRole){ ST.role = t.dataset.stRole; store.set("st-role", ST.role); $$("[data-st-role]", sec).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stRole === ST.role)));
-      const tb = $("#stTypeBody"); if(tb) tb.innerHTML = stTypesBody(); }
+      stTypesRefresh(); }
+    else if(t.dataset.stTfocus) stTrendFocus(t.dataset.stTfocus);
     else if(t.dataset.stPg) stPageTurn(t);
     else if(t.dataset.stMin){ ST.min = +t.dataset.stMin; store.set("st-min", ST.min); ST.pg.op = 0;
       $$("[data-st-min]", sec).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.stMin === ST.min)));
@@ -5316,6 +5550,7 @@ function stTabSelect(btn, focus = false){
   });
   sec.addEventListener("change", e => {
     const t = e.target;
+    if(t.id === "stWin"){ ST.window = ["all", "change", "last5"].includes(t.value) ? t.value : "all"; store.set("st-window", ST.window); stTypesRefresh(); return; }
     if(t.id === "stAdd" && t.value){ const sel = stLines(); if(sel.length < ST_MAXLINES && !sel.includes(t.value)){ sel.push(t.value); store.set("st-lines2", sel); } stPick(); ST.lastChart = null; stRise(); $("#stAdd")?.focus(); }
   });
   // chart: hover shows the tooltip; a tap or click pins it and moves Rise and Fall's own replay cursor to that draft; a
@@ -5325,10 +5560,21 @@ function stTabSelect(btn, focus = false){
   sec.addEventListener("click", e => { if(!e.target.closest("#stRise .hit")) return; const n = stRiseN(e); if(n == null) return; ST.pin = n; ST_RP.rise.set(Math.max(n, 1), { source:"chart" }); stRiseTipAt(n); });
   sec.addEventListener("pointerleave", e => { if(e.pointerType === "mouse" && e.target.closest?.("#stRise .hit") && ST.pin == null) stRiseTipHide(); }, true);
   document.addEventListener("pointerdown", e => { if(!e.target.closest("#stRise")){ ST.pin = null; stRiseTipHide(); } });
+  // the type trend: hover shows every type at that draft, a tap pins it; tapping a line picks out that type; mouse hover
+  // over a line highlights it for as long as the pointer stays
+  const onTrend = e => e.target.closest?.("#stTrend .hit, #stTrend .lhit");
+  sec.addEventListener("pointermove", e => { if(e.pointerType === "mouse" && onTrend(e)) stTrendTipAt(stTrendK(e)); });
+  sec.addEventListener("pointerdown", e => { if(onTrend(e)){ ST.tpin = stTrendK(e); stTrendTipAt(ST.tpin); } });
+  sec.addEventListener("click", e => { const l = e.target.closest("#stTrend .lhit"); if(l) stTrendFocus(l.dataset.stTline); });
+  sec.addEventListener("pointerover", e => { const l = e.target.closest?.("#stTrend .lhit"); if(l && e.pointerType === "mouse") stTrendHover(l.dataset.stTline); });
+  sec.addEventListener("pointerout", e => { if(e.target.closest?.("#stTrend .lhit") && e.pointerType === "mouse") stTrendHover(null); });
+  sec.addEventListener("pointerleave", e => { if(e.pointerType === "mouse" && onTrend(e) && ST.tpin == null) stTrendTipHide(); }, true);
+  document.addEventListener("pointerdown", e => { if(!e.target.closest("#stTrend")){ ST.tpin = null; stTrendTipHide(); } });
   // charts are drawn at their real width so labels stay readable: redraw when it changes or a table/chart toggle shows them
   let rz = null, lastW = innerWidth;
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if(document.body.dataset.screen !== "stats" || innerWidth === lastW) return; lastW = innerWidth; ST.lastChart = null; stRise(); }, 150); });
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if(document.body.dataset.screen !== "stats" || innerWidth === lastW) return; lastW = innerWidth; ST.lastChart = null; stRise(); stTrend(); }, 150); });
   document.addEventListener("click", e => { const b = e.target.closest("[data-toggle-table]"); if(b && b.dataset.toggleTable === "stRiseBlock") requestAnimationFrame(() => { ST.lastChart = null; stRise(); }); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-toggle-table]"); if(b && b.dataset.toggleTable === "stTrendBlock") requestAnimationFrame(() => stTrend()); });
   // "This is me" from any screen: <button data-fc-me="<slug>">
   document.addEventListener("click", e => { const b = e.target.closest("[data-fc-me]"); if(!b) return; const sl = b.dataset.fcMe; stSetMe(stMe() === sl ? "" : sl); });
   // scroll-spy for the jump chips
@@ -5387,7 +5633,7 @@ SCREENS.stats = (arg = "") => {
   el.innerHTML = nav + parts.map(stSafe).join("");
   for(const [id, z] of Object.entries(ST_ZONES)){ const x = document.getElementById(id); if(x) x.dataset.zone = z; }
   if(typeof journeyApply === "function") journeyApply(el);
-  stRoad(replay.k); stHof(); stPick(); stRise(ST_RP.rise.k);
+  stRoad(replay.k); stHof(); stPick(); stRise(ST_RP.rise.k); stTrend(true);
   stMapMark(); stStripFollow(stFakeN || stTown(), false);
   // replay wiring: each section follows its OWN cursor while on screen (Victory Road = `replay`, which "?at=k" sets)
   ST.unsubs.push(replay.onVisible($("#st-road"), kk => stRoad(kk)), ST_RP.rise.onVisible($("#st-rise"), kk => stRise(kk)));

@@ -437,6 +437,52 @@ try {
     if (p.open) { await b.eval(`document.querySelector("#sheet [data-close]").click()`); await new Promise((ok) => setTimeout(ok, 400)); }
     await b.eval(`localStorage.removeItem("fc-st-role")`);
   }
+  // Type tier list time window (All time · Since the last cube change · Last 5 drafts): changes the deck counts in every
+  // view, names the change in a note, is saved in fc-st-window and survives a reload; fits next to the role switch at 360px.
+  // The trend chart under Main draws one line per type with cube-change markers (Fairy and Dragon removals labelled), and
+  // "Show as a table" swaps in the numbers.
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats", 1200);
+    await b.eval(`localStorage.removeItem("fc-st-window"); localStorage.setItem("fc-st-role", '"main"')`);
+    await b.goto(base + "?win=" + w + "#stats/cards", 2200);
+    const tag = `type window @${w}`;
+    const read = () => b.eval(`(() => { const sec = document.getElementById("st-types"), sel = document.getElementById("stWin"), r = sel?.getBoundingClientRect();
+      const decks = [...sec.querySelectorAll(".st-tym")].reduce((a, x) => a + (+(x.textContent.match(/(\\d+) decks?/) || [0, 0])[1]), 0);
+      return { val: sel?.value, decks, note: document.getElementById("stWinNote")?.textContent || "", verdict: sec.querySelector(".st-tyverdict")?.textContent || "", selH: r ? Math.round(r.height) : 0,
+        right: r ? r.right <= innerWidth : false, wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+    const pick = async (v) => { await b.eval(`(() => { const s = document.getElementById("stWin"); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`); await new Promise((ok) => setTimeout(ok, 500)); return read(); };
+    const all = await read();
+    if (all.val !== "all" || !/^All time · 11 drafts · 99 decks/.test(all.note)) fails.push(`${tag}: should open on All time with a note (${JSON.stringify(all)})`);
+    if (all.selH < 44 || !all.right || all.wide) fails.push(`${tag}: the window menu should be 44px tall and fit beside the switch (${JSON.stringify(all)})`);
+    const ch = await pick("change");
+    if (!(ch.decks < all.decks) || !/^Since \w{3} \d+, \d{4} \(.+\) · \d+ drafts? · \d+ decks/.test(ch.note) || !/^Only 1 draft since/.test(ch.verdict)) fails.push(`${tag}: Since the last cube change should count fewer decks, name the change and say how few drafts (${JSON.stringify({ all: all.decks, ch })})`);
+    const l5 = await pick("last5");
+    if (!(l5.decks < all.decks && l5.decks > ch.decks) || !/^Last 5 drafts: .* · \d+ decks/.test(l5.note)) fails.push(`${tag}: Last 5 drafts should count between the two (${JSON.stringify(l5)})`);
+    const views = await b.eval(`(async () => { const out = {}; for (const r of ["all", "support", "tech", "focus"]) { document.querySelector('#st-types [data-st-role="' + r + '"]').click(); await new Promise(z => setTimeout(z, 250));
+      out[r] = { note: document.getElementById("stWinNote")?.textContent || "", tiles: [...document.querySelectorAll("#st-types .st-ty")].map(x => x.dataset.t).filter(Boolean) }; }
+      document.querySelector('#st-types [data-st-role="main"]').click(); return out; })()`);
+    for (const [r, v] of Object.entries(views)) if (!/^Last 5 drafts/.test(v.note) || v.tiles.includes("dragon") || v.tiles.includes("fairy")) fails.push(`${tag} ${r}: the window should apply (and leave retired types out) (${JSON.stringify(v)})`);
+    await b.goto(base + "?win2=" + w + "#stats/cards", 2200);
+    const kept = await b.eval(`({ val: document.getElementById("stWin")?.value, saved: localStorage.getItem("fc-st-window"), note: document.getElementById("stWinNote")?.textContent || "" })`);
+    if (kept.val !== "last5" || kept.saved !== '"last5"' || !/^Last 5 drafts/.test(kept.note)) fails.push(`${tag}: the window should be remembered in fc-st-window (${JSON.stringify(kept)})`);
+    await pick("all");
+    const tr = await b.eval(`(async () => { const svg = document.querySelector("#stTrend svg"); if (!svg) return { svg: false };
+      const lines = [...svg.querySelectorAll("g.tl .lhit")].map(x => x.dataset.stTline), marks = svg.querySelectorAll(".chm").length, labels = [...svg.querySelectorAll(".chl")].map(x => x.textContent);
+      const few = svg.querySelectorAll(".ln.few, .dt.few").length, sw = svg.getBoundingClientRect(), chips = [...document.querySelectorAll("#stTrendLeg .st-trchip")].map(c => Math.round(c.getBoundingClientRect().height));
+      const dragon = FC.EVENTS.length, dLast = [...svg.querySelectorAll('g.tl[data-t="dragon"] circle')].map(c => +c.getAttribute("cx"));
+      document.querySelector('[data-toggle-table="stTrendBlock"]').click(); await new Promise(z => setTimeout(z, 200));
+      const tv = document.querySelector("#stTrendBlock .table-view"), rows = tv && !tv.hidden ? tv.querySelectorAll("tbody tr").length : 0, chg = tv ? tv.querySelectorAll(".st-trch li").length : 0;
+      document.querySelector('[data-toggle-table="stTrendBlock"]').click(); await new Promise(z => setTimeout(z, 200));
+      return { svg: true, lines, marks, labels, few, fitW: sw.right <= innerWidth + 1, chips, rows, chg, redrawn: !!document.querySelector("#stTrend svg"), dEnd: dLast.length ? Math.max(...dLast) : null, xMax: Math.max(...[...svg.querySelectorAll("circle")].map(c => +c.getAttribute("cx"))) }; })()`);
+    if (!tr.svg || tr.lines.length < 9 || !tr.lines.includes("fire") || tr.marks < 5 || !tr.labels.includes("Fairy removed") || !tr.labels.includes("Dragon removed") || !tr.few)
+      fails.push(`${tag} trend: expected a line per type, cube-change markers with the Fairy and Dragon removals labelled, and muted small samples (${JSON.stringify(tr)})`);
+    if (tr.dEnd != null && !(tr.dEnd < tr.xMax)) fails.push(`${tag} trend: Dragon's line should stop at its removal (${JSON.stringify(tr)})`);
+    if (tr.rows !== tr.lines.length || tr.chg < tr.marks || !tr.redrawn) fails.push(`${tag} trend: "Show as a table" should list every type and the cube changes, and the chart should come back (${JSON.stringify(tr)})`);
+    if (!tr.fitW || tr.chips.some((x) => x < 44)) fails.push(`${tag} trend: the chart should fit and legend chips should be 44px (${JSON.stringify(tr)})`);
+    await b.eval(`localStorage.removeItem("fc-st-window"); localStorage.removeItem("fc-st-role")`);
+  }
   // One type rule everywhere: FC.deckTypes gives a deck's points-rule Main types (Thane C. 2024-08-18 → Psychic; Tom F.
   // → Water + Colorless), a deck without a list falls back to its recorded types, and the draft page's icons follow it.
   {
@@ -484,5 +530,5 @@ try {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup, Cards in List order), the Type Tier List switch (All / Main / Support / Tech / Focused, Main by default, retired types left out, top tech cards, saved choice, plain tab tops, best-finish photo buttons) and the draft page role line (Main / Support / Tech)`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup, Cards in List order), the Type Tier List switch (All / Main / Support / Tech / Focused, Main by default, retired types left out, top tech cards, saved choice, plain tab tops, best-finish photo buttons) the type time window (counts, note, saved choice), the type trend chart (lines, change markers, table), deck types (points-rule Main, no-list fallback) and the draft page role line (Main / Support / Tech)`);
 process.exit(fails.length ? 1 : 0);
