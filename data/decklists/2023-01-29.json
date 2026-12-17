@@ -550,10 +550,18 @@
    "photo": "image6.jpg",
    "cards": [
     {
-     "name": "Dark Dragonair TR 31",
+     "name": "Dark Dragonair RO 33/LC 38",
      "count": 1,
-     "confidence": "low",
-     "read": "'D... Dragon...' two-word name, low-res; could be Dark Dragonair RO 33/LC 38"
+     "confidence": "high",
+     "read": "'D... Dragon...' two-word name, low-res; could be Dark Dragonair RO 33/LC 38",
+     "was": "Dark Dragonair TR 31",
+     "reviewed": true,
+     "ref": "2023-01-29|3|dark-dragonair-tr-31",
+     "review": {
+      "decision": "Fix",
+      "answer": "Dark Dragonair RO 33/LC 38",
+      "sig": "Fix|Dark Dragonair RO 33/LC 38|||"
+     }
     },
     {
      "name": "Dragonair SUM 95",
