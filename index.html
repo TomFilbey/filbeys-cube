@@ -669,7 +669,7 @@ a.st-f:hover{border-color:var(--ink)}
 a.st-f.pod:hover .dr-medal{transform:translateY(-1px)}
 @media (max-width:900px){ .st-board{--st-cols:30px minmax(120px,170px) 30px minmax(90px,1fr) 136px 52px 60px} .st-rrow .st-rbdg .rank{font-size:0;gap:0} .st-rhd .st-rbdg{font-size:0} }
 @media (max-width:640px){
-  .st-board{--st-cols:24px minmax(0,1fr) 50px 58px;--st-areas:"pos who rt d" "pos tr form form"}
+  .st-board{--st-cols:24px minmax(0,1fr) 48px 54px;--st-areas:"pos who rt d" "pos tr form form"}
   .st-rrow{gap:0 8px;padding:6px 0 4px;min-height:0}
   .st-rrow .st-rbdg{display:none}
   .st-rrow .st-rwho{display:flex;align-items:center;gap:4px}
@@ -3927,7 +3927,7 @@ if(stArt){
   stArt.addEventListener("contextmenu", e => { if(townOf(e) && (lpT || lpFired)) e.preventDefault(); });
 }
 stHeroMap(true);
-stPhoneMq.addEventListener?.("change", () => stHeroMap());
+stPhoneMq.addEventListener?.("change", () => { stHeroMap(); stRoad(); });
 
 /* ---------- "This is me" in the top bar (#meBtn, #meMenu; FOUNDATION markup, wired here for every screen) ---------- */
 const stIni = name => { const w = String(name || "").replace(/\./g, "").trim().split(/\s+/).filter(Boolean); return ((w[0]?.[0] || "") + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase(); };
@@ -4010,7 +4010,7 @@ function stRoadHtml(){
   return stSec("st-road", "forest", signHeading("Victory Road", { plain:"Standings" }),
     `<div class="panel">${replayControls("Replay", { what:"standings" })}
     ${chartBlock("stRoadBlock", `<div class="st-board" id="stRoadWrap"><ol class="st-road" id="stRoad"></ol></div><div class="st-roadfoot" id="stRoadFoot"></div>
-      <p class="st-legend"><b>Change</b>: rating change at the draft shown (– = didn't play it). <b>Last 5</b>: finishing place at their last five drafts, newest on the right: <span class="st-f pod">${drMedal(1, 20, false)}</span> won, <span class="st-f pod">${drMedal(2, 20, false)}</span> 2nd, <span class="st-f pod">${drMedal(3, 20, false)}</span> 3rd, <span class="st-f">5</span> any other place. The shaded bands behind the trails are the ranks.</p>`,
+      <p class="st-legend"><b>Change</b>: rating change at the draft shown (– = didn't play it). <b>Last ${stFormMax()}</b>: finishing place at their last ${stFormMax() === 3 ? "three" : "five"} drafts, newest on the right: <span class="st-f pod">${drMedal(1, 20, false)}</span> won, <span class="st-f pod">${drMedal(2, 20, false)}</span> 2nd, <span class="st-f pod">${drMedal(3, 20, false)}</span> 3rd, <span class="st-f">5</span> any other place. The shaded bands behind the trails are the ranks.</p>`,
       `<div id="stRoadTable"></div>`)}${stHowHtml()}</div>`);
 }
 // rank bands for the moment shown: Youngster · Ace Trainer 11 · Gym Leader 14 · Elite Four (from the 5th ranked rating)
@@ -4032,21 +4032,23 @@ function stRoadHead(k){
   const scale = zs.map(x => { const mid = (x.a + x.b) / 2;
     return `${x.a > 0.5 ? `<i style="left:${x.a.toFixed(1)}%"></i>` : ""}<span data-a="${x.a.toFixed(1)}" data-b="${x.b.toFixed(1)}" data-full="${escHtml(x.n)}" style="left:${Math.min(96, Math.max(4, mid)).toFixed(1)}%" title="${escHtml(x.n)} from ${fmtRating(x.va)}">${escHtml(x.n)}</span>`; }).join("");
   return `<li class="st-rrow st-rhd" aria-hidden="true"><span class="st-rpos">#</span><span class="st-rwho">Trainer</span><span class="st-rbdg">Rank</span>
-    <div class="st-rtrail st-scale">${scale}</div><span class="st-rform">Last 5</span><span class="st-rrt">Rating</span><span class="st-rd">Change</span></li>`;
+    <div class="st-rtrail st-scale">${scale}</div><span class="st-rform">Last ${stFormMax()}</span><span class="st-rrt">Rating</span><span class="st-rd">Change</span></li>`;
 }
 // band labels in the header: the full name if it fits its band, else a short one, else none (the Champion keeps its star)
 function stFitScale(ol){
   const sc = $(".st-scale", ol); if(!sc || !sc.clientWidth) return; const W = sc.clientWidth;
-  $$("span[data-full]", sc).forEach(sp => { const room = (+sp.dataset.b - +sp.dataset.a) / 100 * W + 8, full = sp.dataset.full;
+  $$("span[data-full]", sc).forEach(sp => { const room = (+sp.dataset.b - +sp.dataset.a) / 100 * W + (stPhoneMq.matches ? 0 : 8), full = sp.dataset.full;
     sp.hidden = false; sp.textContent = full;
     if(sp.offsetWidth > room){ sp.textContent = ST_ZSHORT[full]; if(sp.offsetWidth > room && full !== "Champion") sp.hidden = true; } });
 }
 // last-5 form, the ONE component for Victory Road's "Last 5" and the passport "Form" (popup and page): the finishing place
 // at the trainer's last five drafts up to draft k, oldest on the left, newest on the right. A podium place is its podium
 // medal, any other place a numbered tile. link: each chip opens that draft's deck (the passport).
-const stFormLen = (sl, k) => Math.min(5, (stModel().hist.get(sl) || []).filter(x => x.n <= k).length);
+// Phones show the last 3 (five medals crowd a 360–412 px row); the passport follows, so the two always match.
+const stFormMax = () => stPhoneMq.matches ? 3 : 5;
+const stFormLen = (sl, k) => Math.min(stFormMax(), (stModel().hist.get(sl) || []).filter(x => x.n <= k).length);
 function stForm(sl, k, { link = false } = {}){
-  const h = (stModel().hist.get(sl) || []).filter(x => x.n <= k).slice(-5);
+  const h = (stModel().hist.get(sl) || []).filter(x => x.n <= k).slice(-stFormMax());
   if(!h.length) return "";
   const lbl = h.map(x => ordinal(x.place)).join(", ");
   const chip = x => { const d = EVENTS[x.n - 1].date, tip = escHtml(`Draft ${x.n} · ${fmtDate(d)}: ${ordinal(x.place)} of ${x.players}`);
