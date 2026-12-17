@@ -336,29 +336,139 @@ try {
     if (o.wide) fails.push(`draft @${w}: the Cards view runs off the side of the screen`);
     await b.eval(`localStorage.removeItem("fc-deck-view")`);
   }
-  // Types by role: the section renders its five charts and the how-to, tech cards link with the card preview, and known
-  // decks classify by the points rule (Adam K. 18 Aug 2024: Water Main, Lightning 2-2-1 = 9 points Support; Tom F.: Water
-  // and Colorless 4-3-1 = 13 points both Main, Lightning Tech)
+  // Type Tier List (was Overpowered types): an All / Main / Support / Tech / Focused switch over one tier list. Main opens first; the type views use
+  // the points rule (tile scores match FC.trModel) and leave retired types (Dragon, Fairy) out with a note; Tech adds the
+  // top tech cards as scan tiles; Focused tiers decks by their extra types (Support + Tech beyond Main), one tile per count (0, 1, 2, 3, 4, 5+), with deck links in the details.
+  // The choice is saved in fc-st-role. Known decks classify by the points rule (Adam K. 18 Aug 2024: Water Main,
+  // Lightning 2-2-1 = 9 points Support; Tom F.: Water and Colorless 4-3-1 = 13 points both Main, Lightning Tech).
+  const VIEWS = ["all", "main", "support", "tech", "focus"];
   for (const [w, h, mobile] of SIZES) {
     await b.viewport(w, h, mobile);
     await b.goto("about:blank", 200);
-    await b.goto(base + "#stats/cards", 2000);
-    const r = await b.eval(`(() => { const sec = document.getElementById("st-roles"), M = FC.trModel();
-      const deck = who => { const d = M.decks.find(x => x.s.date === "2024-08-18" && x.s.player === who); return d ? Object.fromEntries(Object.entries(d.prof).map(([t, p]) => [t, p.role + " " + p.b + "-" + p.s1 + "-" + p.s2 + " " + p.pts])) : null; };
-      return { zone: sec?.dataset.zone, charts: sec ? sec.querySelectorAll(".chart-block").length : 0, rows: sec ? sec.querySelectorAll(".tr-rows > li").length : 0,
-        links: sec ? sec.querySelectorAll("#trTech a.cl[data-card]").length : 0, how: sec?.querySelector("details.st-how summary")?.textContent,
-        wide: !sec || [...sec.querySelectorAll("*")].some(x => x.getBoundingClientRect().right > innerWidth + 1) || document.documentElement.scrollWidth > innerWidth + 1, adam: deck("Adam K."), tom: deck("Tom F.") }; })()`);
-    const tag = `types by role @${w}`;
-    if (r.zone !== "wilds" || r.charts !== 5 || r.rows < 20) fails.push(`${tag}: expected the section in the wilds zone with 5 charts (${JSON.stringify({ zone: r.zone, charts: r.charts, rows: r.rows })})`);
-    if (r.links < 5) fails.push(`${tag}: top tech cards should be card links with data-card (got ${r.links})`);
-    if (r.how !== "How are Main, Support and Tech worked out?") fails.push(`${tag}: missing the how-it-works block (${r.how})`);
-    if (r.wide) fails.push(`${tag}: something in the section runs off the side of the screen`);
-    if (r.adam?.water?.split(" ")[0] !== "main" || r.adam?.lightning !== "support 2-2-1 9") fails.push(`${tag}: Adam K. 2024-08-18 should be Water Main, Lightning Support 2-2-1 9 (${JSON.stringify(r.adam)})`);
-    if (r.tom?.water?.split(" ")[0] !== "main" || r.tom?.colorless !== "main 4-3-1 13" || r.tom?.lightning?.split(" ")[0] !== "tech") fails.push(`${tag}: Tom F. 2024-08-18 should be Water + Colorless Main, Lightning Tech (${JSON.stringify(r.tom)})`);
+    await b.goto(base + "#stats", 1200);
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+    await b.goto(base + "?r=" + w + "#stats/cards", 2000);
+    const view = () => b.eval(`(() => { const sec = document.getElementById("st-types"), M = FC.trModel();
+      const tiles = [...sec.querySelectorAll(".st-ty")].map(li => ({ t: li.querySelector("[data-st-type]").dataset.stType, w: +li.querySelector(".st-tysc").textContent, label: li.querySelector(".st-tyb").getAttribute("aria-label"), few: li.classList.contains("st-tyfew") }));
+      const tech = [...sec.querySelectorAll("#trTech .st-techc")];
+      return { pressed: [...sec.querySelectorAll("[data-st-role]")].map(x => x.dataset.stRole + "=" + x.getAttribute("aria-pressed")), tiles,
+        roles: Object.fromEntries(["main", "support", "tech"].map(r => [r, Object.fromEntries(Object.entries(M.roles[r]).map(([t, x]) => [t, [x.w, x.n]]))])),
+        note: sec.querySelector(".st-tyout")?.textContent || "", tiers: sec.querySelectorAll(".st-tl").length, table: !!sec.querySelector("#stTypeBlock [data-toggle-table]"),
+        verdict: sec.querySelector(".st-tyverdict")?.textContent || "",
+        tech: tech.length, techLinks: tech.filter(a => /^#card\\//.test(a.getAttribute("href")) && a.querySelector(".cimg, img")).length,
+        techFew: tech.every((a, i) => a.classList.contains("st-techfew") === (M.tech.filter(x => { const c = FC.CARDS.get(x.id); return !c || (!c.custom && !c.unknown); })[i]?.n < 5)),
+        how: sec.querySelector("details.st-how summary")?.textContent, saved: localStorage.getItem("fc-st-role"),
+        switchFits: [...sec.querySelectorAll("[data-st-role]")].every(x => { const r = x.getBoundingClientRect(); return r.right <= innerWidth && x.scrollWidth <= x.clientWidth + 1; }),
+        wide: [...sec.querySelectorAll("*")].some(x => x.getBoundingClientRect().right > innerWidth + 1) || document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+    const tag = `overpowered types @${w}`;
+    for (const role of ["main", "all", "support", "tech", "focus"]) {   // Main is the default with nothing saved
+      if (role !== "main") { await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 400)); }
+      const v = await view(), R = role[0].toUpperCase() + role.slice(1);
+      if (v.pressed.join() !== VIEWS.map((r) => `${r}=${r === role}`).join()) fails.push(`${tag} ${role}: the switch should show ${role} pressed${role === "main" ? " (the default)" : ""} (${v.pressed})`);
+      if (!v.switchFits) fails.push(`${tag}: the five switch labels should fit on screen`);
+      if (role !== "main" && v.saved !== JSON.stringify(role)) fails.push(`${tag} ${role}: the switch should be saved in fc-st-role (${v.saved})`);
+      if (role === "main" && v.saved !== null) fails.push(`${tag}: nothing should be saved before a pick (${v.saved})`);
+      if (role === "all") {
+        const m = await b.eval(`(() => { const sec = document.getElementById("st-types"), M = FC.trModel(); const rows = [...sec.querySelectorAll("#trMix .tr-mixrow")];
+          return { rows: rows.map(r => r.dataset.t), tots: rows.map(r => +r.querySelector(".tr-val b").textContent), want: Object.fromEntries(["main", "support", "tech"].map(k => [k, Object.fromEntries(Object.entries(M.roles[k]).map(([t, x]) => [t, x.n]))])),
+            segs: rows.map(r => [...r.querySelectorAll(".tr-seg")].map(s => s.className.replace("tr-seg r-", "") + ":" + s.style.flexGrow).join(" ")),
+            legend: !!sec.querySelector("#trMix .tr-legend"), table: !!sec.querySelector("#trMix [data-toggle-table]"), q: sec.querySelector(".st-askq")?.textContent.trim() }; })()`);
+        const tot = (t) => m.want.main[t] + m.want.support[t] + m.want.tech[t];
+        if (m.rows.length < 8 || m.rows.some((t, i) => m.tots[i] !== tot(t)) || m.tots.some((n, i) => i && n > m.tots[i - 1])) fails.push(`${tag} all: one row per type, sorted by decks, totals from the points rule (${JSON.stringify(m.rows)} ${JSON.stringify(m.tots)})`);
+        if (m.rows.includes("dragon") || m.rows.includes("fairy") || !/Retired types are left out/.test(v.note)) fails.push(`${tag} all: retired types should be left out with the note (${JSON.stringify(m.rows)}, ${v.note})`);
+        if (!m.legend || !m.table || !/\?/.test(m.q || "")) fails.push(`${tag} all: expected the question, the legend and "Show as a table" (${JSON.stringify(m)})`);
+        if (v.wide) fails.push(`${tag} all: something runs off the side of the screen`);
+        continue;
+      }
+      if (!v.tiles.length || v.tiers < 3 || !v.table) fails.push(`${tag} ${role}: expected tier bands with tiles and "Show as a table" (${v.tiles.length} tiles, ${v.tiers} bands)`);
+      if (role === "focus") {
+        // one tile per count of extra types (0 … 4, then 5+), no hard-coded 0–2 / 3+ groups, and a verdict worked out from them
+        const cnt = await b.eval(`(() => { const n = d => Object.values(d.prof).filter(p => p.role !== "main").length, D = FC.trModel().decks, o = {};
+          for(let k = 0; k <= 5; k++){ const c = D.filter(d => k === 5 ? n(d) >= 5 : n(d) === k).length; if(c) o["f" + k] = c; } return o; })()`);
+        const keys = v.tiles.map((x) => x.t).sort().join();
+        if (keys !== Object.keys(cnt).sort().join() || v.tiles.length !== 6 || v.tiles.some((x) => /0–2|3\+ extra/.test(x.label)) || !/^(Fewer extra types, more wins|More extra types, more wins|Extra types barely matter|Too few)/.test(v.verdict))
+          fails.push(`${tag} focus: expected 6 tiles, one per count of extra types (0, 1, 2, 3, 4, 5+), and a takeaway (${keys} vs ${JSON.stringify(cnt)}, ${v.verdict})`);
+        const badN = v.tiles.filter((x) => !new RegExp(`\\b${cnt[x.t]} decks?\\b`).test(x.label));
+        if (badN.length) fails.push(`${tag} focus: each group should count the Support and Tech types beyond Main (${JSON.stringify(cnt)}, ${JSON.stringify(badN.map((x) => x.label))})`);
+        const mono = await b.eval(`(() => { const d = FC.trModel().decks.find(d => d.s.slug === "thane-c" && d.s.date === "2024-08-18"); document.querySelector('#st-types [data-st-type="f0"]').click(); return { types: d ? Object.keys(d.prof) : null, inside: document.querySelector("#stTyD-f0")?.textContent.match(/In this group\\s*([^\\n]*?mono-type)/)?.[1] || "" }; })()`);
+        if (mono.types?.join() !== "psychic" || !/\d+ mono-type/.test(mono.inside)) fails.push(`${tag} focus: Thane C.'s 2024-08-18 deck should be mono-type (Psychic only) and the 0 group should say it holds mono-type decks (${JSON.stringify(mono)})`);
+        const d = await b.eval(`(() => { return [...document.querySelectorAll("#stTyD-f0 a[href^='#draft/']")].map(a => a.getAttribute("href") + "|" + a.textContent); })()`);
+        if (!d.length || d.some((x) => !/^#draft\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\|[^|]+ [A-Z]\./.test(x))) fails.push(`${tag} focus: the details should list example decks as "First L." linking to #draft/<date>/<slug> (${JSON.stringify(d.slice(0, 2))})`);
+      } else {
+        const off = v.tiles.filter((x) => !x.label.includes(` as ${R}:`) || x.w !== v.roles[role][x.t][0] || x.few !== (v.roles[role][x.t][1] < 5));
+        if (off.length) fails.push(`${tag} ${role}: tiles should match the points rule as ${R} (${JSON.stringify(off.slice(0, 3))})`);
+        if (v.tiles.some((x) => x.t === "dragon" || x.t === "fairy")) fails.push(`${tag} ${role}: retired types should be left out`);
+        if (v.roles[role].dragon[1] && !/Retired types are left out: .*Dragon/.test(v.note)) fails.push(`${tag} ${role}: a note should say Dragon is left out (${JSON.stringify(v.note)})`);
+      }
+      if (role === "tech" ? v.tech < 8 || v.techLinks !== v.tech || !v.techFew : v.tech) fails.push(`${tag} ${role}: top tech cards should show (as card scans linking to the card, n<5 faded) only on Tech (${v.tech} tiles, ${v.techLinks} links, muting ${v.techFew})`);
+      if (v.how !== "How are Main, Support and Tech worked out?") fails.push(`${tag}: missing the how-it-works block (${v.how})`);
+      if (v.wide) fails.push(`${tag} ${role}: something runs off the side of the screen`);
+    }
+    await b.goto(base + "?r2=" + w + "#stats/cards", 2000);
+    const kept = await b.eval(`(() => { const M = FC.trModel(); const deck = who => { const d = M.decks.find(x => x.s.date === "2024-08-18" && x.s.player === who); return d ? Object.fromEntries(Object.entries(d.prof).map(([t, p]) => [t, p.role + " " + p.b + "-" + p.s1 + "-" + p.s2 + " " + p.pts])) : null; };
+      return { pressed: document.querySelector('#st-types [data-st-role][aria-pressed="true"]')?.dataset.stRole, roles: !!document.getElementById("st-roles"), adam: deck("Adam K."), tom: deck("Tom F.") }; })()`);
+    if (kept.pressed !== "focus") fails.push(`${tag}: after a reload the switch should stay on Focused (${kept.pressed})`);
+    if (kept.roles) fails.push(`${tag}: the old Types by role section should be gone`);
+    if (kept.adam?.water?.split(" ")[0] !== "main" || kept.adam?.lightning !== "support 2-2-1 9") fails.push(`${tag}: Adam K. 2024-08-18 should be Water Main, Lightning Support 2-2-1 9 (${JSON.stringify(kept.adam)})`);
+    if (kept.tom?.water?.split(" ")[0] !== "main" || kept.tom?.colorless !== "main 4-3-1 13" || kept.tom?.lightning?.split(" ")[0] !== "tech") fails.push(`${tag}: Tom F. 2024-08-18 should be Water + Colorless Main, Lightning Tech (${JSON.stringify(kept.tom)})`);
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+  }
+  // Type tier list heading, tab tops and deck photos: the section is called "Type tier list"; each tab opens with a plain question and one short line (no definition
+  // pill, no boxed Score paragraph); "Its best finishes" rows have a camera button that opens the deck photo popup (with
+  // its zoom buttons) on Stats, leaving the type's details open
+  for (const [w, h, mobile] of [[412, 915, true], [1280, 900, false]]) {
+    await b.viewport(w, h, mobile);
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#stats", 1200);
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+    await b.goto(base + "?cam=" + w + "#stats/cards", 2000);
+    const tag = `overpowered types photos @${w}`;
+    for (const role of ["all", "main", "support", "tech", "focus"]) {
+      await b.eval(`document.querySelector('#st-types [data-st-role="${role}"]').click()`); await new Promise((ok) => setTimeout(ok, 300));
+      const t = await b.eval(`(() => { const sec = document.getElementById("st-types"); return { q: sec.querySelector(".st-askq")?.firstChild?.textContent.trim(), line: sec.querySelector(".st-ask .st-tyverdict")?.textContent.trim() || "", old: !!sec.querySelector("#stTypeBody .st-rolewhat, #stTypeBody .st-plain") || /be luck/.test([sec.querySelector(".st-ask"), ...sec.querySelectorAll(".st-tll span")].map(e => e?.textContent || "").join(" ")), head: /Type tier list/.test(sec.querySelector("h2")?.textContent || "") && !/Overpowered types/i.test(sec.querySelector("h2")?.textContent || ""), how: !!sec.querySelector(".st-askq + [data-st-how]") && !sec.querySelector(".st-askq [data-st-how]") }; })()`);
+      if (!/\?$/.test(t.q || "") || !t.line || t.line.length > 160 || t.old || !t.how || !t.head) fails.push(`${tag} ${role}: the top should be one question with an ⓘ and one short line (${JSON.stringify(t)})`);
+    }
+    const p = await b.eval(`(async () => { const tile = document.querySelector('#st-types [data-st-type="f0"]'); tile.click(); await new Promise(r => setTimeout(r, 300));
+      const cam = document.querySelector("#stTyD-f0 .st-fcam"); if(!cam) return { cam: false };
+      const r = cam.getBoundingClientRect(), row = cam.closest("li").getBoundingClientRect(); cam.click(); await new Promise(r => setTimeout(r, 600));
+      return { cam: true, label: cam.getAttribute("aria-label"), hit: Math.round(r.width + 12), rowH: Math.round(row.height), open: !document.getElementById("sheetBack").hidden, zoom: !!document.querySelector("#sheet #drZoom img") && !!document.querySelector("#sheet .dr-zoom-tools"), still: tile.getAttribute("aria-expanded") === "true", hash: location.hash }; })()`);
+    if (!p.cam || !/^View the deck photo: \S/.test(p.label || "") || p.hit < 44 || p.rowH > 40) fails.push(`${tag}: best finishes should have a camera button (aria-label, 44px tap area, no taller row) (${JSON.stringify(p)})`);
+    if (p.cam && (!p.open || !p.zoom || !p.still || !/^#stats/.test(p.hash))) fails.push(`${tag}: the camera should open the deck photo popup in place (${JSON.stringify(p)})`);
+    if (p.open) { await b.eval(`document.querySelector("#sheet [data-close]").click()`); await new Promise((ok) => setTimeout(ok, 400)); }
+    await b.eval(`localStorage.removeItem("fc-st-role")`);
+  }
+  // Draft page role line: an open deck lists its Main / Support / Tech types by the points rule (Tom F. 2024-08-18:
+  // Water and Colorless 4-3-1 · 13 pts Main, Lightning Tech; Adam K.: Water Main, Lightning 2-2-1 · 9 pts Support), in
+  // the list and Cards views, wrapping inside its box with no sideways scroll; the ⓘ links to the explainer on Stats.
+  for (const [w, h, mobile] of SIZES) {
+    await b.viewport(w, h, mobile);
+    for (const view of ["list", "tiles"]) {
+      await b.goto("about:blank", 200);
+      await b.goto(base + "#drafts", 1000);
+      await b.eval(`localStorage.setItem("fc-deck-view", ${JSON.stringify(JSON.stringify(view))})`);
+      await b.goto(base + `?v=${view}${w}#draft/2024-08-18/tom-f`, 2200);
+      const r = await b.eval(`(() => { const ev = FC.EVENTS.find(e => e.date === "2024-08-18"), slug = who => ev.standings.find(s => s.player === who)?.slug;
+        const line = who => { const d = document.getElementById("dr-deck-" + slug(who)); if(!d) return null; d.open = true; const rl = d.querySelector(".dr-rl"); if(!rl) return null;
+          const box = rl.getBoundingClientRect();
+          return { groups: Object.fromEntries([...rl.querySelectorAll(".dr-rlg")].map(g => [g.querySelector(".tr-role").textContent, [...g.querySelectorAll(".dr-rlt")].map(t => t.getAttribute("aria-label"))])),
+            inside: [...rl.querySelectorAll("*")].every(x => { const q = x.getBoundingClientRect(); return !q.width || q.right <= box.right + 1 && q.left >= box.left - 1; }),
+            how: rl.querySelector("a.dr-rlhow")?.getAttribute("href"), above: rl.compareDocumentPosition(d.querySelector(".dr-list-view")) & Node.DOCUMENT_POSITION_FOLLOWING ? true : false }; };
+        const tom = line("Tom F."), adam = line("Adam K."), photoOnly = [...document.querySelectorAll("details.dr-deck")].filter(d => !d.querySelector(".dr-list-view") && d.querySelector(".dr-rl")).length;
+        return { tom, adam, photoOnly, wide: document.documentElement.scrollWidth > innerWidth + 1 }; })()`);
+      const tag = `draft role line @${w} ${view}`;
+      const has = (g, role, re) => (g?.[role] || []).some((x) => re.test(x));
+      if (!r.tom || !has(r.tom.groups, "Main", /^Water \(Main\)/) || !has(r.tom.groups, "Main", /^Colorless \(Main\): 4 Basics, 3 Stage 1, 1 Stage 2 · 13 points/) || !has(r.tom.groups, "Tech", /^Lightning \(Tech\)/) || r.tom.groups.Support)
+        fails.push(`${tag}: Tom F. should be Water + Colorless Main, Lightning Tech, no Support (${JSON.stringify(r.tom?.groups)})`);
+      if (!r.adam || !has(r.adam.groups, "Main", /^Water \(Main\)/) || !has(r.adam.groups, "Support", /^Lightning \(Support\): 2 Basics, 2 Stage 1, 1 Stage 2 · 9 points/))
+        fails.push(`${tag}: Adam K. should be Water Main, Lightning Support 2-2-1 · 9 points (${JSON.stringify(r.adam?.groups)})`);
+      if (!r.tom?.inside || !r.adam?.inside || r.wide) fails.push(`${tag}: the role line should wrap inside its box with no sideways scroll`);
+      if (r.tom?.how !== "#stats/cards" || !r.tom?.above) fails.push(`${tag}: the role line should sit above the list and link to the explainer (${JSON.stringify(r.tom)})`);
+      if (r.photoOnly) fails.push(`${tag}: decks without a list shouldn't get a role line`);
+    }
   }
 } finally {
   if (b.errors.length) fails.push(...[...new Set(b.errors)].map((e) => "console: " + e));
   await b.close(); server.close();
 }
-console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup, Cards in List order) and the Types by role section`);
+console.log(fails.length ? fails.map((f) => "FAIL " + f).join("\n") : `OK: ${ROUTES.length} routes × ${SIZES.length} sizes × 2 themes, plus the pack grid, "Reveal all" scroll check, the Stats card popup, the Honours Trophy Case and drought demerit, the threat cards, the Cube filter panel (one type selector, BREAK / LV.X under Rule box, Radiant / Prism Star without retired cards, Ability and Retreat cost chips and search), the Drafts search and filters (search hits, keys, deep link, hash round trip, chips and Clear all, the phone sheet and Back), the town page decks (default view, deck links, photo popup, Cards in List order), the Type Tier List switch (All / Main / Support / Tech / Focused, Main by default, retired types left out, top tech cards, saved choice, plain tab tops, best-finish photo buttons) and the draft page role line (Main / Support / Tech)`);
 process.exit(fails.length ? 1 : 0);

@@ -21,8 +21,8 @@ Filbey's Cube is a ~720-card Pokémon Trading Card Game cube. A group of 6–12 
 ## What you can do here
 
 - **Stats.** See who's climbing **Victory Road** (the standings), the Champion and Elite Four in the Hall of Fame, and
-  how ratings rose and fell after each draft. Check the **Overpowered types** tier list, the cards that win, Types by
-  role, and the **awards**, trophies and records.
+  how ratings rose and fell after each draft. Check the **Type tier list** (which types win as Main, Support or
+  Tech, and whether focused decks win more), the cards that win, and the **awards**, trophies and records.
 - **Drafts.** Every draft with its standings and decks. One search box plus filters, full **deck lists** (read from
   the deck photos), and a **share link** for any deck.
 - **Cube.** Browse the whole card list with **search and filters** (type, stage, category, ability, retreat cost,
