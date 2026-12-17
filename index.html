@@ -1377,6 +1377,7 @@ table.dr-ed .rc-m{display:none}
 .cb-achip{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:var(--tap-sm);padding:0 10px;border-radius:999px;border:2px solid var(--ink);background:var(--paper-2);color:var(--ink);font-weight:750;font-size:.8rem;white-space:nowrap}
 .cb-achip span{font-size:.7rem;opacity:.75}
 .cb-achip.clear{border-style:dashed;border-color:var(--line-d)}
+@media (max-width:640px){ .cb-achip{min-height:var(--tap)} }
 /* the filter panel: inline on desktop, a bottom sheet on phones */
 .cb-fp{margin:0 0 14px;padding:0;overflow:hidden}
 .cb-fp[hidden],.cb-fp-back[hidden]{display:none}
@@ -1400,7 +1401,12 @@ table.dr-ed .rc-m{display:none}
 .cb-fp.sheet-mode .cb-fp-body{flex:1;overflow:auto;overscroll-behavior:contain}
 .cb-fp.sheet-mode .cb-fp-foot{display:block;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--paper)}
 .cb-fp.sheet-mode .cb-fp-foot .btn{width:100%}
-.cb-fp.sheet-mode .cb-chip{min-height:40px}
+.cb-fp.sheet-mode .cb-chip{min-height:var(--tap)}
+.cb-fp.sheet-mode .cb-toggle{min-height:var(--tap)}
+/* "Pokémon details": Stage, Rule box & special, Ability and Retreat cost under one heading */
+.cb-fsec{margin:12px 0 6px;padding:2px 12px 4px;border:2px dashed var(--line);border-radius:14px}
+.cb-fsec-h{margin:8px 0 0;font:800 .8rem var(--font-display);color:var(--ink-2)}
+.cb-rcpips{display:inline-flex;gap:1px}
 /* field-guide tiles */
 .cb-grid{list-style:none;margin:0;padding:0;display:grid;gap:14px 12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 @media (max-width:640px){ .cb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px} }
@@ -6347,9 +6353,10 @@ const CB_RANK = new Map(CB_RANKED.map((st, i) => [st.id, i + 1]));
 /// ---- #cube: the field guide ----
 // Sort chips (trail markers), a density toggle (Large · Small · List), search syntax with a "?" help popover, an
 // optional "Group by type" view, and the one filter panel (inline on desktop, a bottom sheet on phones). Every filter
-// lives in that panel, in plain TCG words (Type, Category, Stage, Rule box, Released, Status); the sticky bar shows
+// lives in that panel, in plain TCG words (Type, Category; Pokémon details: Stage, Rule box & special, Ability, Retreat cost;
+// Released, Status); the sticky bar shows
 // the result count and the active filters with one "Clear all".
-const CB_DEF = { q:"", cat:[], type:[], stage:[], rb:[], flag:[], rel:[], retired:false, sort:"name", view:"large", group:false };
+const CB_DEF = { q:"", cat:[], type:[], stage:[], rb:[], abil:[], rc:[], flag:[], rel:[], retired:false, sort:"name", view:"large", group:false };
 let cbState = { ...CB_DEF, ...(store.get("cube-filters", {}) || {}) };
 if(!Array.isArray(cbState.rel)) cbState.rel = [];
 // Released: eras start on each series' first set (pkmncards release dates), so a late set like Crown Zenith stays with its own series
@@ -6358,7 +6365,7 @@ const CB_ERAS = [["wotc","1999–2003","WotC (Base Set to e-Card)","0000-00-00"]
 const cbReleased = c => cardText(c.id)?.released || null;
 const cbEra = c => { const d = cbReleased(c); if(!d) return null; let k = null; for(const [key, , , from] of CB_ERAS) if(d >= from) k = key; return k; };
 const CB_ERA_LABEL = Object.fromEntries(CB_ERAS.map(([k, yrs, name]) => [k, `${name} (${yrs})`]));
-for(const k of ["cat","type","stage","rb","flag"]) if(!Array.isArray(cbState[k])) cbState[k] = [];
+for(const k of ["cat","type","stage","rb","abil","rc","flag"]) if(!Array.isArray(cbState[k])) cbState[k] = [];   // saved states from before Ability / Retreat cost get empty lists
 // BREAK and LV.X chips moved from Stage to Rule box: carry saved filters over (the data keeps stage "break"/"levelx")
 for(const [st, rb] of [["break","BREAK"],["levelx","LV.X"]]) if(cbState.stage.includes(st)){ cbState.stage = cbState.stage.filter(x => x !== st); if(!cbState.rb.includes(rb)) cbState.rb = [...cbState.rb, rb]; store.set("cube-filters", cbState); }
 cbState.view = { tiles:"large", table:"list" }[cbState.view] || cbState.view;
@@ -6378,19 +6385,53 @@ const CB_SORT_NOTE = {
   newest:"The latest additions to the cube first.",
 };
 const CB_VIEWS = { large:"Large", small:"Small", list:"List" };
-const CB_GROUPS = { type:"Type", cat:"Category", stage:"Stage", rb:"Rule box", rel:"Released", flag:"Status" };   // the panel's sections, in order
-// Rule box chips, oldest mechanic first. BREAK and LV.X live here (not under Stage) even though the data files them as
-// stages too: cbRbHas matches either field, so the chip finds every BREAK / LV.X card.
-const CB_RB = [["EX","EX","Pokémon-EX"],["LV.X","LV.X","Pokémon LV.X"],["Star","Star ★","Pokémon Star"],["Prism","Prism Star ◇","Prism Star"],["BREAK","BREAK","Pokémon BREAK"],
-  ["GX","GX","Pokémon-GX"],["V","V","Pokémon V"],["Radiant","Radiant","Radiant Pokémon"],["ex","ex","Pokémon ex"]];
+// the panel's filters, in order (the active-filter chips follow this order too); CB_SECTIONS lays them out
+const CB_GROUPS = { type:"Type", cat:"Category", stage:"Stage", rb:"Rule box & special", abil:"Ability", rc:"Retreat cost", rel:"Released", flag:"Status" };
+const CB_SECTIONS = [["", ["type","cat"]], ["Pokémon details", ["stage","rb","abil","rc"]], ["", ["rel","flag"]]];
+// Rule box and special-card chips, oldest mechanic first. BREAK and LV.X live here (not under Stage) even though the data
+// files them as stages too. Only the rule-box cards filed in a rule-box column of the master sheet carry a rulebox field
+// (Radiant Charizard sits under Fire, so it has none), so cbRbs reads every card itself: that field, the stage, the
+// printed card's tags (cardtext.json "is"), its rarity and its name. ex covers both EX-era Pokémon-ex and today's ex.
+const CB_RB = [["EX","EX","Pokémon-EX"],["LV.X","LV.X","Pokémon LV.X"],["Star","Star ★","Pokémon Star"],["Prime","Prime","Pokémon Prime (HeartGold & SoulSilver)"],["Prism","Prism Star ◇","Prism Star cards (Pokémon, Trainers and Energy)"],["BREAK","BREAK","Pokémon BREAK"],
+  ["GX","GX","Pokémon-GX"],["Shining","Shining","Shining Pokémon"],["Amazing","Amazing Rare","Amazing Rare Pokémon"],["V","V","Pokémon V"],["VMAX","VMAX","Pokémon VMAX"],["VSTAR","VSTAR","Pokémon VSTAR"],["V-UNION","V-UNION","Pokémon V-UNION"],
+  ["Radiant","Radiant","Radiant Pokémon"],["ex","ex","Pokémon ex (EX-era Pokémon-ex and Scarlet & Violet ex)"]];
 const CB_RB_LABEL = Object.fromEntries(CB_RB.map(([k, l]) => [k, l]));
-const CB_RB_STAGE = { BREAK:"break", "LV.X":"levelx" };
-const cbRbHas = (c, r) => c.rulebox === r || (!!CB_RB_STAGE[r] && c.category === "pokemon" && c.stage === CB_RB_STAGE[r]);
+const CB_RB_SPECIAL = new Set(["Prime","Shining","Amazing"]);   // not rule boxes: is:rulebox leaves them out
+const CB_IS_RB = { EX:"EX", ex:"ex", GX:"GX", V:"V", VMAX:"VMAX", VSTAR:"VSTAR", "V-UNION":"V-UNION", Radiant:"Radiant", "Prism Star":"Prism", Star:"Star", Shining:"Shining", Prime:"Prime" };
+const CB_RBS = new Map();
+function cbRbs(c){
+  if(CB_RBS.has(c.id)) return CB_RBS.get(c.id);
+  const t = cardText(c.id), out = new Set(), nm = String(c.name || ""), pk = c.category === "pokemon";
+  if(c.rulebox) out.add(c.rulebox);
+  for(const v of t?.is || []) if(CB_IS_RB[v] && !((v === "ex" || v === "EX") && c.rulebox)) out.add(CB_IS_RB[v]);   // the sheet's EX/ex wins (Keldeo EX)
+  if(pk && (c.stage === "break" || t?.stage === "BREAK" || /\bBREAK\b/.test(nm))) out.add("BREAK");
+  if(pk && (c.stage === "levelx" || t?.stage === "Level-Up" || /\bLV\.? ?X\b/i.test(nm))) out.add("LV.X");
+  if(/<>|◇|\bPrism Star\b/.test(nm)) out.add("Prism");
+  if(pk && /^Radiant /.test(nm)) out.add("Radiant");
+  if(pk && /^Shining /.test(nm)) out.add("Shining");
+  if(pk && (t?.rarity === "Amazing Rare" || /\bAmazing Rare\b/i.test(nm))) out.add("Amazing");
+  if(pk){ if(/\bVMAX\b/.test(nm)) out.add("VMAX"); else if(/\bVSTAR\b/.test(nm)) out.add("VSTAR"); else if(/\bV-UNION\b/.test(nm)) out.add("V-UNION"); else if(/ V\b(?!-)/.test(nm)) out.add("V"); }
+  if(out.has("VMAX") || out.has("VSTAR") || out.has("V-UNION")) out.delete("V");
+  CB_RBS.set(c.id, out); return out;
+}
+const cbRbHas = (c, r) => cbRbs(c).has(r);
+// Ability umbrella: an Ability or an older ability-like power printed on the Pokémon (cardtext.json abilities[].kind)
+const CB_ABIL = [["any","Has an Ability (any kind)"],["Ability","Ability"],["Poké-POWER","Poké-Power"],["Poké-BODY","Poké-Body"],["Pokémon Power","Pokémon Power"],["Ancient Trait","Ancient Trait"],["Held Item","Held Item"],["none","No Ability"]];
+const CB_ABIL_LABEL = Object.fromEntries(CB_ABIL);
+const CB_ABIL_KEY = { ability:"Ability", abilities:"Ability", power:"Poké-POWER", pokepower:"Poké-POWER", body:"Poké-BODY", pokebody:"Poké-BODY", pokemonpower:"Pokémon Power",
+  pokpower:"Poké-POWER", pokbody:"Poké-BODY", pokmonpower:"Pokémon Power", trait:"Ancient Trait", ancienttrait:"Ancient Trait", held:"Held Item", helditem:"Held Item", vstarpower:"VSTAR Power" };   // norm() drops the é
+const cbAbilKinds = c => c.category === "pokemon" ? new Set((cardText(c.id)?.abilities || []).map(a => a.kind).filter(Boolean)) : new Set();
+const cbAbilHas = (c, k) => c.category === "pokemon" && (k === "any" ? cbAbilKinds(c).size > 0 : k === "none" ? cbAbilKinds(c).size === 0 : cbAbilKinds(c).has(k));
+// Retreat cost: the printed number of {C} (cardtext.json retreat). BREAK cards print none: they use the card underneath.
+const CB_RC = [["0","Free (0)"],["1","1"],["2","2"],["3","3"],["4+","4 or more"],["none","None printed"]];
+const CB_RC_LABEL = Object.fromEntries(CB_RC);
+const cbRetreat = c => { if(c.category !== "pokemon") return undefined; const r = cardText(c.id)?.retreat; return Number.isFinite(r) ? r : null; };
+const cbRcHas = (c, k) => { const r = cbRetreat(c); return r !== undefined && (k === "none" ? r === null : r !== null && (k === "4+" ? r >= 4 : r === Number(k))); };
 const CB_STAGES = ["basic","stage1","stage2"];   // the Stage section: evolution stages only
 const cbSave = () => store.set("cube-filters", cbState);
 const cbPhone = () => matchMedia("(max-width:640px)").matches;
 const cbWithRetired = () => cbState.retired || cbState.flag.includes("retired") || cbState.flag.includes("banned") || /\bis:(retired|banned)\b/i.test(cbState.q || "");
-const cbActiveN = () => ["cat","type","stage","rb","flag","rel"].reduce((a,k) => a + cbState[k].length, 0) + (cbState.retired ? 1 : 0);
+const cbActiveN = () => Object.keys(CB_GROUPS).reduce((a,k) => a + cbState[k].length, 0) + (cbState.retired ? 1 : 0);
 function cbBase(){
   const out = [];
   for(const c of CARDS.values()) if(c.inCube || (c.retired && cbWithRetired())) out.push(cbCard(c.id));
@@ -6402,6 +6443,8 @@ function cbMatch(c, q, s = cbState){
   if(s.type.length && !(c.category === "pokemon" && s.type.includes(cbType(c) || "multi"))) return false;
   if(s.stage.length && !(c.category === "pokemon" && s.stage.includes(c.stage))) return false;
   if(s.rb.length && !s.rb.some(r => cbRbHas(c, r))) return false;
+  if(s.abil.length && !s.abil.some(k => cbAbilHas(c, k))) return false;
+  if(s.rc.length && !s.rc.some(k => cbRcHas(c, k))) return false;
   if(s.rel.length && !s.rel.includes(cbEra(c))) return false;
   if(s.flag.length && !s.flag.some(f => f === "review" ? c.status === "considering" : f === "banned" ? c.banned : f === "watch" ? c.watch : f === "retired" ? c.retired : false)) return false;
   return true;
@@ -6447,12 +6490,16 @@ function cbTextHit(id, q){
      type:fire  t:water  type:none        stage:basic  stage:1  stage:2  (stage:break  stage:lvx still work)
      year>=2017  year:2019  year<2010 (release year of the printing)
      win>60  win<40  win>=55               played:0  played>3  rate<10 (play rate, %)  drafts>=5 (drafts it was in)
-     is:ex (any ex/EX)  is:gx  is:v  is:break  is:lvx  is:prism  is:star  is:radiant  is:rulebox
+     is:ex (any ex/EX)  is:gx  is:v  is:vmax  is:vstar  is:break  is:lvx  is:prism  is:star  is:radiant  is:rulebox
+     is:prime  is:shining  is:amazing (specials, not rule boxes)
+     has:ability (Ability, Poké-Power, Poké-Body, Pokémon Power, Ancient Trait or Held Item)  ability:body  ability:power  ability:none
+     retreat:0  retreat<=1  retreat>=3  retreat:none (BREAK)  rc:2   and the words "free retreat" (= retreat:0)
      is:banned  is:watch  is:retired  is:review  is:new  is:never
      is:pokemon  is:trainer  is:supporter  is:item  is:tool  is:stadium  is:energy  is:acespec
      text:"draw"  name:candy                                                                           */
-const CB_HELP = [["type:fire", "Pokémon of a type"], ["stage:2", "stage: basic, 1 or 2"], ["win>60", "win score above 60 (also <, >=, <=)"], ["played:0", "never in a deck (also played>3)"],
-  ["rate<10", "play rate under 10%"], ["year>=2017", "released in or after a year (also year:2019, year<2010)"], ["is:ex", "rule box: ex, gx, v, break, lvx, prism, rulebox (any)"], ["is:supporter", "category: item, tool, stadium, energy, acespec, trainer"],
+const CB_HELP = [["type:fire", "Pokémon of a type"], ["stage:2", "stage: basic, 1 or 2"], ["has:ability", "an Ability or older power (also ability:body, ability:power, ability:none)"], ["retreat<=1", "retreat cost (also retreat:0, retreat>=3, “free retreat”)"],
+  ["win>60", "win score above 60 (also <, >=, <=)"], ["played:0", "never in a deck (also played>3)"],
+  ["rate<10", "play rate under 10%"], ["year>=2017", "released in or after a year (also year:2019, year<2010)"], ["is:ex", "rule box: ex, gx, v, vmax, vstar, break, lvx, prism, radiant, rulebox (any); also prime, shining, amazing"], ["is:supporter", "category: item, tool, stadium, energy, acespec, trainer"],
   ["is:banned", "also watch, retired, review, new, never"], ['text:"draw"', "words in the card text"], ["name:candy", "words in the name only"]];
 const cbCmp = (a, op, b) => op === ">" ? a > b : op === "<" ? a < b : op === ">=" ? a >= b : op === "<=" ? a <= b : a === b;
 function cbRule(key, op, raw){
@@ -6474,14 +6521,31 @@ function cbRule(key, op, raw){
     case "rate": return isNum ? (c, st) => st.playRate != null && cbCmp(Math.round(st.playRate * 100), eq ? "=" : op, num) : null;
     case "year": case "released": case "y": { if(!isNum) return null; return c => { const d = cbReleased(c); return !!d && cbCmp(Number(d.slice(0, 4)), eq ? "=" : op, num); }; }
     case "drafts": case "seen": return isNum ? (c, st) => cbCmp(st.avail, eq ? "=" : op, num) : null;
+    case "retreat": case "rc": {
+      if(eq && ["none","unknown","na","break"].includes(v)) return c => cbRetreat(c) === null;
+      if(eq && v === "free") return c => cbRetreat(c) === 0;
+      const m = /^(\d+)\+$/.exec(v);   // retreat:4+
+      if(m) return eq ? c => { const r = cbRetreat(c); return r != null && r >= Number(m[1]); } : null;
+      return isNum ? c => { const r = cbRetreat(c); return r != null && cbCmp(r, eq ? "=" : op, num); } : null;
+    }
+    case "ability": case "abilities": case "a": {
+      if(!eq) return null;
+      if(["any","yes","all"].includes(v)) return c => cbAbilHas(c, "any");
+      if(["none","no"].includes(v)) return c => cbAbilHas(c, "none");
+      const k = CB_ABIL_KEY[norm(v)];
+      return k ? c => cbAbilHas(c, k) : null;
+    }
     case "text": case "o": { if(!eq) return null; const q = norm(v); return q ? c => cbTextParts(c.id).some(([, n, body]) => n.includes(q) || body.includes(q)) : null; }
     case "name": case "n": { if(!eq) return null; const q = norm(v); return q ? c => norm(c.name).includes(q) : null; }
     case "is": case "has": {
       if(!eq) return null;
-      const rb = { ex:["ex","EX"], gx:["GX"], v:["V"], break:["BREAK"], lvx:["LV.X"], "lv.x":["LV.X"], levelx:["LV.X"], prism:["Prism"], star:["Star"], radiant:["Radiant"] }[v];
+      const rb = { ex:["ex","EX"], gx:["GX"], v:["V"], vmax:["VMAX"], vstar:["VSTAR"], vunion:["V-UNION"], "v-union":["V-UNION"], break:["BREAK"], lvx:["LV.X"], "lv.x":["LV.X"], levelx:["LV.X"], prism:["Prism"], prismstar:["Prism"], star:["Star"], radiant:["Radiant"],
+        prime:["Prime"], shining:["Shining"], amazing:["Amazing"], amazingrare:["Amazing"] }[v];
       if(rb) return c => rb.some(r => cbRbHas(c, r));
+      if(v === "ability" || v === "abilities") return c => cbAbilHas(c, "any");
+      if(CB_ABIL_KEY[norm(v)]) { const k = CB_ABIL_KEY[norm(v)]; return c => cbAbilHas(c, k); }   // has:pokebody, has:ancienttrait …
       const latest = CB_CHANGES.length ? CB_CHANGES[CB_CHANGES.length - 1].k : -1;
-      const f = { rulebox:c => !!c.rulebox, banned:c => c.banned, watch:c => c.watch, retired:c => c.retired, review:c => c.status === "considering",
+      const f = { rulebox:c => [...cbRbs(c)].some(r => !CB_RB_SPECIAL.has(r)), freeretreat:c => cbRetreat(c) === 0, banned:c => c.banned, watch:c => c.watch, retired:c => c.retired, review:c => c.status === "considering",
         new:c => CB_ADDED.get(c.id) === latest, never:(c, st) => st.played === 0 && st.avail > 0, pokemon:c => c.category === "pokemon",
         trainer:c => ["supporter","item","tool","stadium"].includes(c.category), supporter:c => c.category === "supporter", item:c => c.category === "item",
         tool:c => c.category === "tool", stadium:c => c.category === "stadium", energy:c => c.category === "special-energy", acespec:c => c.category === "ace-spec",
@@ -6493,7 +6557,8 @@ function cbRule(key, op, raw){
 }
 function cbParseQ(raw){
   const out = { words:[], rules:[], bad:[] }, re = /([a-z]+)(>=|<=|:|=|>|<)("([^"]*)"?|\S*)|"([^"]*)"?|(\S+)/gi;
-  for(const m of String(raw || "").matchAll(re)){
+  raw = String(raw || "").replace(/(^|\s)free[\s-]+retreat(?:\s+cost)?(?=\s|$)/gi, "$1retreat:0");   // plain words: "free retreat" → retreat:0
+  for(const m of raw.matchAll(re)){
     if(m[1]){ const val = m[4] ?? m[3], r = val ? cbRule(m[1].toLowerCase(), m[2], val) : null; if(r) out.rules.push(r); else if(val) out.bad.push(m[0]); else out.words.push(m[0]); }
     else out.words.push(m[5] ?? m[6]);
   }
@@ -6545,23 +6610,28 @@ function cbChip(group, val, label, title = ""){
 function cbFiltersHtml(){
   const base = cbBase(), has = f => base.some(f), s = cbState;
   const cats = Object.keys(CATEGORY_LABEL).filter(k => k !== "trophy");
-  const types = TYPES.filter(t => CB_CUBE_TYPES.has(t) || s.type.includes(t));
+  const types = TYPES.filter(t => has(c => cbType(c) === t) || s.type.includes(t));   // from the cards in scope, so retired Dragon / Fairy show with retired cards
   const untyped = has(c => c.category === "pokemon" && !cbType(c)) || s.type.includes("multi");
   const stages = CB_STAGES.filter(v => has(c => c.category === "pokemon" && c.stage === v) || s.stage.includes(v));
   const rbs = CB_RB.filter(([r]) => has(c => cbRbHas(c, r)) || s.rb.includes(r));
   const eras = CB_ERAS.filter(([k]) => has(c => cbEra(c) === k) || s.rel.includes(k));
+  const abils = CB_ABIL.filter(([k]) => has(c => cbAbilHas(c, k)) || s.abil.includes(k));
+  const rcs = CB_RC.filter(([k]) => has(c => cbRcHas(c, k)) || s.rc.includes(k));
   const chips = {
     type: types.map(t => cbChip("type", t, `${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}`)).join("") + (untyped ? cbChip("type", "multi", `${CB_MULTI_ORB}No type`) : ""),
     cat: cats.map(k => cbChip("cat", k, CATEGORY_LABEL[k])).join(""),
     stage: stages.map(v => cbChip("stage", v, STAGE_LABEL[v])).join(""),
     rb: rbs.map(([r, l, t]) => cbChip("rb", r, escHtml(l), t)).join(""),
+    abil: abils.map(([k, l]) => cbChip("abil", k, escHtml(l), k === "any" ? "Any Ability, Poké-Power, Poké-Body, Pokémon Power, Ancient Trait or Held Item" : "")).join(""),
+    rc: rcs.map(([k, l]) => cbChip("rc", k, k === "none" ? escHtml(l) : `${escHtml(l)}${k === "0" ? "" : ` <span class="cb-rcpips" aria-hidden="true">${energyPip("C", { size:12, label:false }).repeat(k === "4+" ? 4 : +k)}</span>`}`, k === "none" ? "BREAK cards print no retreat cost" : `Retreat cost ${l}`)).join(""),
     rel: eras.map(([k, yrs, name]) => cbChip("rel", k, `${escHtml(name)} <span class="cb-era">${yrs}</span>`)).join(""),
     flag: Object.entries(CB_FLAGS).map(([k, l]) => cbChip("flag", k, l)).join("") + `<label class="cb-toggle"><input type="checkbox" id="cbRet"${s.retired ? " checked" : ""}> Include retired cards</label>`,
   };
   const { list } = cbList(), any = cbActiveN() || s.q;
   return `<div class="cb-fp-head"><h2 id="cbFpH">Filters</h2>${any ? `<button type="button" class="btn ghost small cb-fp-clear" data-cbclear>Clear all</button>` : ""}<button type="button" class="icon-btn cb-fp-x" data-cbfp="close" aria-label="Close the filters">✕</button></div>
     <div class="cb-fp-body">
-    ${Object.entries(CB_GROUPS).filter(([g]) => chips[g]).map(([g, name]) => `<div class="cb-group" role="group" aria-labelledby="cbG-${g}"><b id="cbG-${g}">${name}</b>${chips[g]}</div>`).join("")}
+    ${CB_SECTIONS.map(([title, gs]) => { const inner = gs.filter(g => chips[g]).map(g => `<div class="cb-group" role="group" aria-labelledby="cbG-${g}"><b id="cbG-${g}">${CB_GROUPS[g]}</b>${chips[g]}</div>`).join("");
+      return !inner ? "" : title ? `<section class="cb-fsec" aria-labelledby="cbS-${norm(title)}"><h3 class="cb-fsec-h" id="cbS-${norm(title)}">${escHtml(title)}</h3>${inner}</section>` : inner; }).join("")}
     </div>
     <div class="cb-fp-foot"><button type="button" class="btn primary" data-cbfp="close">${cbShowLabel(list.length)}</button></div>`;
 }
@@ -6571,7 +6641,7 @@ function cbBarHtml(list, base, textN = 0){
   const s = cbState, chips = [];
   if(s.q) chips.push([`q:`, `Search: “${escHtml(s.q)}”`]);
   for(const g of Object.keys(CB_GROUPS)) for(const v of s[g]){
-    const label = g === "type" ? (v === "multi" ? "No type" : `${typeIcon(v, { size:14, label:false })}${TYPE_LABEL[v]}`) : g === "cat" ? CATEGORY_LABEL[v] : g === "stage" ? STAGE_LABEL[v] : g === "rb" ? escHtml(CB_RB_LABEL[v] || v) : g === "flag" ? CB_FLAGS[v] : escHtml(CB_ERA_LABEL[v] || v);
+    const label = g === "type" ? (v === "multi" ? "No type" : `${typeIcon(v, { size:14, label:false })}${TYPE_LABEL[v]}`) : g === "cat" ? CATEGORY_LABEL[v] : g === "stage" ? STAGE_LABEL[v] : g === "rb" ? escHtml(CB_RB_LABEL[v] || v) : g === "abil" ? escHtml(CB_ABIL_LABEL[v] || v) : g === "rc" ? escHtml(`Retreat: ${CB_RC_LABEL[v] || v}`) : g === "flag" ? CB_FLAGS[v] : escHtml(CB_ERA_LABEL[v] || v);
     chips.push([`${g}:${v}`, label]);
   }
   if(s.retired) chips.push(["ret:", "Including retired"]);
@@ -6630,7 +6700,8 @@ const CB_FOG = `<svg class="cb-fog" viewBox="0 0 160 90" aria-hidden="true"><pat
   <g fill="var(--paper-2)" opacity=".92"><ellipse cx="40" cy="58" rx="34" ry="11"/><ellipse cx="128" cy="62" rx="30" ry="10"/><ellipse cx="86" cy="76" rx="44" ry="9"/></g></svg>`;
 function cbEmptyHtml(){
   const any = cbActiveN() || cbState.q;
-  const retNote = !cbWithRetired() && cbState.rb.includes("LV.X") ? " LV.X cards have all left the cube: turn on Include retired cards under Status to see them." : "";
+  const gone = cbWithRetired() ? [] : cbState.rb.filter(r => ![...CARDS.values()].some(c => c.inCube && cbRbHas(c, r)));   // e.g. LV.X: every one has left the cube
+  const retNote = gone.length ? ` ${gone.map(r => CB_RB_LABEL[r] || r).join(", ")} cards have all left the cube: turn on Include retired cards under Status to see them.` : "";
   return `<div class="panel cb-empty">${CB_FOG}<h3>No cards match</h3>
     <p>${any ? "Nothing fits this search and these filters together. Remove a filter above, or try a different word." : "No cards to show."}${retNote}${cbBad.length ? " Part of the search wasn't understood: tap ? for the search tips." : ""}</p>
     ${any ? `<button type="button" class="btn primary" data-cbclear>Clear search and filters</button>` : ""}</div>`;
