@@ -14033,13 +14033,16 @@
       },
       {
        "id": "counter-energy"
+      },
+      {
+       "id": "dedenne-gx-57"
       }
      ],
      "basicEnergy": {
       "lightning": "stack",
       "water": "stack"
      },
-     "unidentified": 13,
+     "unidentified": 12,
      "types": [
       "water"
      ]

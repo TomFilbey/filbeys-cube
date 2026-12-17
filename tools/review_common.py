@@ -39,6 +39,9 @@ CLARIFICATIONS = {
     ("Unreadable Cards", "2022-10-16|8|u-aa087527"): {
         "Card": "Lucario UNB 126",
         "why": "organiser clarified on 2026-12-15: the 'Lucario' is UNB 126"},
+    ("Unreadable Cards", "2024-08-18|6|u-93b62fc9"): {
+        "Card": "Dedenne GX 57",
+        "why": "organiser said on 2026-12-17: Adam K.'s deck is missing Dedenne GX (the 'D...' Pokemon behind Shinx)"},
 }
 
 
@@ -211,9 +214,10 @@ def read_inputs(path):
             row = {h: ws.cell(r, j).value for j, h in enumerate(hdr, 1) if h}
             if row.get("Ref") == "example":
                 continue
-            if any(row.get(h) not in (None, "") and str(row.get(h)).strip() for h in inputs):
+            key = (ws.title, row.get("Ref") or row.get("Shown as"))
+            # a clarification can answer a row the organiser left blank in the workbook
+            if key in CLARIFICATIONS or any(row.get(h) not in (None, "") and str(row.get(h)).strip() for h in inputs):
                 row["_row"], row["_inputs"] = r, inputs
-                key = (ws.title, row.get("Ref") or row.get("Shown as"))
                 for k, v in CLARIFICATIONS.get(key, {}).items():
                     if k != "why":
                         row[k] = v
