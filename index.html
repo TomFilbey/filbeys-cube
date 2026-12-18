@@ -4810,8 +4810,8 @@ function stTypeToggle(btn){
    its drafts and decks; a window of under 3 drafts prefixes the answer line with "Only N drafts since …" (stEarly). A window
    with no drafts shows one friendly line with buttons for the other windows (stWindowEmpty) in every view, in place of
    the tiers. The n<5 fading and the "Too few decks" row work as always. */
-const ST_WINDOWS = [["all", "All time"], ["change", "Since the last cube change"], ["last5", `Last 5 drafts`]];
 const ST_LASTN = 5;
+const ST_WINDOWS = [["all", "All time"], ["change", "Since the last cube change"], ["last5", `Last ${ST_LASTN} drafts`]];
 // a change's short name for notes and chart markers: "Fairy removed", "Dragon removed", "Poison Expansion", "17-card swap"
 function chShort(ch){
   const t = String(ch.title || "").replace(/\s*\(.*$/, "").replace(/\s+\d+\/\d+\/\d+\s*$/, "").trim();
