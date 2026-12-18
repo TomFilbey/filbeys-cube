@@ -457,7 +457,17 @@ try {
     if (all.val !== "all" || !/^All time · 11 drafts · 99 decks/.test(all.note)) fails.push(`${tag}: should open on All time with a note (${JSON.stringify(all)})`);
     if (all.selH < 44 || !all.right || all.wide) fails.push(`${tag}: the window menu should be 44px tall and fit beside the switch (${JSON.stringify(all)})`);
     const ch = await pick("change");
-    if (!(ch.decks < all.decks) || !/^Since \w{3} \d+, \d{4} \(.+\) · \d+ drafts? · \d+ decks/.test(ch.note) || !/^Only 1 draft since/.test(ch.verdict)) fails.push(`${tag}: Since the last cube change should count fewer decks, name the change and say how few drafts (${JSON.stringify({ all: all.decks, ch })})`);
+    // the newest cube change (Jun 10, 2025) has no draft after it yet: a friendly empty state in every view, with buttons to the other windows
+    const empty = await b.eval(`(async () => { const out = {}; for (const r of ["all", "main", "support", "tech", "focus"]) { document.querySelector('#st-types [data-st-role="' + r + '"]').click(); await new Promise(z => setTimeout(z, 250));
+      const e = document.querySelector("#st-types .st-winempty"); out[r] = { msg: e?.textContent.trim().replace(/\\s+/g, " ") || "", btns: [...(e?.querySelectorAll("[data-st-win]") || [])].map(x => Math.round(x.getBoundingClientRect().height)), bands: document.querySelectorAll("#st-types .st-tl").length,
+        trend: !!document.querySelector("#stTrend svg"), shade: !!document.querySelector("#stTrend rect.fut") }; }
+      document.querySelector('#st-types [data-st-role="main"]').click(); await new Promise(z => setTimeout(z, 250)); return out; })()`);
+    if (!/^Since \w{3} \d+, \d{4} \(.+\) · (no drafts yet|\d+ drafts? · \d+ decks)/.test(ch.note)) fails.push(`${tag}: Since the last cube change should name the newest change and its date (${JSON.stringify(ch)})`);
+    for (const [r, v] of Object.entries(empty)) if (ch.decks === 0 && (!/^No drafts since \w{3} \d+, \d{4} \(.+\) yet\. Pick All time or Last 5 drafts\./.test(v.msg) || v.bands || v.btns.length !== 2 || v.btns.some((h) => h < 44) || (r === "main" && (!v.trend || v.shade))))
+      fails.push(`${tag} ${r}: a window with no drafts should show one friendly line and two 44px buttons, no tier bands (Main keeps the trend, unshaded) (${JSON.stringify(v)})`);
+    if (ch.decks === 0) { await b.eval(`document.querySelector('#st-types [data-st-win="last5"]').click()`); await new Promise((ok) => setTimeout(ok, 400));
+      const btn = await b.eval(`({ val: document.getElementById("stWin").value, saved: localStorage.getItem("fc-st-window") })`);
+      if (btn.val !== "last5" || btn.saved !== '"last5"') fails.push(`${tag}: the empty state's Last 5 drafts button should switch the window (${JSON.stringify(btn)})`); }
     const l5 = await pick("last5");
     if (!(l5.decks < all.decks && l5.decks > ch.decks) || !/^Last 5 drafts: .* · \d+ decks/.test(l5.note)) fails.push(`${tag}: Last 5 drafts should count between the two (${JSON.stringify(l5)})`);
     const views = await b.eval(`(async () => { const out = {}; for (const r of ["all", "support", "tech", "focus"]) { document.querySelector('#st-types [data-st-role="' + r + '"]').click(); await new Promise(z => setTimeout(z, 250));
@@ -496,6 +506,21 @@ try {
     if (r.thane.join() !== "psychic" || r.tom.join() !== "water,colorless") fails.push(`deck types: Thane C. 2024-08-18 should be Psychic and Tom F. Water + Colorless (${JSON.stringify(r)})`);
     if (r.none.join() !== "fire" || r.noMon.join() !== "metal") fails.push(`deck types: a deck without a list (or without Pokémon) should fall back to its recorded types (${JSON.stringify(r)})`);
     if (r.tomIcons.join() !== "Water,Colorless") fails.push(`deck types: the standings table should show Tom F.'s Main types (${JSON.stringify(r.tomIcons)})`);
+    // Record form: without a list the type buttons work (with a labelled guess); once a list is in, they give way to its
+    // Main types, read-only, "From the deck list"
+    await b.goto("about:blank", 200);
+    await b.goto(base + "#record", 1500);
+    await b.eval(`localStorage.removeItem("fc-draft-new")`);
+    await b.goto(base + "?rc=1#record", 1800);
+    const rc = await b.eval(`(async () => { const wait = ms => new Promise(z => setTimeout(z, ms)); document.querySelector("[data-add]").click(); await wait(400);
+      const row = () => document.querySelector(".rc-row"), deck = row().querySelector('input[name="deck"]'); deck.value = "Water/Dark"; deck.dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
+      const before = { btns: row().querySelectorAll(".rc-type").length, note: row().querySelector("[data-derived]")?.textContent || "" };
+      const ta = row().querySelector('textarea[name="paste"]'); ta.closest("details").open = true; ta.value = "4 Joltik SCR 150\\n2 Dedenne FFI 34\\n10 Lightning Energy"; row().querySelector("[data-paste]").click(); await wait(500);
+      const box = row().querySelector("[data-tybox]");
+      return { before, btns: box.querySelectorAll(".rc-type").length, chips: [...box.querySelectorAll(".rc-tylist .tchip")].map(x => x.textContent.trim()), note: box.textContent }; })()`);
+    if (!(rc.before.btns > 5) || !/guess from the deck name/.test(rc.before.note)) fails.push(`record types: without a list the type buttons should show, with a labelled guess (${JSON.stringify(rc.before)})`);
+    if (rc.btns || !rc.chips.length || !/From the deck list/.test(rc.note)) fails.push(`record types: with a list, the buttons should give way to its Main types, read-only (${JSON.stringify(rc)})`);
+    await b.eval(`window.confirm = () => true; for (let k = 0; k < 5 && document.querySelector(".rc-row [data-remove]"); k++) document.querySelector(".rc-row [data-remove]").click(); localStorage.removeItem("fc-draft-new")`);
   }
   // Draft page role line: an open deck lists its Main / Support / Tech types by the points rule (Tom F. 2024-08-18:
   // Water and Colorless 4-3-1 · 13 pts Main, Lightning Tech; Adam K.: Water Main, Lightning 2-2-1 · 9 pts Support), in

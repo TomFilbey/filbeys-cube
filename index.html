@@ -846,6 +846,10 @@ table.t tr.st-isme td{background:color-mix(in srgb,var(--teal) 12%,transparent)}
 .st-winctl select{min-height:44px;max-width:100%;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:0 10px;font:800 .92rem var(--font-display);cursor:pointer}
 .st-winctl select:focus-visible{outline:3px solid var(--route);outline-offset:2px}
 .st-winnote{margin:-4px 0 10px;font-weight:700;color:var(--ink-2)}
+.st-winempty p{margin:0 0 8px}
+.st-winbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#screen-stats .st-winbtns .btn.small{min-height:44px}
+.rc-tylist{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 /* Type trend chart (under Main): Rise and Fall's look (.st-svg), plus change markers, muted points and a type legend */
 .st-trh{margin-top:20px}
 .st-trleg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
@@ -2957,15 +2961,6 @@ function deckTypes(s){
   return ts.length ? ts : (s?.types || []);
 }
 
-// Types: each deck counts for every one of its Main types (deckTypes)
-const TYPE_STATS = Object.fromEntries(TYPES.map(t => [t, { type:t, decks:0, scoreSum:0, golds:0, silvers:0, bronzes:0, wins:0, losses:0, byEvent:{} }]));
-for(const e of EVENTS) for(const s of e.standings) for(const t of deckTypes(s)){
-  const T = TYPE_STATS[t]; if(!T) continue;
-  T.decks++; T.scoreSum += s.score; T.byEvent[e.n] = (T.byEvent[e.n]||0) + 1;
-  if(s.place === 1) T.golds++; else if(s.place === 2) T.silvers++; else if(s.place === 3) T.bronzes++;
-  if(s.hasRecord){ T.wins += s.wins; T.losses += s.losses; }
-}
-for(const T of Object.values(TYPE_STATS)){ T.power = shrink(T.scoreSum, T.decks); T.matchWin = (T.wins+T.losses) ? T.wins/(T.wins+T.losses) : null; }
 
 // Player extras: every standing, favourite types, trophy cabinet (won = podium finishes) and trophies played
 const PLAYER_ROWS = new Map();
@@ -4032,7 +4027,7 @@ $("#themeBtn").addEventListener("click", () => { const t = document.documentElem
 const SCREENS = {};
 
 // shared lookups for screens (one place, so regions don't rebuild them)
-const FC = { replay, replays:REPLAYS, routeMap, favType, subTabs, DATA, CARDS, EVENTS, EVENT_BY_DATE, LISTED_EVENTS, POOL, PLAYERS, PLAYER_BY_SLUG, PLAYER_ROWS, SNAPS, CARD_STATS, TYPE_STATS };
+const FC = { replay, replays:REPLAYS, routeMap, favType, subTabs, DATA, CARDS, EVENTS, EVENT_BY_DATE, LISTED_EVENTS, POOL, PLAYERS, PLAYER_BY_SLUG, PLAYER_ROWS, SNAPS, CARD_STATS };
 globalThis.FC = FC;   // handy in the console and for tests
 
 /* =========================================================
@@ -4809,11 +4804,12 @@ function stTypeToggle(btn){
    Which drafts the Type tier list counts, for every view (All, Main, Support, Tech, Focused, the top tech cards):
      all     every draft
      change  the drafts after the newest cube change that altered the pool (a change-log entry with cards out or in, by its
-             afterEvent) and has a draft after it; newer changes with no draft after them yet are named in the note
+             afterEvent), even when no draft has happened since (organiser, Dec 2026)
      last5   the latest ST_LASTN drafts
    stTM() is the role model (trBuild) over those drafts' decks, cached per window. The note above the tiers names the window,
-   its drafts and decks; a window of under 3 drafts prefixes the answer line with "Only N drafts since …" (stEarly). The
-   n<5 fading and the "Too few decks" row work as always. */
+   its drafts and decks; a window of under 3 drafts prefixes the answer line with "Only N drafts since …" (stEarly). A window
+   with no drafts shows one friendly line with buttons for the other windows (stWindowEmpty) in every view, in place of
+   the tiers. The n<5 fading and the "Too few decks" row work as always. */
 const ST_WINDOWS = [["all", "All time"], ["change", "Since the last cube change"], ["last5", `Last 5 drafts`]];
 const ST_LASTN = 5;
 // a change's short name for notes and chart markers: "Fairy removed", "Dragon removed", "Poison Expansion", "17-card swap"
@@ -4843,23 +4839,23 @@ const stChWhen = g => g.date ? fmtDate(g.date) : EVENTS[g.after - 1] ? `after ${
 function stWindow(w = ST.window){
   const N = EVENTS.length;
   if(w === "last5" && N > ST_LASTN){ const from = N - ST_LASTN + 1; return { key:w, from, drafts:ST_LASTN, since:`in the last ${ST_LASTN} drafts` }; }
-  if(w === "change"){
-    const ch = stChanges(), g = [...ch].reverse().find(x => x.after < N), later = ch.filter(x => x.after >= N);
-    if(g) return { key:w, from:g.after + 1, drafts:N - g.after, change:g, later, since:`since ${stChWhen(g)}` };
-    return { key:"all", from:1, drafts:N, since:"", none:true };
-  }
+  const g = w === "change" ? stChanges()[stChanges().length - 1] : null;
+  if(g){ const from = Math.min(g.after, N) + 1; return { key:w, from, drafts:N - from + 1, change:g, since:`since ${stChWhen(g)}` }; }
   return { key:"all", from:1, drafts:N, since:"", short: w === "last5" };
 }
 const ST_TM = {};
 function stTM(){ const W = stWindow(); return ST_TM[W.key] || (ST_TM[W.key] = W.from <= 1 ? trModel() : trBuild(trModel().decks.filter(d => d.s.n >= W.from))); }
+const stChName = g => `${stChWhen(g)} (${escHtml(g.label)})`;
 function stWindowNote(){
   const W = stWindow(), dr = plural(W.drafts, "draft"), dk = plural(stTM().decks.length, "deck");
-  if(W.none) return `No cube change has a draft after it yet, so this is all time · ${dr} · ${dk}`;
   if(W.key === "all") return `All time · ${dr} · ${dk}${W.short ? ` (there are only ${dr})` : ""}`;
   if(W.key === "last5") return `Last ${ST_LASTN} drafts: ${fmtDate(EVENTS[W.from - 1].date)} to ${fmtDate(EVENTS[EVENTS.length - 1].date)} · ${dk}`;
-  const later = W.later.flatMap(g => g.list).map(c => c.date ? fmtDate(c.date) : "undated");
-  return `Since ${stChWhen(W.change)} (${escHtml(W.change.label)}) · ${dr} · ${dk}${later.length ? `. Newer changes (${stAnd(later)}) have no draft after them yet.` : ""}`;
+  return W.drafts ? `Since ${stChName(W.change)} · ${dr} · ${dk}` : `Since ${stChName(W.change)} · no drafts yet`;
 }
+// a window with no drafts (the newest cube change has no draft after it yet): one line and the other two windows
+const stWindowEmpty = W => `<div class="empty st-winempty"><p>No drafts since ${stChName(W.change)} yet. Pick All time or Last ${ST_LASTN} drafts.</p>
+  <p class="st-winbtns"><button type="button" class="btn small" data-st-win="all">All time</button><button type="button" class="btn small" data-st-win="last5">Last ${ST_LASTN} drafts</button></p></div>`;
+function stSetWindow(w){ ST.window = ["all", "change", "last5"].includes(w) ? w : "all"; store.set("st-window", ST.window); const s = $("#stWin"); if(s) s.value = ST.window; stTypesRefresh(); }
 // a short window says so before the answer line
 const stEarly = s => { const W = stWindow(); if(W.key === "all" || W.drafts >= 3) return s;
   const pre = `Only ${plural(W.drafts, "draft")} ${W.since}`; return /^Too few decks/.test(s) ? `${pre} so far: too few decks to tell yet.` : `${pre}. ${s}`; };
@@ -4899,7 +4895,7 @@ function stTrendModel(){
     return pts.length ? { t, pts, retired: !cur.includes(t), last: pts[pts.length - 1] } : null;
   }).filter(Boolean).sort((a, b) => a.retired - b.retired || b.last.w - a.last.w);
   const ch = stChanges();
-  return ST_TREND = { N, lines, marks: ch.filter(g => g.after >= 1 && g.after < N), later: ch.filter(g => g.after >= N) };
+  return ST_TREND = { N, lines, marks: ch.filter(g => g.after >= 1 && g.after < N), later: ch.filter(g => g.after >= N) };   // later: after the latest draft, table only
 }
 const stTrendKey = g => g.list.filter(ch => / removed$/.test(chShort(ch))).map(chShort).join(", ");
 function stTrendLegend(){
@@ -4914,7 +4910,7 @@ function stTrendHtml(){
   const table = `<div class="scroll-x"><table class="t small st-trtab"><thead><tr><th>Type</th>${EVENTS.map(e => `<th class="r" title="${fmtDate(e.date)}">Draft ${e.n}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
     <p class="st-note">Win score as Main after each draft, with its decks so far in brackets; greyed out from fewer than ${TR_FEW} decks.</p>
     <h4 class="st-tyh">Cube changes</h4><ul class="st-trch">${chg}</ul>`;
-  const shade = stWindow().from > 1 ? " Drafts outside your time window are shaded." : "";
+  const W = stWindow(), shade = !W.drafts ? " No draft is in your time window yet, so nothing is shaded." : W.from > 1 ? " Drafts outside your time window are shaded." : "";
   return `<h3 class="st-bgrp st-trh" id="stTrendH">How the Main scores moved</h3>
     <p class="st-note">Each line is a type's win score as Main after every draft, counting all its decks so far. Dashed upright lines are cube changes; dashed segments and hollow dots come from fewer than ${TR_FEW} decks.${shade}</p>
     <div class="st-trleg" id="stTrendLeg" role="group" aria-label="Pick out a type on the chart">${stTrendLegend()}</div>
@@ -4931,7 +4927,7 @@ function stTrend(anim = false){
   let s = `<svg class="st-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escHtml(`Win score as Main after every draft for ${M.lines.length} types, with ${M.marks.length} cube changes marked. Show as a table for the numbers.`)}">`;
   for(let v = lo; v <= hi; v += 10) s += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${P(ys(v))}" y2="${P(ys(v))}"/><text class="ax" x="${m.l - 6}" y="${P(ys(v) + 4)}" text-anchor="end">${v}</text>`;
   s += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${P(ys(50))}" y2="${P(ys(50))}"/>`;
-  if(from > 1) s += `<rect class="fut" x="${m.l}" y="${m.t}" width="${P(mid(from - 1) - m.l)}" height="${ih}"/>`;
+  if(from > 1 && from <= N) s += `<rect class="fut" x="${m.l}" y="${m.t}" width="${P(mid(from - 1) - m.l)}" height="${ih}"/>`;
   for(const n of stTicks(N, 0, iw / Math.max(N - 1, 1))) s += `<text class="ax" x="${P(xs(n))}" y="${H - 12}" text-anchor="middle">${n}</text>`;
   s += `<text class="ax" x="${W - m.r + 14}" y="${H - 12}">draft</text>`;
   // cube changes: removals labelled first (always), then the rest where they fit (two rows; not on phones)
@@ -5025,7 +5021,8 @@ function stMixBody(){
     ${chartBlock("trMix", `${legend}<ul class="tr-rows">${rows}</ul>`, table)}${note}`;
 }
 function stTypesBody(role = ST.role){
-  return `<p class="st-note st-winnote" id="stWinNote">${stWindowNote()}</p>${stTypesBody1(role)}`;
+  const W = stWindow(), note = `<p class="st-note st-winnote" id="stWinNote">${stWindowNote()}</p>`;
+  return note + (W.drafts ? stTypesBody1(role) : stWindowEmpty(W) + (role === "main" ? stTrendHtml() : ""));
 }
 function stTypesBody1(role){
   if(role === "all") return stMixBody();
@@ -5051,7 +5048,7 @@ function stTypesHow(){
   <p><b>A deck's types</b> are its Main types, from the Pokémon it actually plays (not its name), and the whole site uses the same rule.</p>
   <p>Every deck gets a score from where it finished: 1st place scores 100, last place scores 0, and the places in between are spread evenly (5th of 9 scores 50). A type's (or group's) score is the average of its decks with three middling (50) decks added in, so small samples sit close to 50.</p>
   <p><b>Could it be luck?</b> With only a handful of decks, a score can end up well above or below 50 just from good or bad draws. For each one we work out how far from 50 luck alone usually gets with that many decks (8 times in 10). Only a score past that is called Overpowered or Underpowered; inside it, a type ahead is Strong and one behind is Struggling. A tile from fewer than ${TR_FEW} decks is faded and marked n&lt;${TR_FEW}.</p>
-  <p><b>Time window:</b> the menu next to the switch picks which drafts count. All time is every draft; Since the last cube change counts only the drafts after the newest change to the card pool that has a draft after it (the note above the tiers names it and its date); Last ${ST_LASTN} drafts is the latest ${ST_LASTN}. Short windows have few decks, so more types land in Too few decks and more tiles fade. Your choice is remembered on this device.</p>
+  <p><b>Time window:</b> the menu next to the switch picks which drafts count. All time is every draft; Since the last cube change counts only the drafts after the newest change to the card pool (the note above the tiers names it and its date; until a draft happens after it, there is nothing to show yet); Last ${ST_LASTN} drafts is the latest ${ST_LASTN}. Short windows have few decks, so more types land in Too few decks and more tiles fade. Your choice is remembered on this device.</p>
   <p><b>The trend chart</b> (under Main) shows each type's win score as Main after every draft, counting all its decks up to and including that draft, so early points swing and later ones settle. Dashed upright lines mark cube changes; a type that left the cube stops there. Dashed segments and hollow dots come from fewer than ${TR_FEW} decks. It always runs from the first draft: drafts outside your time window are shaded.</p>
   <p>Only drafts with deck lists count. Types no longer in the cube (Dragon left in July 2024; Fairy has gone too) are left out. <a href="#faq">More in the FAQ</a></p></details>`;
 }
@@ -5534,6 +5531,7 @@ function stTabSelect(btn, focus = false){
     else if(t.dataset.stRole){ ST.role = t.dataset.stRole; store.set("st-role", ST.role); $$("[data-st-role]", sec).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.stRole === ST.role)));
       stTypesRefresh(); }
     else if(t.dataset.stTfocus) stTrendFocus(t.dataset.stTfocus);
+    else if(t.dataset.stWin){ stSetWindow(t.dataset.stWin); $("#stWin")?.focus(); }
     else if(t.dataset.stPg) stPageTurn(t);
     else if(t.dataset.stMin){ ST.min = +t.dataset.stMin; store.set("st-min", ST.min); ST.pg.op = 0;
       $$("[data-st-min]", sec).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.stMin === ST.min)));
@@ -5550,7 +5548,7 @@ function stTabSelect(btn, focus = false){
   });
   sec.addEventListener("change", e => {
     const t = e.target;
-    if(t.id === "stWin"){ ST.window = ["all", "change", "last5"].includes(t.value) ? t.value : "all"; store.set("st-window", ST.window); stTypesRefresh(); return; }
+    if(t.id === "stWin"){ stSetWindow(t.value); return; }
     if(t.id === "stAdd" && t.value){ const sel = stLines(); if(sel.length < ST_MAXLINES && !sel.includes(t.value)){ sel.push(t.value); store.set("st-lines2", sel); } stPick(); ST.lastChart = null; stRise(); $("#stAdd")?.focus(); }
   });
   // chart: hover shows the tooltip; a tap or click pins it and moves Rise and Fall's own replay cursor to that draft; a
@@ -5811,7 +5809,6 @@ const drHas = (o, k) => k != null && Object.prototype.hasOwnProperty.call(o, k);
    type with a Pokémon in the deck (any role).
    A deck without a list has no profile, so it falls back to its recorded types (s.types: deck name, then Basic Energy).
    The Drafts filter and its type words use this; every other type icon goes through deckTypes directly. */
-const drProf = deckProf;
 function drDeckTypes(s, any = false){
   if(!any) return deckTypes(s);
   const p = deckProf(s), ts = p ? TYPES.filter(t => p[t]) : [];
@@ -6337,11 +6334,11 @@ async function drShare(btn){
 }
 // a deck someone linked to (or a "see the deck" tap) lights up for a moment so the eye finds it
 function drFlash(d){ d.classList.remove("dr-hl"); void d.offsetWidth; d.classList.add("dr-hl"); setTimeout(() => d.classList.remove("dr-hl"), 2600); }
-// the deck's types by role, by the points rule (drProf → trModel): Main / Support / Tech, empty roles left out, biggest
+// the deck's types by role, by the points rule (deckProf): Main / Support / Tech, empty roles left out, biggest
 // first. Main and Support show each type's line (Basics-Stage 1-Stage 2) and points; Tech shows icons, with the same in
 // the tooltip. The ⓘ opens "How are Main, Support and Tech worked out?" on Stats (ST.openHow). Decks with no list: nothing.
 function drRoleLine(s){
-  const p = drProf(s); if(!p) return "";
+  const p = deckProf(s); if(!p) return "";
   const groups = TR_ROLES.map(([r, L]) => [r, L, TYPES.filter(t => p[t]?.role === r).sort((a, b) => p[b].pts - p[a].pts)]).filter(g => g[2].length);
   if(!groups.length) return "";
   const line = x => `${x.b}-${x.s1}-${x.s2}${x.x ? ` +${x.x}` : ""}`;
@@ -9492,14 +9489,24 @@ function rcDerivedTypes(r){
   const l = rcLabelTypes(r.deck);
   return l.length ? { types:l, from:"the deck name", guess:true } : { types:rcListTypes(r.cards, r.energy), from:"its Basic Energy", guess:true };
 }
-// the line under the type buttons: picked types (and the list's Main types when they differ), the list's Main types, or a guess
+// the types control: with a list (Main types worked out), those types read-only with "From the deck list"; without one,
+// the hand-pick buttons and a line under them (picked types, or a guess from the name / Basic Energy). data-mode tells
+// rcRefresh when to swap one for the other (only then, so a pressed button keeps its focus).
+const rcTypesMode = r => rcDerivedTypes(r).guess ? "pick" : "list";
 function rcTypesNote(r){
-  const d = rcDerivedTypes(r), same = (a, b) => [...a].sort().join() === [...b].sort().join();
-  if(r.types.length) return typeChips(r.types) + (!d.guess && !same(d.types, r.types) ? ` · the site shows the list's Main types: ${typeChips(d.types)}` : "");
-  if(!d.types.length) return "Blank: the deck list's Main types once there is a list, else a guess from the deck name.";
-  return d.guess ? `Blank, so a guess from ${d.from}: ${typeChips(d.types)} (a deck list gives its real Main types)` : `Main types from the deck list: ${typeChips(d.types)}`;
+  const d = rcDerivedTypes(r);
+  if(r.types.length) return typeChips(r.types);
+  if(!d.types.length) return "Blank: a deck list works out its Main types; until then, a guess from the deck name.";
+  return `Blank, so a guess from ${d.from}: ${typeChips(d.types)} (a deck list gives its real Main types)`;
 }
-const rcRowTypes = r => r.types.length ? r.types : rcDerivedTypes(r).types;
+function rcTypesBox(r, i){
+  const d = rcDerivedTypes(r);
+  if(!d.guess) return `<p class="rc-tylist" role="group" aria-labelledby="rc-ty-${i}">${typeChips(d.types)}</p><p class="small muted rc-derived">From the deck list: its Main types by the points rule. Remove the list to pick types by hand.</p>`;
+  return `<div class="rc-types" role="group" aria-labelledby="rc-ty-${i}">${TYPES.filter(t => CB_CUBE_TYPES.has(t) || r.types.includes(t)).map(t => `<button type="button" class="rc-type" data-type="${t}" aria-pressed="${r.types.includes(t)}">${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}</button>`).join("")}</div>
+      <p class="small muted rc-derived" data-derived>${rcTypesNote(r)}</p>`;
+}
+// the types saved with a row: a list's Main types, else the hand-picked ones, else the guess
+const rcRowTypes = r => { const d = rcDerivedTypes(r); return !d.guess || !r.types.length ? d.types : r.types; };
 
 const rcBlankRow = (player = "") => ({ player, wins:null, losses:null, ties:null, dropped:false, deck:"", types:[], cards:[], unmatched:[], energy:{}, trophy:"", photoFile:"" });
 function rcDefault(){ const last = EVENTS[EVENTS.length - 1]; return { date:rcToday(), packs:4, packSize:15, deckSize:60, rounds:last?.rounds || 4, post:"", note:"", rows:[], pool:[] }; }
@@ -9688,8 +9695,7 @@ function rcRowHtml(r, i, n){
       <button type="button" class="rc-toggle" data-drop aria-pressed="${r.dropped}">${r.dropped ? "✔ " : ""}Dropped</button></div>
     <label class="rc-f">Deck name<input name="deck" value="${escHtml(r.deck)}" maxlength="80" placeholder="e.g. Water/Dark, or a joke name" autocomplete="off"></label>
     <div class="rc-f"><span id="rc-ty-${i}">Types <span class="muted small">(optional)</span></span>
-      <div class="rc-types" role="group" aria-labelledby="rc-ty-${i}">${TYPES.filter(t => CB_CUBE_TYPES.has(t) || r.types.includes(t)).map(t => `<button type="button" class="rc-type" data-type="${t}" aria-pressed="${r.types.includes(t)}">${typeIcon(t, { size:16, label:false })}${TYPE_LABEL[t]}</button>`).join("")}</div>
-      <p class="small muted rc-derived" data-derived>${rcTypesNote(r)}</p></div>
+      <div data-tybox data-mode="${rcTypesMode(r)}">${rcTypesBox(r, i)}</div></div>
     <div class="rc-f"><span id="rc-tr-${i}">Trophy played</span><div class="rc-seg" role="radiogroup" aria-labelledby="rc-tr-${i}">${["", ...RC_TROPHIES].map(v => `<button type="button" role="radio" data-trophy="${v}" aria-checked="${r.trophy === v}">${v || "None"}</button>`).join("")}</div></div>
     <details class="rc-list" ${r.cards.length || r.unmatched.length || Object.keys(r.energy).length ? "open" : ""}><summary>Deck list <span class="muted" data-count>${rcCardCount(r) ? `· ${rcCardCount(r)} cards` : "· optional"}</span></summary>
       <div data-cards>${rcCardsHtml(r)}</div>
@@ -9815,7 +9821,9 @@ function rcRefresh(){
     const errs = R.err.filter(m => rcTried || !/^Enter a name/.test(m));
     $("[data-msgs]", rowEl).innerHTML = errs.map(m => `<p class="rc-err">${escHtml(m)}</p>`).join("")
       + R.warn.map(w => `<p class="rc-warn">${escHtml(w.msg)}${w.fix ? ` <button type="button" class="btn ghost rc-fix" data-fixname="${escHtml(w.fix)}">Use “${escHtml(w.fix)}”</button>` : ""}</p>`).join("");
-    $("[data-derived]", rowEl).innerHTML = rcTypesNote(r);
+    const tb = $("[data-tybox]", rowEl), mode = rcTypesMode(r);
+    if(tb && tb.dataset.mode !== mode){ tb.dataset.mode = mode; tb.innerHTML = rcTypesBox(r, i); }
+    else if(tb){ const dv = $("[data-derived]", tb); if(dv) dv.innerHTML = rcTypesNote(r); else tb.innerHTML = rcTypesBox(r, i); }
     const n = rcCardCount(r); $("[data-count]", rowEl).textContent = n ? `· ${n} cards` : "· optional";
     rowEl.classList.toggle("bad", errs.length > 0);
     const fb = $("[data-fold]", rowEl); if(fb) fb.hidden = !rcRowDone(r);

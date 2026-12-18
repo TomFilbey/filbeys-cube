@@ -264,8 +264,8 @@ optional `packs` and `packSize`, `deckSize` (40 or 60), `rounds`, `standingsPhot
 - `player`: the display name ("Jordan N.").
 - `deck`: the name the player gave it ("Toxic Shock", "Don't Play This") or its type. Shown as written, never used as
   evidence of what's in the deck.
-- `types[]`: the energy types, from the name where it names them ("Water/Dark" → water, darkness), otherwise from the
-  deck list.
+- `types[]`: the recorded types, from the name where it names them ("Water/Dark" → water, darkness), otherwise from
+  the deck list. The site only uses them for a deck without a list; a deck with a list takes its Main types (below).
 - `cards[]`: `{id, count, confidence}`. Low-confidence cards show a "?" and are counted. The Data Quality page lists
   them for fixing.
 
@@ -287,8 +287,9 @@ is how far from 50 a score could land from luck alone with that many decks.
 opened), Match win % (drafts with records only), Podiums. Cards that have left the cube keep their history with a
 "Retired" badge.
 
-**Types:** each deck counts for every type in `types[]`. Main / Support / Tech come from points per stage (Basic 1,
-Stage 1 2, Stage 2 3, BREAK or LV.X 2). See "How are Main, Support and Tech worked out?" on the site for the cut-offs.
+**Types:** a deck's types are its Main types, everywhere on the site (icons, favourite types, awards, type win scores):
+Main / Support / Tech come from points per stage (Basic 1, Stage 1 2, Stage 2 3, BREAK or LV.X 2), and a deck with two
+Main types counts for both. A deck without a list falls back to its `types[]`. See "How are Main, Support and Tech worked out?" on the site for the cut-offs.
 
 **Trophy Cards:** every 1st/2nd/3rd finish earns that variant, shown in each player's trophy cabinet. Each variant has a
 card page with its play rate and how its decks placed.
